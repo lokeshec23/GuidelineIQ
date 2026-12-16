@@ -1,50 +1,53 @@
-
 # backend/sql_database.py
-import logging
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
-from config import SQL_SERVER_URI
 
-from sqlalchemy import text
-from config import SQL_SERVER_URI, DB_NAME
-
-# Configure logging
+from config import DATABASE_URL
 from utils.logger import setup_logger
+
 logger = setup_logger(__name__)
 
-def get_master_uri(uri: str, db_name: str) -> str:
-    """Derives the master database URI from the main URI."""
-    if f"/{db_name}" in uri:
-        return uri.replace(f"/{db_name}", "/master")
-    return uri # Fallback
+# Global DB connection status (mirrors True-Data-QC connection.py)
+db_status = {"connected": False, "error": None}
 
-# Create Async Engine
-# echo=True will log SQL queries (useful for debugging)
-engine = create_async_engine(
-    SQL_SERVER_URI,
-    echo=False,
-    pool_size=20,
-    max_overflow=30,
-    pool_pre_ping=True,
-    pool_recycle=3600,
-)
+engine = None
+AsyncSessionLocal = None
 
-# Create Session Factory
-AsyncSessionLocal = async_sessionmaker(
-    bind=engine,
-    class_=AsyncSession,
-    expire_on_commit=False,
-    autoflush=False
-)
+if DATABASE_URL:
+    try:
+        engine = create_async_engine(
+            DATABASE_URL,
+            echo=False,
+            pool_size=20,
+            max_overflow=30,
+            pool_pre_ping=True,
+            pool_recycle=3600,
+        )
+        AsyncSessionLocal = async_sessionmaker(
+            bind=engine,
+            class_=AsyncSession,
+            expire_on_commit=False,
+            autoflush=False,
+        )
+    except Exception as e:
+        db_status["error"] = str(e)
+        logger.error(f"Failed to create database engine: {e}")
 
 # Base class for models
 Base = declarative_base()
+
 
 async def get_db():
     """
     Dependency to get a database session.
     Yields an AsyncSession.
     """
+    if AsyncSessionLocal is None:
+        raise RuntimeError(
+            db_status.get("error") or "DATABASE_URL environment variable is missing or invalid"
+        )
+
     async with AsyncSessionLocal() as session:
         try:
             yield session
@@ -56,69 +59,37 @@ async def get_db():
         finally:
             await session.close()
 
+
 async def init_db():
     """
-    Initialize database tables.
-    Should be called on application startup.
+    Verify database connectivity on application startup (connection-only, no DDL).
+    Database and table creation are handled separately by create_db.py and create_tables.py.
     """
-    # First, ensure the database exists
-    master_uri = get_master_uri(SQL_SERVER_URI, DB_NAME)
-    master_engine = create_async_engine(master_uri, isolation_level="AUTOCOMMIT")
-    
-    try:
-        async with master_engine.connect() as conn:
-            # Check if database exists
-            result = await conn.execute(text(f"SELECT name FROM sys.databases WHERE name = '{DB_NAME}'"))
-            if not result.fetchone():
-                logger.info(f"Database '{DB_NAME}' does not exist. Creating...")
-                await conn.execute(text(f"CREATE DATABASE [{DB_NAME}]"))
-                logger.info(f"✅ Database '{DB_NAME}' created successfully.")
-            else:
-                logger.debug(f"Database '{DB_NAME}' already exists.")
-    except Exception as e:
-        logger.error(f"⚠️ Error checking/creating database: {e}")
-    finally:
-        await master_engine.dispose()
+    global db_status
+    logger.info("Testing connection to database...")
 
-    # Now initialize tables
-    try:
-        async with engine.begin() as conn:
-            # await conn.run_sync(Base.metadata.drop_all) # Uncomment to reset DB
-            await conn.run_sync(Base.metadata.create_all)
-            
-            # --- Migration: Handle legacy 'upload_date' in 'files' table ---
-            try:
-                migration_sql = text("""
-                IF EXISTS (SELECT 1 FROM sys.columns WHERE name = 'upload_date' AND object_id = OBJECT_ID('files'))
-                AND NOT EXISTS (SELECT 1 FROM sys.columns WHERE name = 'created_at' AND object_id = OBJECT_ID('files'))
-                BEGIN
-                    EXEC sp_rename 'files.upload_date', 'created_at', 'COLUMN'
-                END
-                """)
-                await conn.execute(migration_sql)
-            except Exception as mig_err:
-                logger.warning(f"⚠️ Automatic column migration failed: {mig_err}")
+    if engine:
+        try:
+            async with engine.connect() as conn:
+                await conn.execute(text("SELECT 1"))
+            db_status["connected"] = True
+            db_status["error"] = None
+            logger.info("Successfully connected to the database!")
+        except Exception as e:
+            db_status["connected"] = False
+            db_status["error"] = str(e)
+            logger.error(f"Database connection failed: {e}")
+    else:
+        db_status["connected"] = False
+        if not db_status["error"]:
+            db_status["error"] = "DATABASE_URL environment variable is missing or invalid"
+        logger.error(db_status["error"])
 
-            # --- Migration: Add 'is_active' to 'dscr_parameters' ---
-            try:
-                migration_sql_2 = text("""
-                IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE name = 'is_active' AND object_id = OBJECT_ID('dscr_parameters'))
-                BEGIN
-                    ALTER TABLE dscr_parameters ADD is_active BIT NOT NULL DEFAULT 1;
-                END
-                """)
-                await conn.execute(migration_sql_2)
-            except Exception as mig_err:
-                logger.warning(f"⚠️ Automatic column migration for is_active failed: {mig_err}")
-
-        logger.info("✅ SQL Server tables initialized successfully.")
-    except Exception as e:
-        logger.error(f"❌ Failed to initialize SQL Server tables: {e}")
-        raise e
 
 async def close_db():
     """
     Close database connection.
     """
-    await engine.dispose()
-    logger.info("SQL Server connection closed.")
+    if engine:
+        await engine.dispose()
+        logger.info("SQL Server connection closed.")

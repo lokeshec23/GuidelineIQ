@@ -1,6 +1,5 @@
 # main.py
 import os
-import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -35,7 +34,7 @@ from scripts.seed_parameters import seed_parameters
 
 # Startup/Shutdown Management
 from contextlib import asynccontextmanager
-from sql_database import init_db, close_db
+from sql_database import init_db, close_db, db_status
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -44,8 +43,12 @@ async def lifespan(app: FastAPI):
     Handles startup and shutdown events.
     """
     # Startup
-    logger.info("Initializing database...")
+    logger.info("Testing database connection...")
     await init_db()
+    if db_status["connected"]:
+        logger.info("Successfully connected to SQL database")
+    else:
+        logger.error(f"Database connection issue: {db_status.get('error')}")
     
     # Automatic seeding
     logger.info("Running automatic seeding scripts...")
@@ -116,6 +119,3 @@ def root():
             "docs": "/docs"
         }
     }
-
-if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=8003, reload=True)

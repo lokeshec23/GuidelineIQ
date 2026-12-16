@@ -17,9 +17,9 @@ if sys.stdout.encoding != 'utf-8':
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from sqlalchemy import text, inspect, select, func, delete
-from sql_database import engine, AsyncSessionLocal
-from models.sql_models import DSCRParameter, Investor, GuidelineType, Base
+from sqlalchemy import select, func, delete
+from sql_database import AsyncSessionLocal
+from models.sql_models import DSCRParameter, Investor, GuidelineType
 
 async def seed_guideline_types(db):
     """Seed default guideline types if they don't exist."""
@@ -84,36 +84,12 @@ def build_unified_parameters():
     return result
 
 
-async def add_column_if_not_exists():
-    """Add guideline_type and investor_id columns if they don't exist yet."""
-    async with engine.begin() as conn:
-        try:
-            await conn.execute(text(
-                "ALTER TABLE dscr_parameters ADD guideline_type NVARCHAR(MAX) NULL"
-            ))
-            print("✅ Added guideline_type column to dscr_parameters table")
-        except Exception as e:
-            pass
-
-        try:
-            await conn.execute(text(
-                "ALTER TABLE dscr_parameters ADD investor_id NVARCHAR(36) NULL"
-            ))
-            print("✅ Added investor_id column to dscr_parameters table")
-        except Exception as e:
-            pass
-
-
 async def seed_parameters(force: bool = False):
     """
     Seed parameters with the unified list.
     If force is False, it will skip if parameters already exist.
     Uses upsert logic with indexes for speed.
     """
-    
-    # First, ensure column exists
-    await add_column_if_not_exists()
-    
     unified = build_unified_parameters()
     print(f"\n📋 Unified parameter count from Excel: {len(unified)}")
     

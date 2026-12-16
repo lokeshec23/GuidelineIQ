@@ -5,21 +5,12 @@ import os
 # Add the backend directory to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from sql_database import AsyncSessionLocal, engine
+from sql_database import AsyncSessionLocal
 from models.sql_models import DSCRParameter
 from ingest.dscr_config import DSCR_GUIDELINES
-from sqlalchemy import select, text
-
-async def ensure_columns():
-    async with engine.begin() as conn:
-        try:
-            await conn.execute(text("ALTER TABLE dscr_parameters ADD investor_id NVARCHAR(36) NULL"))
-            print("✅ Added investor_id column to dscr_parameters table")
-        except Exception:
-            pass
+from sqlalchemy import select
 
 async def seed_params():
-    await ensure_columns()
     async with AsyncSessionLocal() as db:
         # Check if already seeded
         result = await db.execute(select(DSCRParameter))
