@@ -489,11 +489,11 @@ export const ExcelPreviewContent = ({
                 </div>
 
                 <div
-                    className="p-1 bg-gray-50 relative flex flex-col"
+                    className="p-1 bg-gray-50 relative flex flex-col min-h-0"
                     style={{ flex: 1, overflow: "hidden" }}
                 >
                     <div
-                        className="flex-1"
+                        className="flex-1 min-h-0"
                         style={{
                             overflow: "hidden", // Let the table handle its own internal scrolling
                             display: "flex",
@@ -733,9 +733,9 @@ const SearchInput = memo(({ onSearch }) => {
 // Memoized Table to prevent re-renders unless data or columns actually change
 const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalFilters, asPage = false, isFullView = false }) => {
     const scrollY = isFullView
-        ? "calc(100vh - 190px)"
+        ? "calc(100vh - 235px)"
         : asPage
-        ? "calc(100vh - 300px)"
+        ? "calc(100vh - 345px)"
         : "calc(90vh - 220px)";
 
     return (
