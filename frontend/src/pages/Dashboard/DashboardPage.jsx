@@ -17,6 +17,8 @@ import ConfirmModal from "../../components/ConfirmModal";
 import { historyAPI, ingestAPI, compareAPI } from "../../services/api";
 import { showToast } from "../../utils/toast";
 import { DashboardSkeleton } from "../../components/common/SkeletonLoader";
+import { useServerTable } from "../../hooks/useServerTable";
+import RateLockTable from "../../components/RateLockTable/RateLockTable";
 
 const renderFileNames = (text) => {
     if (!text) return "-";
@@ -39,33 +41,43 @@ const DashboardPage = () => {
     const searchInputRef = useRef(null);
     const [activeTab, setActiveTab] = useState("ingest");
     const [activePill, setActivePill] = useState("all");
-    const [ingestHistory, setIngestHistory] = useState([]);
-    const [compareHistory, setCompareHistory] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [searchText, setSearchText] = useState("");
-    const [debouncedSearchText, setDebouncedSearchText] = useState("");
+    const [initialCompareTotal, setInitialCompareTotal] = useState(0);
 
-    const [ingestTableParams, setIngestTableParams] = useState({
-        pagination: { current: 1, pageSize: 10, total: 0 },
-        sortField: null,
-        sortOrder: null,
-        filters: null,
+    const {
+        data: ingestHistory,
+        total: ingestTotal,
+        loading: ingestLoading,
+        searchText: ingestSearchText,
+        setSearchText: setIngestSearchText,
+        tableParams: ingestTableParams,
+        handleTableChange: handleIngestTableChange,
+        refresh: fetchIngestHistory,
+        paginationConfig: ingestPaginationConfig,
+    } = useServerTable({
+        fetchFn: historyAPI.getIngestHistory,
+        defaultPageSize: 10,
+        enabled: activeTab === "ingest",
     });
 
-    const [compareTableParams, setCompareTableParams] = useState({
-        pagination: { current: 1, pageSize: 10, total: 0 },
-        sortField: null,
-        sortOrder: null,
-        filters: null,
+    const {
+        data: compareHistory,
+        total: compareTotalCount,
+        loading: compareLoading,
+        searchText: compareSearchText,
+        setSearchText: setCompareSearchText,
+        tableParams: compareTableParams,
+        handleTableChange: handleCompareTableChange,
+        refresh: fetchCompareHistory,
+        paginationConfig: comparePaginationConfig,
+    } = useServerTable({
+        fetchFn: historyAPI.getCompareHistory,
+        defaultPageSize: 10,
+        enabled: activeTab === "compare",
     });
 
-    // Debounce search text
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setDebouncedSearchText(searchText);
-        }, 500);
-        return () => clearTimeout(timer);
-    }, [searchText]);
+    const loading = activeTab === "ingest" ? ingestLoading : compareLoading;
+    const searchText = activeTab === "ingest" ? ingestSearchText : compareSearchText;
+    const setSearchText = activeTab === "ingest" ? setIngestSearchText : setCompareSearchText;
 
     // Preview modal state
     const [previewVisible, setPreviewVisible] = useState(false);
@@ -81,79 +93,16 @@ const DashboardPage = () => {
 
 
 
-    const fetchIngestHistory = React.useCallback(async () => {
-        try {
-            setLoading(true);
-            const params = {
-                page: ingestTableParams.pagination.current,
-                pageSize: ingestTableParams.pagination.pageSize,
-                search: debouncedSearchText,
-                sortField: ingestTableParams.sortField,
-                sortOrder: ingestTableParams.sortOrder,
-                filters: ingestTableParams.filters ? JSON.stringify(ingestTableParams.filters) : undefined
-            };
-            const response = await historyAPI.getIngestHistory(params);
-            setIngestHistory(response.data.items || []);
-            setIngestTableParams(prev => ({
-                ...prev,
-                pagination: { ...prev.pagination, total: response.data.total }
-            }));
-        } catch (error) {
-            console.error("Failed to fetch ingest history:", error);
-        } finally {
-            setLoading(false);
-        }
-    }, [ingestTableParams.pagination.current, ingestTableParams.pagination.pageSize, ingestTableParams.sortField, ingestTableParams.sortOrder, ingestTableParams.filters, debouncedSearchText]);
-
-    const fetchCompareHistory = React.useCallback(async () => {
-        try {
-            setLoading(true);
-            const params = {
-                page: compareTableParams.pagination.current,
-                pageSize: compareTableParams.pagination.pageSize,
-                search: debouncedSearchText,
-                sortField: compareTableParams.sortField,
-                sortOrder: compareTableParams.sortOrder,
-                filters: compareTableParams.filters ? JSON.stringify(compareTableParams.filters) : undefined
-            };
-            const response = await historyAPI.getCompareHistory(params);
-            setCompareHistory(response.data.items || []);
-            setCompareTableParams(prev => ({
-                ...prev,
-                pagination: { ...prev.pagination, total: response.data.total }
-            }));
-        } catch (error) {
-            console.error("Failed to fetch compare history:", error);
-        } finally {
-            setLoading(false);
-        }
-    }, [compareTableParams.pagination.current, compareTableParams.pagination.pageSize, compareTableParams.sortField, compareTableParams.sortOrder, compareTableParams.filters, debouncedSearchText]);
-
-    const handleIngestTableChange = (pagination, filters, sorter) => {
-        setIngestTableParams({
-            pagination,
-            filters,
-            sortField: sorter.field,
-            sortOrder: sorter.order,
-        });
-    };
-
-    const handleCompareTableChange = (pagination, filters, sorter) => {
-        setCompareTableParams({
-            pagination,
-            filters,
-            sortField: sorter.field,
-            sortOrder: sorter.order,
-        });
-    };
-
+    // Fetch initial count for the inactive tab too so KPI cards show accurate totals
     useEffect(() => {
-        if (activeTab === "ingest") {
-            fetchIngestHistory();
-        } else {
-            fetchCompareHistory();
+        if (compareTotalCount === 0 && initialCompareTotal === 0) {
+            historyAPI.getCompareHistory({ page: 1, pageSize: 1 }).then((res) => {
+                setInitialCompareTotal(res.data?.total || 0);
+            }).catch(() => {});
         }
-    }, [activeTab, fetchIngestHistory, fetchCompareHistory]);
+    }, [compareTotalCount, initialCompareTotal]);
+
+    const compareTotal = compareTotalCount || initialCompareTotal;
 
     const handleView = React.useCallback((record) => {
         if (!record.preview_data || record.preview_data.length === 0) {
@@ -295,6 +244,7 @@ const DashboardPage = () => {
             dataIndex: "investor",
             key: "investor",
             width: 150,
+            sorter: true,
             render: (text) => text || " - ",
         },
         {
@@ -303,6 +253,7 @@ const DashboardPage = () => {
             key: "version",
             width: 100,
             align: "center",
+            sorter: true,
             render: (text) => {
                 if (!text) return " - ";
                 // Strip type suffix (e.g., "1_fulldoc" -> "1")
@@ -313,7 +264,9 @@ const DashboardPage = () => {
             title: "Guideline Type",
             dataIndex: "guideline_type",
             key: "guideline_type",
-            width: 120,
+            width: 140,
+            sorter: true,
+            filterOptions: ["Full Doc", "DSCR", "Alt Doc"],
             render: renderFileNames,
         },
         {
@@ -321,6 +274,7 @@ const DashboardPage = () => {
             dataIndex: "effective_date",
             key: "effective_date",
             width: 130,
+            sorter: true,
             render: (date) => {
                 if (!date) return "-";
                 try {
@@ -339,6 +293,7 @@ const DashboardPage = () => {
             dataIndex: "expiry_date",
             key: "expiry_date",
             width: 130,
+            sorter: true,
             render: (date) => {
                 if (!date) return "-";
                 try {
@@ -357,6 +312,7 @@ const DashboardPage = () => {
             dataIndex: "program_type",
             key: "program_type",
             width: 120,
+            sorter: true,
             render: (text) => text || "-",
         },
         {
@@ -370,12 +326,14 @@ const DashboardPage = () => {
             title: "Uploaded File Name",
             dataIndex: "uploadedFile",
             key: "uploadedFile",
+            sorter: true,
             render: renderFileNames,
         },
         {
             title: "Extracted File Name",
             dataIndex: "extractedFile",
             key: "extractedFile",
+            sorter: true,
             render: renderFileNames,
         },
         {
@@ -409,7 +367,7 @@ const DashboardPage = () => {
                 </div>
             ),
         },
-    ], [renderFileNames, handleView, handleDelete]);
+    ], [handleView, handleDelete]);
     const compareColumns = React.useMemo(() => [
         {
             title: "S.no",
@@ -425,6 +383,7 @@ const DashboardPage = () => {
             dataIndex: "investor",
             key: "investor",
             width: 150,
+            sorter: true,
             render: (text) => text || " - ",
         },
         {
@@ -433,6 +392,7 @@ const DashboardPage = () => {
             key: "version",
             width: 100,
             align: "center",
+            sorter: true,
             render: (text) => {
                 if (!text) return " - ";
                 // Strip type suffix (e.g., "1_fulldoc" -> "1")
@@ -443,12 +403,14 @@ const DashboardPage = () => {
             title: "File 1",
             dataIndex: "uploadedFile1",
             key: "uploadedFile1",
+            sorter: true,
             render: renderFileNames,
         },
         {
             title: "File 2",
             dataIndex: "uploadedFile2",
             key: "uploadedFile2",
+            sorter: true,
             render: renderFileNames,
         },
         {
@@ -456,6 +418,7 @@ const DashboardPage = () => {
             dataIndex: "created_at",
             key: "created_at",
             width: 200,
+            sorter: true,
             render: (date) => {
                 if (!date) return "-";
                 return new Date(date).toLocaleString('en-GB', {
@@ -603,27 +566,17 @@ const DashboardPage = () => {
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, []);
 
-    // Fetch initial count for the inactive tab too so KPI cards show accurate totals
-    useEffect(() => {
-        if (compareTableParams.pagination.total === 0) {
-            historyAPI.getCompareHistory({ page: 1, pageSize: 1 }).then((res) => {
-                setCompareTableParams((prev) => ({
-                    ...prev,
-                    pagination: { ...prev.pagination, total: res.data?.total || 0 },
-                }));
-            }).catch(() => {});
-        }
-    }, []);
-
-    const ingestTotal = ingestTableParams.pagination.total || ingestHistory.length;
-    const compareTotal = compareTableParams.pagination.total || compareHistory.length;
-
     const handlePillFilter = (pillKey, targetTab, searchQuery = "") => {
         setActivePill(pillKey);
+        const tabToUse = targetTab || activeTab;
         if (targetTab && targetTab !== activeTab) {
             setActiveTab(targetTab);
         }
-        setSearchText(searchQuery);
+        if (tabToUse === "ingest") {
+            setIngestSearchText(searchQuery);
+        } else {
+            setCompareSearchText(searchQuery);
+        }
     };
 
     if (loading && ingestHistory.length === 0 && compareHistory.length === 0) {
@@ -827,32 +780,28 @@ const DashboardPage = () => {
             {/* 5. Ratelock-Styled Data Table */}
             <div className="flex-1 overflow-hidden">
                 {activeTab === "ingest" ? (
-                    <Table
+                    <RateLockTable
+                        tableId="dashboard_ingest"
                         columns={ingestColumnsFixed}
                         dataSource={ingestDataSource}
                         rowKey="id"
-                        pagination={{
-                            ...ingestTableParams.pagination,
-                            showSizeChanger: true,
-                            showTotal: (total, range) => `${range[0]} - ${range[1]} of ${total} items`,
-                        }}
+                        pagination={ingestPaginationConfig}
                         onChange={handleIngestTableChange}
-                        scroll={{ x: 'max-content', y: 'calc(100vh - 390px)' }}
+                        externalFilters={ingestTableParams.filters}
+                        scroll={{ x: 'max-content', y: 'calc(100vh - 420px)' }}
                         className="history-table responsive-table"
                         loading={loading}
                     />
                 ) : (
-                    <Table
+                    <RateLockTable
+                        tableId="dashboard_compare"
                         columns={compareColumns}
                         dataSource={compareDataSource}
                         rowKey="id"
-                        pagination={{
-                            ...compareTableParams.pagination,
-                            showSizeChanger: true,
-                            showTotal: (total, range) => `${range[0]} - ${range[1]} of ${total} items`,
-                        }}
+                        pagination={comparePaginationConfig}
                         onChange={handleCompareTableChange}
-                        scroll={{ x: 'max-content', y: 'calc(100vh - 390px)' }}
+                        externalFilters={compareTableParams.filters}
+                        scroll={{ x: 'max-content', y: 'calc(100vh - 420px)' }}
                         className="history-table responsive-table"
                         loading={loading}
                     />

@@ -18,7 +18,8 @@ from utils.progress import get_progress, delete_progress, progress_store, progre
 from utils.progress import async_get_progress_data, async_get_session_data
 from config import SUPPORTED_MODELS
 import asyncio
-from typing import AsyncGenerator
+from typing import AsyncGenerator, Optional
+from utils.pagination import PaginationParams, paginate_list
 from utils.json_to_excel import dynamic_json_to_excel
 from utils.logger import setup_logger
 
@@ -473,23 +474,62 @@ async def get_status(session_id: str):
     )
 
 @router.get("/preview/{session_id}")
-async def get_preview(session_id: str):
-    """Get JSON preview data"""
+async def get_preview(
+    session_id: str,
+    paginate: bool = False,
+    tab: Optional[str] = None,
+    params: PaginationParams = Depends(),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get JSON preview data (supports optional server-side pagination/filter/sort/search and DB fallback)"""
     session_data = await async_get_session_data(session_id)
-    
-    if not session_data:
-        raise HTTPException(status_code=404, detail="Session not found or already downloaded")
-        
-    preview_data = session_data.get("preview_data")
-    
-    if not preview_data:
-        raise HTTPException(status_code=404, detail="Preview data not available yet")
-    
-    return JSONResponse(content={
-        "data": preview_data,
-        "file1_name": session_data.get("file1_name"),
-        "file2_name": session_data.get("file2_name")
-    })
+    if session_data and session_data.get("preview_data"):
+        preview_data = session_data.get("preview_data")
+        if paginate:
+            paginated = paginate_list(preview_data, params, tab=tab)
+            return JSONResponse(content={
+                **paginated,
+                "file1_name": session_data.get("file1_name"),
+                "file2_name": session_data.get("file2_name"),
+                "investor": session_data.get("investor"),
+                "version": session_data.get("version"),
+                "isMultiTab": isinstance(preview_data, dict),
+            })
+        return JSONResponse(content={
+            "data": preview_data,
+            "file1_name": session_data.get("file1_name"),
+            "file2_name": session_data.get("file2_name")
+        })
+
+    # Fallback to database (historical CompareHistory records)
+    try:
+        result = await db.execute(select(CompareHistory).where(CompareHistory.id == session_id))
+        record = result.scalars().first()
+        if not record:
+            result = await db.execute(select(CompareHistory).where(CompareHistory.session_id == session_id))
+            record = result.scalars().first()
+
+        if record and record.preview_data:
+            preview_data = record.preview_data
+            if paginate:
+                paginated = paginate_list(preview_data, params, tab=tab)
+                return JSONResponse(content={
+                    **paginated,
+                    "file1_name": record.uploaded_file1,
+                    "file2_name": record.uploaded_file2,
+                    "investor": record.investor,
+                    "version": record.version,
+                    "isMultiTab": isinstance(preview_data, dict),
+                })
+            return JSONResponse(content={
+                "data": preview_data,
+                "file1_name": record.uploaded_file1,
+                "file2_name": record.uploaded_file2,
+            })
+    except Exception as e:
+        logger.error(f"Error fetching compare preview from DB: {e}", exc_info=True)
+
+    raise HTTPException(status_code=404, detail="Preview data not available")
 
 @router.get("/download/{session_id}")
 async def download_result(session_id: str, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):

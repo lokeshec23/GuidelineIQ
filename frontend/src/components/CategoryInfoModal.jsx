@@ -1,36 +1,57 @@
-import React, { useState, useMemo, memo, useEffect } from "react";
+import React, { useState, useMemo, memo, useEffect, useCallback } from "react";
 import { Modal, Input, Table, Tag, Select, Row, Col, Button } from "antd";
 import { InfoCircleOutlined, SearchOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import { dscrAPI } from "../services/api";
+import { useServerTable } from "../hooks/useServerTable";
+import RateLockTable from "./RateLockTable/RateLockTable";
 
 const { Option } = Select;
 
 const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
-  const [data, setData] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
-  
-  // Filters State
-  const [searchText, setSearchText] = useState("");
-  const [debouncedSearchText, setDebouncedSearchText] = useState("");
+  // External dropdown filters State
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedSubcategories, setSelectedSubcategories] = useState([]);
-  
+
   // Options for filters
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [subcategoryOptions, setSubcategoryOptions] = useState([]);
 
-  const [tableParams, setTableParams] = useState({
-    pagination: { current: 1, pageSize: 8 }
-  });
+  const fetchCategoryParams = useCallback(async (queryParams) => {
+    const existingFilters = queryParams.filters ? JSON.parse(queryParams.filters) : {};
+    const mergedFilters = {
+      ...existingFilters,
+      guideline_type: [categoryName],
+    };
+    if (selectedCategories.length > 0) {
+      mergedFilters.category = selectedCategories;
+    }
+    if (selectedSubcategories.length > 0) {
+      mergedFilters.subcategory = selectedSubcategories;
+    }
+    return dscrAPI.listParameters(investorId, {
+      ...queryParams,
+      filters: JSON.stringify(mergedFilters),
+    });
+  }, [investorId, categoryName, selectedCategories, selectedSubcategories]);
 
-  // Debounce search text
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearchText(searchText);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [searchText]);
+  const {
+    data,
+    total,
+    loading,
+    searchText,
+    setSearchText,
+    tableParams,
+    handleTableChange,
+    resetTable,
+    setPage,
+    paginationConfig,
+  } = useServerTable({
+    fetchFn: fetchCategoryParams,
+    defaultPageSize: 8,
+    pageSizeOptions: ["8", "15", "30", "50"],
+    enabled: Boolean(visible && investorId && categoryName),
+    deps: [visible, investorId, categoryName, selectedCategories, selectedSubcategories],
+  });
 
   // Fetch filter options when visible
   useEffect(() => {
@@ -52,62 +73,10 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
     }
   };
 
-  // Handle data fetching
-  useEffect(() => {
-    if (visible && investorId && categoryName) {
-      fetchData();
-    }
-  }, [
-    visible, 
-    investorId, 
-    categoryName, 
-    tableParams.pagination.current, 
-    tableParams.pagination.pageSize, 
-    debouncedSearchText,
-    selectedCategories,
-    selectedSubcategories
-  ]);
-
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const filters = {
-        guideline_type: [categoryName]
-      };
-      
-      if (selectedCategories.length > 0) {
-        filters.category = selectedCategories;
-      }
-      
-      if (selectedSubcategories.length > 0) {
-        filters.subcategory = selectedSubcategories;
-      }
-
-      const params = {
-        page: tableParams.pagination.current,
-        pageSize: tableParams.pagination.pageSize,
-        search: debouncedSearchText,
-        filters: JSON.stringify(filters)
-      };
-      const res = await dscrAPI.listParameters(investorId, params);
-      setData(res.data.items || []);
-      setTotal(res.data.total || 0);
-    } catch (err) {
-      console.error("Failed to fetch category info:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleTableChange = (pagination) => {
-    setTableParams({ pagination });
-  };
-
   const clearFilters = () => {
-    setSearchText("");
     setSelectedCategories([]);
     setSelectedSubcategories([]);
-    setTableParams(prev => ({ ...prev, pagination: { ...prev.pagination, current: 1 } }));
+    resetTable();
   };
 
   const columns = useMemo(() => [
@@ -187,7 +156,7 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
                   className="w-full h-10 custom-select"
                   style={{ borderRadius: '8px' }}
                   value={selectedCategories}
-                  onChange={setSelectedCategories}
+                  onChange={(vals) => { setSelectedCategories(vals); setPage(1); }}
                   allowClear
                 >
                   {categoryOptions.map(opt => (
@@ -206,7 +175,7 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
                   className="w-full h-10 custom-select"
                   style={{ borderRadius: '8px' }}
                   value={selectedSubcategories}
-                  onChange={setSelectedSubcategories}
+                  onChange={(vals) => { setSelectedSubcategories(vals); setPage(1); }}
                   allowClear
                 >
                   {subcategoryOptions.map(opt => (
@@ -232,34 +201,28 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
         loading={loading}
         dataSource={data}
         columns={columns}
-        total={total}
-        current={tableParams.pagination.current}
-        pageSize={tableParams.pagination.pageSize}
+        paginationConfig={paginationConfig}
         onChange={handleTableChange}
+        externalFilters={tableParams.filters}
       />
     </Modal>
   );
 };
 
-const OptimizedTable = memo(({ loading, dataSource, columns, total, current, pageSize, onChange }) => {
+const OptimizedTable = memo(({ loading, dataSource, columns, paginationConfig, onChange, externalFilters }) => {
   return (
-    <Table
+    <RateLockTable
+      tableId="category_info_modal"
       loading={loading}
       dataSource={dataSource}
       columns={columns}
-      pagination={{
-        total,
-        current,
-        pageSize,
-        showSizeChanger: false,
-        className: "custom-pagination"
-      }}
+      pagination={paginationConfig}
       onChange={onChange}
+      externalFilters={externalFilters}
       rowKey="id"
       className="custom-table"
       size="middle"
-      virtual
-      scroll={{ y: 400 }}
+      scroll={{ x: "max-content", y: 400 }}
     />
   );
 });

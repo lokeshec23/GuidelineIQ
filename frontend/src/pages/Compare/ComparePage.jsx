@@ -34,6 +34,8 @@ import { compareAPI, settingsAPI, promptsAPI, historyAPI, ingestAPI } from "../.
 const ExcelPreviewModal = React.lazy(() => import("../../components/ExcelPreviewModal"));
 import { showToast } from "../../utils/toast";
 import { CompareSkeleton } from "../../components/common/SkeletonLoader";
+import { useServerTable } from "../../hooks/useServerTable";
+import RateLockTable from "../../components/RateLockTable/RateLockTable";
 
 const { Dragger } = Upload;
 const { Option } = Select;
@@ -87,35 +89,24 @@ const ComparePage = () => {
   const [file2Display, setFile2Display] = useState(null);
 
   // DB Selection State
-  const [historyData, setHistoryData] = useState([]);
-  const [totalHistory, setTotalHistory] = useState(0);
-  const [loadingHistory, setLoadingHistory] = useState(false);
   const [selectedDbRecords, setSelectedDbRecords] = useState([]);
-  const [searchText, setSearchText] = useState("");
-  const [debouncedSearchText, setDebouncedSearchText] = useState("");
-  const [tableParams, setTableParams] = useState({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
   const [pageLoading, setPageLoading] = useState(true);
 
-  // Debounce search text
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearchText(searchText);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [searchText]);
+  const {
+    data: historyData,
+    loading: loadingHistory,
+    setSearchText,
+    tableParams,
+    handleTableChange,
+    paginationConfig,
+  } = useServerTable({
+    fetchFn: historyAPI.getIngestHistory,
+    defaultPageSize: 10,
+  });
 
   useEffect(() => {
     fetchModelsAndSettings();
   }, []);
-
-  useEffect(() => {
-    fetchHistory();
-  }, [tableParams.pagination.current, tableParams.pagination.pageSize, debouncedSearchText]);
 
   const fetchModelsAndSettings = async () => {
     try {
@@ -192,27 +183,6 @@ const ComparePage = () => {
   };
 
   // --- DB Selection Logic ---
-  const fetchHistory = async () => {
-    setLoadingHistory(true);
-    try {
-      const params = {
-        page: tableParams.pagination.current,
-        pageSize: tableParams.pagination.pageSize,
-        search: debouncedSearchText,
-      };
-      const res = await historyAPI.getIngestHistory(params);
-      setHistoryData(res.data.items || []);
-      setTotalHistory(res.data.total || 0);
-    } catch (error) {
-      console.error("Failed to fetch history:", error);
-    } finally {
-      setLoadingHistory(false);
-    }
-  };
-
-  const handleTableChange = (pagination) => {
-    setTableParams({ pagination });
-  };
 
   const handleDbSelectionChange = (selectedRowKeys, selectedRows) => {
     if (selectedRows.length > 2) {
@@ -545,7 +515,7 @@ const ComparePage = () => {
             <OptimizedTable 
               dataSource={historyData}
               loading={loadingHistory}
-              total={totalHistory}
+              paginationConfig={paginationConfig}
               current={tableParams.pagination.current}
               pageSize={tableParams.pagination.pageSize}
               onChange={handleTableChange}
@@ -725,7 +695,7 @@ const SearchInput = memo(({ onSearch }) => {
 });
 
 // Memoized Table to prevent re-renders unless data or columns actually change
-const OptimizedTable = memo(({ loading, dataSource, total, current, pageSize, onChange, selectedDbRecords, onSelectionChange, onViewDetails }) => {
+const OptimizedTable = memo(({ loading, dataSource, paginationConfig, current, pageSize, onChange, selectedDbRecords, onSelectionChange, onViewDetails }) => {
   const historyColumns = [
     {
       title: "S.no",
@@ -737,18 +707,21 @@ const OptimizedTable = memo(({ loading, dataSource, total, current, pageSize, on
       title: "Investor",
       dataIndex: "investor",
       key: "investor",
+      sorter: true,
       render: (text) => text || " - ",
     },
     {
       title: "Version",
       dataIndex: "version",
       key: "version",
+      sorter: true,
       render: (text) => text || " - ",
     },
     {
       title: "File Name",
       dataIndex: "uploadedFile",
       key: "uploadedFile",
+      sorter: true,
       render: renderFileNames,
     },
     {
@@ -756,6 +729,7 @@ const OptimizedTable = memo(({ loading, dataSource, total, current, pageSize, on
       dataIndex: "created_at",
       key: "created_at",
       width: 180,
+      sorter: true,
       render: (date) => (
         <span className="text-gray-500 text-sm">
           {date ? new Date(date).toLocaleString('en-GB') : "N/A"}
@@ -780,7 +754,8 @@ const OptimizedTable = memo(({ loading, dataSource, total, current, pageSize, on
   ];
 
   return (
-    <Table
+    <RateLockTable
+      tableId="compare_history"
       loading={loading}
       dataSource={dataSource}
       columns={historyColumns}
@@ -793,12 +768,7 @@ const OptimizedTable = memo(({ loading, dataSource, total, current, pageSize, on
           disabled: selectedDbRecords.length >= 2 && !selectedDbRecords.find(r => r.id === record.id),
         }),
       }}
-      pagination={{
-        total,
-        current,
-        pageSize,
-        showSizeChanger: true,
-      }}
+      pagination={paginationConfig}
       onChange={onChange}
       className="history-selection-table"
       size="middle"

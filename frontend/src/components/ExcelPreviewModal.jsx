@@ -1,9 +1,8 @@
 // src/components/ExcelPreviewModal.jsx
 
-import React, { useState, useMemo, useRef, useEffect, useDeferredValue, memo, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useDeferredValue, memo, useCallback } from "react";
 import {
     Modal,
-    Table,
     Button,
     Space,
     Input,
@@ -16,15 +15,15 @@ import {
     FileExcelOutlined,
     DownloadOutlined,
     SearchOutlined,
-    FilterOutlined,
     RobotOutlined,
     CloseOutlined,
-    LoadingOutlined,
     FilePdfOutlined,
 } from "@ant-design/icons";
 const ChatInterface = React.lazy(() => import("./ChatInterface"));
 const PdfViewerModal = React.lazy(() => import("./PdfViewerModal"));
-import { API_BASE_URL } from "../services/api";
+import { API_BASE_URL, ingestAPI, compareAPI } from "../services/api";
+import { useServerTable, paginateLocalData } from "../hooks/useServerTable";
+import RateLockTable from "./RateLockTable/RateLockTable";
 
 const ExcelPreviewModal = ({
     visible,
@@ -49,30 +48,75 @@ const ExcelPreviewModal = ({
     const [searchExpanded, setSearchExpanded] = useState(false);
     const [filteredInfo, setFilteredInfo] = useState({});
     const [sortedInfo, setSortedInfo] = useState({});
-    const [filterLoading, setFilterLoading] = useState(false);
     const [chatVisible, setChatVisible] = useState(false);
     const [pdfViewerVisible, setPdfViewerVisible] = useState(false);
     const [pdfTargetPage, setPdfTargetPage] = useState(null);
     const [activeTab, setActiveTab] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [currentPageSize, setCurrentPageSize] = useState(pageSize || 50);
-    const [columnWidths, setColumnWidths] = useState({});
+    const [serverFilterOptions, setServerFilterOptions] = useState({});
+    const [serverTabs, setServerTabs] = useState([]);
+    const [serverFailed, setServerFailed] = useState(false);
 
-    // Refs for column resizing
-    const resizingColumn = useRef(null);
-    const startX = useRef(null);
-    const startWidth = useRef(null);
+    const useServerMode = Boolean(sessionId) && !serverFailed;
+
+    useEffect(() => {
+        if (visible) {
+            setServerFailed(false);
+        }
+    }, [visible, sessionId]);
+
+    const fetchServerPreview = useCallback(async (queryParams) => {
+        const apiParams = {
+            ...queryParams,
+            paginate: true,
+            tab: activeTab || undefined,
+        };
+        try {
+            const res = isComparisonMode
+                ? await compareAPI.getPreview(sessionId, apiParams)
+                : await ingestAPI.getPreview(sessionId, apiParams);
+            return res;
+        } catch (err) {
+            // Fall back to local data prop if available
+            if (data && ((Array.isArray(data) && data.length > 0) || (!Array.isArray(data) && Object.keys(data).length > 0))) {
+                setServerFailed(true);
+            }
+            throw err;
+        }
+    }, [sessionId, isComparisonMode, activeTab, data]);
+
+    const serverTable = useServerTable({
+        fetchFn: fetchServerPreview,
+        defaultPageSize: pageSize || 50,
+        pageSizeOptions: ["10", "20", "50", "100", "200"],
+        enabled: Boolean(visible && useServerMode),
+        deps: [visible, sessionId, isComparisonMode, activeTab],
+        onDataLoaded: (payload) => {
+            if (payload?.filter_options) {
+                setServerFilterOptions(payload.filter_options);
+            }
+            if (Array.isArray(payload?.tabs) && payload.tabs.length > 0) {
+                setServerTabs(payload.tabs);
+                if (!activeTab) {
+                    setActiveTab(payload.activeTab || payload.tabs[0]);
+                }
+            }
+        },
+    });
 
     // Determine if we have multiple tabs
     const isMultiTab = useMemo(() => {
+        if (useServerMode && serverTabs.length > 0) return true;
         return !Array.isArray(data) && data !== null && typeof data === 'object';
-    }, [data]);
+    }, [data, useServerMode, serverTabs]);
 
     // Get list of tab keys
     const tabKeys = useMemo(() => {
+        if (useServerMode && serverTabs.length > 0) return serverTabs;
         if (isMultiTab) return Object.keys(data);
         return [];
-    }, [isMultiTab, data]);
+    }, [isMultiTab, data, useServerMode, serverTabs]);
 
     // Set initial active tab
     useEffect(() => {
@@ -81,76 +125,63 @@ const ExcelPreviewModal = ({
         }
     }, [isMultiTab, tabKeys, activeTab]);
 
-    // Current data to display
+    // Current local data (used in local fallback mode & width calculation)
     const currentData = useMemo(() => {
+        if (useServerMode) {
+            return serverTable.data || [];
+        }
         if (isMultiTab) {
             return data[activeTab] || [];
         }
         return data || [];
-    }, [isMultiTab, data, activeTab]);
+    }, [useServerMode, serverTable.data, isMultiTab, data, activeTab]);
 
-    const convertToTableData = (rawData) => {
-        if (!Array.isArray(rawData)) return [];
-        return rawData.map((item, idx) => ({ key: idx, ...item }));
-    };
+    const tableData = useMemo(() => {
+        if (!Array.isArray(currentData)) return [];
+        return currentData.map((item, idx) => ({ key: idx, ...item }));
+    }, [currentData]);
 
-    const tableData = convertToTableData(currentData);
-
-    // Search
-    const searchFilteredData = useMemo(() => {
-        if (!deferredSearchText) return tableData;
-        const lowerSearch = deferredSearchText.toLowerCase();
-        return tableData.filter((record) =>
-            Object.values(record).some((value) =>
-                String(value).toLowerCase().includes(lowerSearch)
-            )
-        );
-    }, [tableData, deferredSearchText]);
-
-    // Filter
-    const getFilteredDataForFilters = useMemo(() => {
-        let filtered = searchFilteredData;
-        Object.keys(filteredInfo).forEach((key) => {
-            const filterValues = filteredInfo[key];
-            if (filterValues && filterValues.length > 0) {
-                filtered = filtered.filter((record) =>
-                    filterValues.includes(record[key])
-                );
-            }
+    // Local generic pagination/filter/sort/search (only when not in server mode)
+    const localFilteredTotalResult = useMemo(() => {
+        if (useServerMode) return { items: [], total: serverTable.total };
+        return paginateLocalData(tableData, {
+            page: currentPage,
+            pageSize: currentPageSize,
+            search: deferredSearchText,
+            filters: filteredInfo,
+            sortField: sortedInfo?.columnKey || sortedInfo?.field,
+            sortOrder: sortedInfo?.order,
         });
-        return filtered;
-    }, [searchFilteredData, filteredInfo]);
+    }, [useServerMode, serverTable.total, tableData, currentPage, currentPageSize, deferredSearchText, filteredInfo, sortedInfo]);
 
-    // Sort
-    const getSortedData = useMemo(() => {
-        let sorted = [...getFilteredDataForFilters];
-        if (sortedInfo.columnKey && sortedInfo.order) {
-            sorted.sort((a, b) => {
-                const valA = a[sortedInfo.columnKey] || "";
-                const valB = b[sortedInfo.columnKey] || "";
-                const sortResult = String(valA).localeCompare(String(valB));
-                return sortedInfo.order === "ascend" ? sortResult : -sortResult;
-            });
-        }
-        return sorted;
-    }, [getFilteredDataForFilters, sortedInfo]);
-
-    // Pagination
     const paginatedData = useMemo(() => {
-        const startIndex = (currentPage - 1) * currentPageSize;
-        return getSortedData.slice(startIndex, startIndex + currentPageSize);
-    }, [getSortedData, currentPage, currentPageSize]);
+        if (useServerMode) {
+            return (serverTable.data || []).map((item, idx) => ({ key: idx, ...item }));
+        }
+        return localFilteredTotalResult.items;
+    }, [useServerMode, serverTable.data, localFilteredTotalResult.items]);
+
+    const totalRowCount = useServerMode ? serverTable.total : localFilteredTotalResult.total;
+    const effectivePage = useServerMode ? serverTable.tableParams.pagination.current : currentPage;
+    const effectivePageSize = useServerMode ? serverTable.tableParams.pagination.pageSize : currentPageSize;
+    const effectiveFilters = useServerMode ? (serverTable.tableParams.filters || {}) : filteredInfo;
+    const effectiveSortField = useServerMode ? serverTable.tableParams.sortField : (sortedInfo?.columnKey || sortedInfo?.field);
+    const effectiveSortOrder = useServerMode ? serverTable.tableParams.sortOrder : sortedInfo?.order;
 
     // Reset page on filter/sort change or tab change
     useEffect(() => {
-        setCurrentPage(1);
+        if (useServerMode) {
+            serverTable.setPage(1);
+        } else {
+            setCurrentPage(1);
+        }
     }, [searchText, filteredInfo, sortedInfo, activeTab]);
 
     const getColumnFilters = (dataIndex) => {
-        const uniqueValues = [
-            ...new Set(getFilteredDataForFilters.map((item) => item[dataIndex])),
-        ];
-        return uniqueValues
+        const values = useServerMode && serverFilterOptions[dataIndex]
+            ? serverFilterOptions[dataIndex]
+            : [...new Set(tableData.map((item) => item[dataIndex]))];
+        return values
             .filter((val) => val !== null && val !== undefined && val !== "")
             .map((val) => ({
                 text:
@@ -158,39 +189,6 @@ const ExcelPreviewModal = ({
                     (String(val).length > 50 ? "..." : ""),
                 value: val,
             }));
-    };
-
-    // Column resize handlers
-    const handleMouseDown = (key, currentWidth) => (e) => {
-        e.preventDefault();
-        resizingColumn.current = key;
-        startX.current = e.clientX;
-        startWidth.current = currentWidth;
-
-        document.addEventListener("mousemove", handleMouseMove);
-        document.addEventListener("mouseup", handleMouseUp);
-        document.body.style.cursor = "col-resize";
-        document.body.style.userSelect = "none";
-    };
-
-    const handleMouseMove = (e) => {
-        if (!resizingColumn.current) return;
-
-        const diff = e.clientX - startX.current;
-        const newWidth = Math.max(50, startWidth.current + diff);
-
-        setColumnWidths((prev) => ({
-            ...prev,
-            [resizingColumn.current]: newWidth,
-        }));
-    };
-
-    const handleMouseUp = () => {
-        resizingColumn.current = null;
-        document.removeEventListener("mousemove", handleMouseMove);
-        document.removeEventListener("mouseup", handleMouseUp);
-        document.body.style.cursor = "";
-        document.body.style.userSelect = "";
     };
 
     // ✅ Dynamic "Prefit" Width Calculation
@@ -231,7 +229,7 @@ const ExcelPreviewModal = ({
     const columnsMemo = useMemo(() => {
         const generateColumn = (key, customTitle = null, customWidth = null) => {
             const prefitWidth = calculatedWidths[key] || 250;
-            const currentWidth = customWidth || columnWidths[key] || prefitWidth;
+            const currentWidth = customWidth || prefitWidth;
 
             let displayTitle = customTitle;
             if (!displayTitle) {
@@ -243,67 +241,15 @@ const ExcelPreviewModal = ({
             }
 
             return {
-                title: (
-                    <div
-                        style={{
-                            position: "relative",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            width: "100%",
-                            paddingRight: 10
-                        }}
-                    >
-                        <span className="font-bold">{displayTitle}</span>
-                        <div
-                            onMouseDown={handleMouseDown(key, currentWidth)}
-                            style={{
-                                position: "absolute",
-                                right: -8,
-                                top: -16,
-                                bottom: -16,
-                                width: "16px",
-                                cursor: "col-resize",
-                                zIndex: 1,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <div
-                                style={{
-                                    width: "1px",
-                                    height: "100%",
-                                    backgroundColor: "rgba(255, 255, 255, 0.3)",
-                                    transition: "background-color 0.2s",
-                                }}
-                                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#fff")}
-                                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.3)")}
-                            />
-                        </div>
-                    </div>
-                ),
+                title: displayTitle,
                 dataIndex: key,
                 key,
                 width: currentWidth,
                 className: "antd-excel-column",
-                sorter: (a, b) =>
-                    String(a[key] || "").localeCompare(String(b[key] || "")),
+                sorter: true,
                 sortOrder:
-                    sortedInfo.columnKey === key ? sortedInfo.order : null,
-                filters: getColumnFilters(key),
-                filteredValue: filteredInfo[key] || null,
-                onFilter: (value, record) =>
-                    String(record[key]) === String(value),
-                filterIcon: (filtered) =>
-                    filterLoading ? (
-                        <LoadingOutlined style={{ color: "#fff" }} />
-                    ) : (
-                        <FilterOutlined
-                            style={{ color: filtered ? "#fffc00" : "#fff" }}
-                        />
-                    ),
+                    effectiveSortField === key ? effectiveSortOrder : null,
+                filterOptions: getColumnFilters(key).map((f) => f.value),
                 render: (text, record) => {
                     const isPdfLink = key === "pdf_link" || (typeof text === 'string' && text.includes(".pdf"));
                     const isPageNumber = key === "page_number";
@@ -367,7 +313,7 @@ const ExcelPreviewModal = ({
             align: "center",
             fixed: "left",
             render: (text, record, index) => {
-                const rowNumber = (currentPage - 1) * currentPageSize + index + 1;
+                const rowNumber = (effectivePage - 1) * effectivePageSize + index + 1;
                 return (
                     <div className="text-center font-medium">
                         {rowNumber}
@@ -387,17 +333,29 @@ const ExcelPreviewModal = ({
         }
 
         return [serialNumberColumn, ...dataColumns];
-    }, [currentData, columns, sortedInfo, filteredInfo, columnWidths, calculatedWidths, currentPage, currentPageSize]);
+    }, [currentData, columns, effectiveSortField, effectiveSortOrder, calculatedWidths, effectivePage, effectivePageSize, serverFilterOptions, useServerMode]);
 
     const handleTableChange = (pagination, filters, sorter) => {
-        setFilteredInfo(filters);
-        setSortedInfo(sorter);
+        if (useServerMode) {
+            serverTable.handleTableChange(
+                { current: 1, pageSize: effectivePageSize },
+                filters,
+                sorter
+            );
+        } else {
+            setFilteredInfo(filters);
+            setSortedInfo(sorter);
+        }
     };
 
     const clearFilters = () => {
-        setFilteredInfo({});
-        setSortedInfo({});
-        setSearchText("");
+        if (useServerMode) {
+            serverTable.resetTable();
+        } else {
+            setFilteredInfo({});
+            setSortedInfo({});
+            setSearchText("");
+        }
         setSearchExpanded(false);
     };
 
@@ -469,16 +427,21 @@ const ExcelPreviewModal = ({
                             title="Search"
                         />
                     ) : (
-                        <SearchInput onSearch={setSearchText} />
+                        <SearchInput
+                            onSearch={(val) => {
+                                if (useServerMode) {
+                                    serverTable.setSearchText(val);
+                                } else {
+                                    setSearchText(val);
+                                }
+                            }}
+                        />
                     )}
                     <Button onClick={clearFilters} size="small">
                         Clear Filters
                     </Button>
                     <span className="text-sm text-gray-500">
-                        {(getFilteredDataForFilters.length !==
-                            tableData.length ||
-                            searchText) &&
-                            `Showing ${getFilteredDataForFilters.length} of ${tableData.length} rows`}
+                        {`${totalRowCount} row${totalRowCount === 1 ? "" : "s"}`}
                     </span>
                     {isMultiTab && (
                         <div className="ml-auto" style={{ marginBottom: '-6px' }}>
@@ -604,21 +567,26 @@ const ExcelPreviewModal = ({
                             columns={columnsMemo}
                             dataSource={paginatedData}
                             onChange={handleTableChange}
-                            loading={filterLoading}
+                            loading={useServerMode ? serverTable.loading : false}
+                            externalFilters={effectiveFilters}
                         />
                     </div>
 
                     <div className="flex justify-end items-center mt-4 gap-4">
                         <Pagination
-                            current={currentPage}
-                            pageSize={currentPageSize}
-                            total={getFilteredDataForFilters.length}
+                            current={effectivePage}
+                            pageSize={effectivePageSize}
+                            total={totalRowCount}
                             showSizeChanger
                             pageSizeOptions={["10", "20", "50", "100", "200"]}
                             locale={{ items_per_page: "" }}
                             onChange={(page, size) => {
-                                setCurrentPage(page);
-                                setCurrentPageSize(size);
+                                if (useServerMode) {
+                                    serverTable.setPage(page, size);
+                                } else {
+                                    setCurrentPage(page);
+                                    setCurrentPageSize(size);
+                                }
                             }}
                         />
 
@@ -705,19 +673,23 @@ const SearchInput = memo(({ onSearch }) => {
 });
 
 // Memoized Table to prevent re-renders unless data or columns actually change
-const OptimizedTable = memo(({ loading, dataSource, columns, onChange }) => {
+const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalFilters }) => {
     return (
-        <Table
+        <RateLockTable
+            tableId="excel_preview_modal"
             columns={columns}
             dataSource={dataSource}
+            rowKey="key"
             pagination={false}
+            showPaginationBar={false}
+            serverSide={true}
+            externalFilters={externalFilters}
             onChange={onChange}
             loading={loading}
             scroll={{ x: "max-content", y: "calc(90vh - 220px)" }}
             className="antd-excel-preview-table"
-            rowClassName="antd-excel-row"
+            rowClassName={() => "antd-excel-row"}
             size="small"
-            bordered
         />
     );
 });

@@ -1,64 +1,35 @@
-import React, { useState, useEffect, useDeferredValue, memo, useMemo } from "react";
+import React, { memo, useMemo } from "react";
 import { Table, Card, Tag, Typography, Select, Input, Row, Col, Statistic } from "antd";
 import { SearchOutlined, UserOutlined, TeamOutlined, SafetyCertificateOutlined } from "@ant-design/icons";
 import { authAPI } from "../../services/api";
 import { showToast } from "../../utils/toast";
 import dayjs from "dayjs";
 import { TableSkeleton } from "../../components/common/SkeletonLoader";
+import { useServerTable } from "../../hooks/useServerTable";
+import RateLockTable from "../../components/RateLockTable/RateLockTable";
 
 const { Title } = Typography;
 
 const ManagementPage = () => {
-    const [users, setUsers] = useState([]);
-    const [total, setTotal] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [searchText, setSearchText] = useState("");
-    const [debouncedSearchText, setDebouncedSearchText] = useState("");
-    const [tableParams, setTableParams] = useState({
-        pagination: {
-            current: 1,
-            pageSize: 12,
-        },
+    const {
+        data: users,
+        setData: setUsers,
+        total,
+        loading,
+        searchText,
+        setSearchText,
+        tableParams,
+        handleTableChange,
+        paginationConfig,
+    } = useServerTable({
+        fetchFn: authAPI.getAllUsers,
+        defaultPageSize: 12,
+        pageSizeOptions: ["10", "12", "20", "50"],
     });
-
-    // Debounce search text
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setDebouncedSearchText(searchText);
-        }, 500);
-        return () => clearTimeout(timer);
-    }, [searchText]);
 
     const userStr = sessionStorage.getItem("user") || localStorage.getItem("user");
     const currentUser = userStr ? JSON.parse(userStr) : null;
     const isSuperAdmin = currentUser?.email === "admin@admin.com";
-
-    useEffect(() => {
-        fetchUsers();
-    }, [tableParams.pagination.current, tableParams.pagination.pageSize, debouncedSearchText]);
-
-    const fetchUsers = async () => {
-        setLoading(true);
-        try {
-            const params = {
-                page: tableParams.pagination.current,
-                pageSize: tableParams.pagination.pageSize,
-                search: debouncedSearchText,
-            };
-            const response = await authAPI.getAllUsers(params);
-            setUsers(response.data.items || []);
-            setTotal(response.data.total || 0);
-        } catch (error) {
-            console.error("Failed to fetch users:", error);
-            showToast.error("Failed to load users list");
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleTableChange = (pagination) => {
-        setTableParams({ pagination });
-    };
 
     const handleRoleChange = async (userId, newRole) => {
         try {
@@ -89,6 +60,7 @@ const ManagementPage = () => {
             title: "Username",
             dataIndex: "username",
             key: "username",
+            sorter: true,
             render: (text) => (
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs uppercase border border-blue-100">
@@ -102,12 +74,15 @@ const ManagementPage = () => {
             title: "Email",
             dataIndex: "email",
             key: "email",
+            sorter: true,
             render: (text) => <span className="text-gray-600">{text}</span>,
         },
         {
             title: "Role",
             dataIndex: "role",
             key: "role",
+            sorter: true,
+            filterOptions: ["admin", "user"],
             render: (role, record) => (
                 isSuperAdmin ? (
                     <Select
@@ -133,13 +108,14 @@ const ManagementPage = () => {
             title: "Registered On",
             dataIndex: "created_at",
             key: "created_at",
+            sorter: true,
             render: (date) => (
                 <span className="text-gray-500 text-sm">
                     {date ? dayjs(date).format("MMM D, YYYY h:mm A") : "N/A"}
                 </span>
             ),
         },
-    ], [isSuperAdmin, users]);
+    ], [isSuperAdmin, users, tableParams.pagination]);
 
     const totalUsers = total;
     // Note: adminCount and userCount will now represent current page counts unless we return global counts from API.
@@ -192,13 +168,20 @@ const ManagementPage = () => {
                 </Col>
             </Row>
 
-            {loading ? (
+            {loading && users.length === 0 && !searchText && !tableParams.filters ? (
                 <TableSkeleton rows={10} columns={5} />
             ) : (
                 <Card className="shadow-sm border-gray-200 rounded-2xl overflow-hidden" bordered={false} bodyStyle={{ padding: 0 }}>
                     {/* Table Header Controls */}
                     <div className="p-5 border-b border-gray-100 bg-white flex justify-between items-center">
-                        <SearchInput onSearch={setSearchText} />
+                        <Input
+                            placeholder="Search by username or email..."
+                            prefix={<SearchOutlined className="text-gray-400" />}
+                            value={searchText}
+                            onChange={(e) => setSearchText(e.target.value)}
+                            className="max-w-md h-10 rounded-lg bg-gray-50 border-transparent focus:bg-white hover:bg-white transition-colors"
+                            allowClear
+                        />
                     </div>
 
                     {/* Users Table */}
@@ -207,9 +190,7 @@ const ManagementPage = () => {
                             columns={columnsMemo}
                             dataSource={users}
                             loading={loading}
-                            total={total}
-                            current={tableParams.pagination.current}
-                            pageSize={tableParams.pagination.pageSize}
+                            paginationConfig={paginationConfig}
                             onChange={handleTableChange}
                         />
                     </div>
@@ -219,48 +200,20 @@ const ManagementPage = () => {
     );
 };
 
-// Sub-component to isolate search state and prevent re-rendering the whole page on every keystroke
-const SearchInput = memo(({ onSearch }) => {
-    const [innerValue, setInnerValue] = useState("");
-
-    const handleChange = (e) => {
-        const val = e.target.value;
-        setInnerValue(val);
-        onSearch(val);
-    };
-
-    return (
-        <Input
-            placeholder="Search by username or email..."
-            prefix={<SearchOutlined className="text-gray-400" />}
-            value={innerValue}
-            onChange={handleChange}
-            className="max-w-md h-10 rounded-lg bg-gray-50 border-transparent focus:bg-white hover:bg-white transition-colors"
-            allowClear
-        />
-    );
-});
-
 // Memoized Table to prevent re-renders unless data or columns actually change
-const OptimizedTable = memo(({ loading, dataSource, columns, total, current, pageSize, onChange }) => {
+const OptimizedTable = memo(({ loading, dataSource, columns, paginationConfig, onChange }) => {
     return (
-        <Table
+        <RateLockTable
+            tableId="management_users"
             columns={columns}
             dataSource={dataSource}
             rowKey="id"
             loading={loading}
-            pagination={{
-                total,
-                current,
-                pageSize,
-                showSizeChanger: true,
-                className: "pb-2"
-            }}
+            pagination={paginationConfig}
             onChange={onChange}
             className="custom-table"
             rowClassName={() => "hover:bg-blue-50/30 transition-colors"}
-            virtual
-            scroll={{ y: 500 }}
+            scroll={{ x: 'max-content', y: 500 }}
         />
     );
 });

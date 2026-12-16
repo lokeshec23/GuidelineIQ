@@ -127,8 +127,8 @@ export const ingestAPI = {
     return new EventSource(`${API_BASE_URL}/ingest/progress/${sessionId}`);
   },
 
-  // Get preview data (JSON)
-  getPreview: (sessionId) => api.get(`/ingest/preview/${sessionId}`),
+  // Get preview data (JSON) - supports optional pagination/filter/sort/search params
+  getPreview: (sessionId, params = {}) => api.get(`/ingest/preview/${sessionId}`, { params }),
 
   // ✅ NEW: Get Excel as base64
   getExcelBase64: (sessionId) => api.get(`/ingest/excel/${sessionId}`),
@@ -165,7 +165,7 @@ export const compareAPI = {
     return new EventSource(`${API_BASE_URL}/compare/progress/${sessionId}`);
   },
 
-  getPreview: (sessionId) => api.get(`/compare/preview/${sessionId}`),
+  getPreview: (sessionId, params = {}) => api.get(`/compare/preview/${sessionId}`, { params }),
 
 
   downloadExcel: (sessionId) => {

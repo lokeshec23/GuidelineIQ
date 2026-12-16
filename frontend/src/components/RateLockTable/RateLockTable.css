@@ -1,0 +1,353 @@
+/* ===== RateLock AG-Grid-Style Table Shell ===== */
+.rl-table-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  font-family: "Creato Display", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.rl-grid-with-settings {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.rl-grid-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Override ant-table-wrapper inside RateLockTable */
+.rl-table-shell .ant-table-wrapper {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+/* Header styling matching RateLock AG-Grid */
+.rl-table-shell .ant-table-thead > tr > th {
+  position: relative;
+  background: #1a729d !important;
+  color: #ffffff !important;
+  font-family: "Creato Display", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 16px !important;
+  padding: 6px 14px !important;
+  min-height: 31px;
+  white-space: normal !important;
+  word-break: break-word;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15) !important;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.12) !important;
+  user-select: none;
+}
+
+.rl-table-shell .ant-table-thead > tr > th::before {
+  display: none !important;
+}
+
+.rl-header-cell-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.rl-header-title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rl-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* Column Filter Trigger (3-line funnel) */
+.rl-filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rl-filter-trigger:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.rl-filter-trigger--active {
+  background: #24a1dd !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+/* Column Resize Handle */
+.rl-resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 10;
+  touch-action: none;
+}
+
+.rl-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 22%;
+  right: 2px;
+  width: 2px;
+  height: 56%;
+  border-radius: 1px;
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.rl-table-shell .ant-table-thead > tr > th:hover .rl-resize-handle::after,
+.rl-resize-handle--active::after {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+/* Body rows zebra striping */
+.rl-table-shell .ant-table-tbody > tr > td {
+  font-family: "Creato Display", sans-serif !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  color: #141414 !important;
+  padding: 7px 14px !important;
+  border-bottom: 1px solid #e0e0e0 !important;
+}
+
+.rl-table-shell .ant-table-tbody > tr:nth-child(odd) > td {
+  background-color: #ffffff;
+}
+
+.rl-table-shell .ant-table-tbody > tr:nth-child(even) > td {
+  background-color: #f3f4f6;
+}
+
+.rl-table-shell .ant-table-tbody > tr:hover > td {
+  background-color: #e9f6fc !important;
+}
+
+/* Pinned column shadow dividers */
+.rl-table-shell .ant-table-cell-fix-left-last::after,
+.rl-table-shell .ant-table-cell-fix-right-first::after {
+  pointer-events: none;
+}
+
+/* Right-Edge Docked Settings Tab */
+.rl-settings-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 28px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  color: #303030;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 12px 2px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.rl-settings-tab:hover {
+  background: #e9f6fc;
+  color: #1a729d;
+}
+
+.rl-settings-tab__label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.3px;
+}
+
+/* Bottom RateLock Pagination Bar */
+.rl-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.rl-pagination-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rl-pagination-range {
+  color: #374151;
+  font-weight: 500;
+}
+
+/* Filter Popover */
+.rl-filter-popover {
+  width: 272px;
+  font-family: "Creato Display", sans-serif;
+}
+
+.rl-filter-popover__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.rl-filter-popover__title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #1a729d;
+  text-transform: uppercase;
+}
+
+.rl-filter-popover__values-list {
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #fafafa;
+}
+
+.rl-filter-popover__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Settings Drawer Columns List */
+.rl-col-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #ffffff;
+  margin-bottom: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.rl-col-item:hover {
+  border-color: #24a1dd;
+  background: #f8fcff;
+}
+
+.rl-col-item--dragging {
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+.rl-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #6b7280;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.15s ease;
+}
+
+.rl-pin-btn:hover {
+  border-color: #24a1dd;
+  color: #1a729d;
+}
+
+.rl-pin-btn--active {
+  background: #e9f6fc;
+  border-color: #1a729d;
+  color: #1a729d;
+}
+
+/* Stats Card */
+.rl-stats-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+  margin-bottom: 8px;
+}
+
+.rl-stats-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rl-stats-metric {
+  background: #f9fafb;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.rl-stats-metric__label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.rl-stats-metric__value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #141414;
+  margin-top: 2px;
+  word-break: break-word;
+}

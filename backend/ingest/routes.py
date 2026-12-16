@@ -7,7 +7,8 @@ import asyncio
 import json
 from fastapi import APIRouter, File, UploadFile, Form, HTTPException, Depends, Header, BackgroundTasks
 from fastapi.responses import JSONResponse, FileResponse, StreamingResponse
-from typing import AsyncGenerator, List
+from typing import AsyncGenerator, List, Optional
+from utils.pagination import PaginationParams, paginate_list
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sql_database import get_db
@@ -286,13 +287,29 @@ async def get_status(session_id: str):
 
 
 @router.get("/preview/{session_id}")
-async def get_preview(session_id: str, db: AsyncSession = Depends(get_db)):
-    """Endpoint to get the JSON data for the frontend preview table."""
+async def get_preview(
+    session_id: str,
+    paginate: bool = False,
+    tab: Optional[str] = None,
+    params: PaginationParams = Depends(),
+    db: AsyncSession = Depends(get_db)
+):
+    """Endpoint to get the JSON data for the frontend preview table (supports optional server-side pagination/filter/sort/search)."""
     # 1. Try to get from in-memory store (active/recent jobs) — async-safe
     session_data = await async_get_session_data(session_id)
     if session_data and "preview_data" in session_data:
+        preview_data = session_data["preview_data"]
+        if paginate:
+            paginated = paginate_list(preview_data, params, tab=tab)
+            return JSONResponse(content={
+                **paginated,
+                "history_id": session_data.get("history_id"),
+                "investor": session_data.get("investor"),
+                "version": session_data.get("version"),
+                "isMultiTab": isinstance(preview_data, dict),
+            })
         response_data = {
-            "data": session_data["preview_data"],
+            "data": preview_data,
             "history_id": session_data.get("history_id"),
             "investor": session_data.get("investor"),
             "version": session_data.get("version")
@@ -301,21 +318,27 @@ async def get_preview(session_id: str, db: AsyncSession = Depends(get_db)):
 
     # 2. If not found, try to get from database (historical records)
     try:
-        # Query DB using session_id as Primary Key (if ID match) or query by something else?
-        # IngestHistory id is UUID (String). session_id is also UUID.
-        # If accessing by historical session, session_id == id.
-        
         result = await db.execute(select(IngestHistory).where(IngestHistory.id == session_id))
         record = result.scalars().first()
         
         if record and record.preview_data:
-             response_data = {
-                 "data": record.preview_data, # JSON field
-                 "history_id": str(record.id),
-                 "investor": record.investor,
-                 "version": record.version
-             }
-             return JSONResponse(content=response_data)
+            preview_data = record.preview_data
+            if paginate:
+                paginated = paginate_list(preview_data, params, tab=tab)
+                return JSONResponse(content={
+                    **paginated,
+                    "history_id": str(record.id),
+                    "investor": record.investor,
+                    "version": record.version,
+                    "isMultiTab": isinstance(preview_data, dict),
+                })
+            response_data = {
+                "data": preview_data, # JSON field
+                "history_id": str(record.id),
+                "investor": record.investor,
+                "version": record.version
+            }
+            return JSONResponse(content=response_data)
              
     except Exception as e:
         logger.error(f"Error fetching preview from DB: {e}", exc_info=True)

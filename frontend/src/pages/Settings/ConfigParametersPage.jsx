@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue, memo } from "react";
 import { Table, Card, Button, Modal, Form, Input, Select, Space, Typography, Popconfirm, Tag, Checkbox, Divider, Tooltip, Row, Col, Statistic, Skeleton, Tabs } from "antd";
-import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, AppstoreOutlined, DatabaseOutlined, TagsOutlined, TeamOutlined, DownloadOutlined, FilterFilled, ReloadOutlined, UploadOutlined, InboxOutlined, FileExcelOutlined } from "@ant-design/icons";
+import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, AppstoreOutlined, DatabaseOutlined, TagsOutlined, TeamOutlined, DownloadOutlined, ReloadOutlined, UploadOutlined, InboxOutlined, FileExcelOutlined } from "@ant-design/icons";
 import { dscrAPI, investorAPI, guidelineTypeAPI } from "../../services/api";
 import { showToast } from "../../utils/toast";
 import { TableSkeleton } from "../../components/common/SkeletonLoader";
 import { useAuth } from "../../context/AuthContext";
+import { useServerTable } from "../../hooks/useServerTable";
+import RateLockTable from "../../components/RateLockTable/RateLockTable";
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -17,38 +19,21 @@ const ConfigParametersPage = () => {
     const [guidelineTypes, setGuidelineTypes] = useState([]);
     const [guidelineTypesLoading, setGuidelineTypesLoading] = useState(false);
     // Parameter State
-    const [parameters, setParameters] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [total, setTotal] = useState(0);
     const [serverBreakdown, setServerBreakdown] = useState({});
-    const [tableParams, setTableParams] = useState({
-        pagination: {
-            current: 1,
-            pageSize: 12,
-        },
-        filters: null,
-        sortField: null,
-        sortOrder: null,
+    const [uniqueFilterOptions, setUniqueFilterOptions] = useState({
+        parameter: [],
+        category: [],
+        subcategory: [],
     });
 
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [editingParam, setEditingParam] = useState(null);
     const [form] = Form.useForm();
-    const [searchText, setSearchText] = useState("");
-    const [debouncedSearchText, setDebouncedSearchText] = useState("");
     const prevGuidelineTypeRef = useRef([]);
 
     const [activeTab, setActiveTab] = useState("single");
     const [excelFile, setExcelFile] = useState(null);
     const [bulkUploading, setBulkUploading] = useState(false);
-
-    // Debounce search text
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setDebouncedSearchText(searchText);
-        }, 500);
-        return () => clearTimeout(timer);
-    }, [searchText]);
 
     // Investor State
     const [investors, setInvestors] = useState([]);
@@ -64,16 +49,75 @@ const ConfigParametersPage = () => {
     /* === Import from General Parameters === */
     const [isImportModalVisible, setIsImportModalVisible] = useState(false);
 
-
     // Manage Guideline Types State
     const [gTypeForm] = Form.useForm();
     const [editingGType, setEditingGType] = useState(null);
     const [gTypeSubmitting, setGTypeSubmitting] = useState(false);
 
+    const fetchMainParameters = useCallback(async (queryParams) => {
+        return dscrAPI.listParameters(selectedInvestorId, queryParams);
+    }, [selectedInvestorId]);
+
+    const {
+        data: parameters,
+        total,
+        loading,
+        searchText,
+        setSearchText,
+        tableParams,
+        handleTableChange,
+        resetTable,
+        refresh: fetchParameters,
+    } = useServerTable({
+        fetchFn: fetchMainParameters,
+        defaultPageSize: 12,
+        pageSizeOptions: ["10", "12", "20", "50", "100"],
+        enabled: Boolean(selectedInvestorId),
+        deps: [selectedInvestorId],
+        onDataLoaded: (payload) => setServerBreakdown(payload?.breakdown || {}),
+    });
+
+    // Manage Modal: Server-side tables for Contexts (Investors) and Guideline Types
+    const investorModalTable = useServerTable({
+        fetchFn: investorAPI.listInvestors,
+        defaultPageSize: 8,
+        pageSizeOptions: ["8", "15", "30"],
+        enabled: isManageInvestorsVisible,
+        deps: [isManageInvestorsVisible],
+    });
+
+    const gTypeModalTable = useServerTable({
+        fetchFn: guidelineTypeAPI.listTypes,
+        defaultPageSize: 8,
+        pageSizeOptions: ["8", "15", "30"],
+        enabled: isManageInvestorsVisible,
+        deps: [isManageInvestorsVisible],
+    });
+
     useEffect(() => {
         fetchInvestors();
         fetchGuidelineTypes();
     }, []);
+
+    // Fetch full unique filter options when investor changes
+    useEffect(() => {
+        if (!selectedInvestorId) return;
+        let cancelled = false;
+        Promise.all([
+            dscrAPI.getUniqueValues("parameter", selectedInvestorId),
+            dscrAPI.getUniqueValues("category", selectedInvestorId),
+            dscrAPI.getUniqueValues("subcategory", selectedInvestorId),
+        ]).then(([pRes, cRes, sRes]) => {
+            if (!cancelled) {
+                setUniqueFilterOptions({
+                    parameter: pRes.data || [],
+                    category: cRes.data || [],
+                    subcategory: sRes.data || [],
+                });
+            }
+        }).catch(() => {});
+        return () => { cancelled = true; };
+    }, [selectedInvestorId]);
 
     const fetchGuidelineTypes = async () => {
         setGuidelineTypesLoading(true);
@@ -89,21 +133,6 @@ const ConfigParametersPage = () => {
         }
     };
 
-    // Re-fetch parameters whenever table params, debounced search, or investor changes
-    useEffect(() => {
-        if (selectedInvestorId) {
-            fetchParameters();
-        }
-    }, [
-        selectedInvestorId,
-        tableParams.pagination.current,
-        tableParams.pagination.pageSize,
-        tableParams.filters,
-        tableParams.sortField,
-        tableParams.sortOrder,
-        debouncedSearchText
-    ]);
-
     const fetchInvestors = async () => {
         try {
             // Fetch with large pageSize to ensure all investors are available in the dropdown
@@ -111,8 +140,6 @@ const ConfigParametersPage = () => {
             const data = response.data.items || [];
             setInvestors(data);
             if (data.length > 0 && !selectedInvestorId) {
-                // Set the first investor — this triggers the selectedInvestorId useEffect
-                // which will call fetchParameters(). No manual call needed here.
                 setSelectedInvestorId(data[0].id);
             }
         } catch (error) {
@@ -121,47 +148,8 @@ const ConfigParametersPage = () => {
         }
     };
 
-    const fetchParameters = async (investorId = selectedInvestorId) => {
-        if (!investorId) return;
-        setLoading(true);
-        try {
-            const params = {
-                page: tableParams.pagination.current,
-                pageSize: tableParams.pagination.pageSize,
-                search: debouncedSearchText,
-                sortField: tableParams.sortField,
-                sortOrder: tableParams.sortOrder,
-                filters: tableParams.filters ? JSON.stringify(tableParams.filters) : undefined
-            };
-            const response = await dscrAPI.listParameters(investorId, params);
-            setParameters(response.data.items || []);
-            setTotal(response.data.total || 0);
-            setServerBreakdown(response.data.breakdown || {});
-        } catch (error) {
-            console.error("Failed to fetch parameters:", error);
-            showToast.error("Failed to load parameters. Please try again.");
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleTableChange = (pagination, filters, sorter) => {
-        setTableParams({
-            pagination,
-            filters,
-            sortField: sorter.field,
-            sortOrder: sorter.order,
-        });
-    };
-
     const handleClearFilters = () => {
-        setSearchText("");
-        setTableParams(prev => ({
-            ...prev,
-            pagination: { ...prev.pagination, current: 1 },
-            filters: null,
-        }));
-        // showToast.info("Filters reset");
+        resetTable();
     };
 
     const handleAdd = () => {
@@ -340,6 +328,7 @@ const ConfigParametersPage = () => {
             investorForm.resetFields();
             setEditingInvestor(null);
             fetchInvestors();
+            investorModalTable.refresh();
         } catch (error) {
             console.error("Failed to save investor", error);
         } finally {
@@ -402,6 +391,7 @@ const ConfigParametersPage = () => {
             gTypeForm.resetFields();
             setEditingGType(null);
             fetchGuidelineTypes();
+            gTypeModalTable.refresh();
         } catch (error) {
             console.error("Failed to save guideline type", error);
         } finally {
@@ -417,19 +407,25 @@ const ConfigParametersPage = () => {
     const GTYPE_COLORS = ["blue", "green", "purple", "orange", "red", "cyan", "magenta", "gold"];
 
     const mainCategoryFilters = useMemo(() => {
-        const categories = [...new Set(parameters.map(p => p.category))].filter(Boolean);
-        return categories.sort().map(cat => ({ text: cat, value: cat }));
-    }, [parameters]);
+        const source = uniqueFilterOptions.category.length > 0
+            ? uniqueFilterOptions.category
+            : [...new Set(parameters.map(p => p.category))].filter(Boolean);
+        return [...source].sort().map(cat => ({ text: cat, value: cat }));
+    }, [uniqueFilterOptions.category, parameters]);
 
     const mainSubcategoryFilters = useMemo(() => {
-        const subcats = [...new Set(parameters.map(p => p.subcategory))].filter(Boolean);
-        return subcats.sort().map(sub => ({ text: sub, value: sub }));
-    }, [parameters]);
+        const source = uniqueFilterOptions.subcategory.length > 0
+            ? uniqueFilterOptions.subcategory
+            : [...new Set(parameters.map(p => p.subcategory))].filter(Boolean);
+        return [...source].sort().map(sub => ({ text: sub, value: sub }));
+    }, [uniqueFilterOptions.subcategory, parameters]);
 
     const mainParameterFilters = useMemo(() => {
-        const parms = [...new Set(parameters.map(p => p.parameter))].filter(Boolean);
-        return parms.sort().map(p => ({ text: p, value: p }));
-    }, [parameters]);
+        const source = uniqueFilterOptions.parameter.length > 0
+            ? uniqueFilterOptions.parameter
+            : [...new Set(parameters.map(p => p.parameter))].filter(Boolean);
+        return [...source].sort().map(p => ({ text: p, value: p }));
+    }, [uniqueFilterOptions.parameter, parameters]);
 
     const columns = useMemo(() => [
         {
@@ -437,10 +433,7 @@ const ConfigParametersPage = () => {
             dataIndex: "parameter",
             key: "parameter",
             sorter: true,
-            filters: mainParameterFilters,
-            filterSearch: true,
-            filteredValue: tableParams.filters?.parameter || null,
-            filterIcon: (filtered) => <FilterFilled style={{ color: filtered ? '#3b82f6' : undefined }} />,
+            filterOptions: mainParameterFilters.map(f => f.value),
             render: (text) => <span className="font-semibold text-gray-800">{text}</span>
         },
         {
@@ -448,10 +441,7 @@ const ConfigParametersPage = () => {
             dataIndex: "category",
             key: "category",
             sorter: true,
-            filters: mainCategoryFilters,
-            filterSearch: true,
-            filteredValue: tableParams.filters?.category || null,
-            filterIcon: (filtered) => <FilterFilled style={{ color: filtered ? '#3b82f6' : undefined }} />,
+            filterOptions: mainCategoryFilters.map(f => f.value),
             render: (text) => (
                 <Tag className="bg-blue-50 text-blue-600 border-blue-200 px-3 py-1 rounded-full font-medium">
                     {text}
@@ -463,10 +453,7 @@ const ConfigParametersPage = () => {
             dataIndex: "subcategory",
             key: "subcategory",
             sorter: true,
-            filters: mainSubcategoryFilters,
-            filterSearch: true,
-            filteredValue: tableParams.filters?.subcategory || null,
-            filterIcon: (filtered) => <FilterFilled style={{ color: filtered ? '#3b82f6' : undefined }} />,
+            filterOptions: mainSubcategoryFilters.map(f => f.value),
             render: (text) => <span className="text-gray-600">{text || "—"}</span>
         },
         {
@@ -475,9 +462,7 @@ const ConfigParametersPage = () => {
             key: "guideline_type",
             width: 250,
             sorter: true,
-            filters: guidelineTypes.map(t => ({ text: t.name, value: t.name })),
-            filteredValue: tableParams.filters?.guideline_type || null,
-            filterIcon: (filtered) => <FilterFilled style={{ color: filtered ? '#3b82f6' : undefined }} />,
+            filterOptions: guidelineTypes.map(t => t.name),
             render: (types) => {
                 let displayTypes = types || guidelineTypes.map(t => t.name);
                 if (displayTypes.includes("All")) {
@@ -715,6 +700,7 @@ const ConfigParametersPage = () => {
                 ) : (
                     <div className="p-6 animate-fade-in">
                         <OptimizedTable
+                            tableId="config_parameters"
                             columns={columns}
                             dataSource={parameters}
                             loading={loading}
@@ -722,6 +708,7 @@ const ConfigParametersPage = () => {
                             current={tableParams.pagination.current}
                             pageSize={tableParams.pagination.pageSize}
                             onChange={handleTableChange}
+                            externalFilters={tableParams.filters}
                             scroll={{ y: 600 }}
                         />
                     </div>
@@ -1023,66 +1010,72 @@ const ConfigParametersPage = () => {
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between mb-3 mt-8">
-                                        <span className="text-sm tracking-wide uppercase text-gray-500 font-bold">Existing Contexts</span>
-                                        <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full text-xs font-semibold">{investors.length} Total</span>
+                                    <div className="flex items-center justify-between mb-3 mt-8 gap-3">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-sm tracking-wide uppercase text-gray-500 font-bold">Existing Contexts</span>
+                                            <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full text-xs font-semibold">{investorModalTable.total} Total</span>
+                                        </div>
+                                        <Input
+                                            placeholder="Search contexts..."
+                                            prefix={<SearchOutlined className="text-gray-400" />}
+                                            value={investorModalTable.searchText}
+                                            onChange={(e) => investorModalTable.setSearchText(e.target.value)}
+                                            allowClear
+                                            className="w-56 rounded-lg"
+                                        />
                                     </div>
 
-                                    <div className="max-h-72 overflow-y-auto border border-gray-100 rounded-xl">
-                                        {investors.length === 0 ? (
-                                            <div className="text-center py-10 bg-gray-50">
-                                                <DatabaseOutlined className="text-3xl text-gray-300 mb-2 block mx-auto" />
-                                                <div className="text-gray-400 font-medium">No contexts added yet</div>
-                                            </div>
-                                        ) : (
-                                            <Table
-                                                size="middle"
-                                                dataSource={investors}
-                                                rowKey="id"
-                                                pagination={false}
-                                                className="border-0"
-                                                columns={[
-                                                    {
-                                                        title: "Name",
-                                                        dataIndex: "name",
-                                                        key: "name",
-                                                        render: (text) => <span className="font-semibold text-gray-700">{text}</span>
-                                                    },
-                                                    {
-                                                        title: "Actions",
-                                                        key: "actions",
-                                                        width: 120,
-                                                        align: 'right',
-                                                        render: (_, record) => (
-                                                            <Space size="small">
-                                                                <Tooltip title="Edit Context">
+                                    <div className="border border-gray-100 rounded-xl overflow-hidden">
+                                        <Table
+                                            size="middle"
+                                            loading={investorModalTable.loading}
+                                            dataSource={investorModalTable.data}
+                                            rowKey="id"
+                                            pagination={investorModalTable.paginationConfig}
+                                            onChange={investorModalTable.handleTableChange}
+                                            className="border-0"
+                                            columns={[
+                                                {
+                                                    title: "Name",
+                                                    dataIndex: "name",
+                                                    key: "name",
+                                                    sorter: true,
+                                                    render: (text) => <span className="font-semibold text-gray-700">{text}</span>
+                                                },
+                                                {
+                                                    title: "Actions",
+                                                    key: "actions",
+                                                    width: 120,
+                                                    align: 'right',
+                                                    render: (_, record) => (
+                                                        <Space size="small">
+                                                            <Tooltip title="Edit Context">
+                                                                <Button
+                                                                    type="text"
+                                                                    icon={<EditOutlined className="text-gray-400 hover:text-blue-500" />}
+                                                                    onClick={() => handleInvestorEdit(record)}
+                                                                />
+                                                            </Tooltip>
+                                                            <Tooltip title="Delete Context">
+                                                                <Popconfirm
+                                                                    title="Delete context?"
+                                                                    description="Parameters linked to this context will also be deleted."
+                                                                    onConfirm={async () => { await handleInvestorDelete(record.id); investorModalTable.refresh(); }}
+                                                                    okText="Yes"
+                                                                    cancelText="No"
+                                                                    okButtonProps={{ danger: true }}
+                                                                >
                                                                     <Button
                                                                         type="text"
-                                                                        icon={<EditOutlined className="text-gray-400 hover:text-blue-500" />}
-                                                                        onClick={() => handleInvestorEdit(record)}
+                                                                        icon={<DeleteOutlined className="text-gray-400 hover:text-red-500" />}
                                                                     />
-                                                                </Tooltip>
-                                                                <Tooltip title="Delete Context">
-                                                                    <Popconfirm
-                                                                        title="Delete context?"
-                                                                        description="Parameters linked to this context will also be deleted."
-                                                                        onConfirm={() => handleInvestorDelete(record.id)}
-                                                                        okText="Yes"
-                                                                        cancelText="No"
-                                                                        okButtonProps={{ danger: true }}
-                                                                    >
-                                                                        <Button
-                                                                            type="text"
-                                                                            icon={<DeleteOutlined className="text-gray-400 hover:text-red-500" />}
-                                                                        />
-                                                                    </Popconfirm>
-                                                                </Tooltip>
-                                                            </Space>
-                                                        ),
-                                                    }
-                                                ]}
-                                            />
-                                        )}
+                                                                </Popconfirm>
+                                                            </Tooltip>
+                                                        </Space>
+                                                    ),
+                                                }
+                                            ]}
+                                        />
                                     </div>
                                 </>
                             )
@@ -1128,23 +1121,36 @@ const ConfigParametersPage = () => {
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between mb-3 mt-8">
-                                        <span className="text-sm tracking-wide uppercase text-gray-500 font-bold">Existing Types</span>
-                                        <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full text-xs font-semibold">{guidelineTypes.length} Total</span>
+                                    <div className="flex items-center justify-between mb-3 mt-8 gap-3">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-sm tracking-wide uppercase text-gray-500 font-bold">Existing Types</span>
+                                            <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full text-xs font-semibold">{gTypeModalTable.total} Total</span>
+                                        </div>
+                                        <Input
+                                            placeholder="Search types..."
+                                            prefix={<SearchOutlined className="text-gray-400" />}
+                                            value={gTypeModalTable.searchText}
+                                            onChange={(e) => gTypeModalTable.setSearchText(e.target.value)}
+                                            allowClear
+                                            className="w-56 rounded-lg"
+                                        />
                                     </div>
 
-                                    <div className="max-h-72 overflow-y-auto border border-gray-100 rounded-xl">
+                                    <div className="border border-gray-100 rounded-xl overflow-hidden">
                                         <Table
                                             size="middle"
-                                            dataSource={guidelineTypes}
+                                            dataSource={gTypeModalTable.data}
                                             rowKey="id"
-                                            pagination={false}
+                                            pagination={gTypeModalTable.paginationConfig}
+                                            onChange={gTypeModalTable.handleTableChange}
                                             className="border-0"
-                                            loading={guidelineTypesLoading}
+                                            loading={gTypeModalTable.loading}
                                             columns={[
                                                 {
                                                     title: "Type",
+                                                    dataIndex: "name",
                                                     key: "name",
+                                                    sorter: true,
                                                     render: (_, record) => (
                                                         <Space>
                                                             <Tag color={record.color || "blue"} className="rounded-full px-3">{record.name}</Tag>
@@ -1169,7 +1175,7 @@ const ConfigParametersPage = () => {
                                                                 <Popconfirm
                                                                     title="Delete type?"
                                                                     description="Cannot delete if types are linked to parameters."
-                                                                    onConfirm={() => handleGTypeDelete(record.id)}
+                                                                    onConfirm={async () => { await handleGTypeDelete(record.id); gTypeModalTable.refresh(); }}
                                                                     okText="Yes"
                                                                     cancelText="No"
                                                                     okButtonProps={{ danger: true }}
@@ -1198,26 +1204,42 @@ const ConfigParametersPage = () => {
 
 // Sub-component to isolate search state and prevent re-rendering the whole page on every keystroke
 const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName, onSuccess, guidelineTypes, guidelineTypeColorMap }) => {
-    const [generalParams, setGeneralParams] = useState([]);
-    const [generalTotal, setGeneralTotal] = useState(0);
-    const [generalTableParams, setGeneralTableParams] = useState({
-        pagination: { current: 1, pageSize: 12 },
-        filters: null,
-        sortField: null,
-        sortOrder: null,
-    });
     const [selectedParamIds, setSelectedParamIds] = useState([]);
     const [importLoading, setImportLoading] = useState(false);
-    const [importSearchText, setImportSearchText] = useState("");
-    const [debouncedImportSearchText, setDebouncedImportSearchText] = useState("");
-    const [generalParamsLoading, setGeneralParamsLoading] = useState(false);
     const [fetchingIds, setFetchingIds] = useState(false);
     const [isAddGeneralModalVisible, setIsAddGeneralModalVisible] = useState(false);
     const [generalForm] = Form.useForm();
+    const [uniqueGeneralFilters, setUniqueGeneralFilters] = useState({
+        parameter: [],
+        category: [],
+        subcategory: [],
+    });
 
     const [activeTab, setActiveTab] = useState("single");
     const [excelFile, setExcelFile] = useState(null);
     const [bulkUploading, setBulkUploading] = useState(false);
+
+    const fetchGeneralList = useCallback((queryParams) => {
+        return dscrAPI.listParameters("null", queryParams);
+    }, []);
+
+    const {
+        data: generalParams,
+        total: generalTotal,
+        loading: generalParamsLoading,
+        debouncedSearchText: debouncedImportSearchText,
+        setSearchText: setImportSearchText,
+        tableParams: generalTableParams,
+        handleTableChange,
+        resetTable: resetGeneralTable,
+        refresh: fetchGeneralParameters,
+    } = useServerTable({
+        fetchFn: fetchGeneralList,
+        defaultPageSize: 10,
+        pageSizeOptions: ["10", "20", "50", "100"],
+        enabled: open,
+        deps: [open],
+    });
 
     const handleExcelFileChange = (e) => {
         const file = e.target.files[0];
@@ -1274,59 +1296,24 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
         return () => window.removeEventListener('resize', updateHeight);
     }, []);
 
-    // Debounce search text
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setDebouncedImportSearchText(importSearchText);
-        }, 500);
-        return () => clearTimeout(timer);
-    }, [importSearchText]);
-
-    // Reset selection and params when modal opens
+    // Reset selection and params when modal opens, and fetch full filter options
     useEffect(() => {
         if (open) {
             setSelectedParamIds([]);
-            setImportSearchText("");
-            setGeneralTableParams({
-                pagination: { current: 1, pageSize: 10 },
-                filters: null,
-                sortField: null,
-                sortOrder: null,
-            });
+            resetGeneralTable();
+            Promise.all([
+                dscrAPI.getUniqueValues("parameter", "null"),
+                dscrAPI.getUniqueValues("category", "null"),
+                dscrAPI.getUniqueValues("subcategory", "null"),
+            ]).then(([pRes, cRes, sRes]) => {
+                setUniqueGeneralFilters({
+                    parameter: pRes.data || [],
+                    category: cRes.data || [],
+                    subcategory: sRes.data || [],
+                });
+            }).catch(() => {});
         }
-    }, [open]);
-
-    const fetchGeneralParameters = useCallback(async () => {
-        if (!open) return;
-
-        setGeneralParamsLoading(true);
-        try {
-            const params = {
-                page: generalTableParams.pagination.current,
-                pageSize: generalTableParams.pagination.pageSize,
-                search: debouncedImportSearchText,
-                sortField: generalTableParams.sortField,
-                sortOrder: generalTableParams.sortOrder,
-                filters: generalTableParams.filters ? JSON.stringify(generalTableParams.filters) : undefined
-            };
-            const response = await dscrAPI.listParameters("null", params);
-            setGeneralParams(response.data.items || []);
-            setGeneralTotal(response.data.total || 0);
-        } catch (error) {
-            console.error("Failed to fetch general parameters:", error);
-            showToast.error("Failed to load general parameters");
-        } finally {
-            setGeneralParamsLoading(false);
-        }
-    }, [open, generalTableParams, debouncedImportSearchText]);
-
-    useEffect(() => {
-        // Delay fetch slightly to allow modal animation to complete smoothly
-        const timer = setTimeout(() => {
-            fetchGeneralParameters();
-        }, 100);
-        return () => clearTimeout(timer);
-    }, [fetchGeneralParameters]);
+    }, [open, resetGeneralTable]);
 
     const handleImportParams = async () => {
         if (selectedParamIds.length === 0) {
@@ -1389,29 +1376,26 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
         }
     };
 
-    const handleTableChange = (pagination, filters, sorter) => {
-        setGeneralTableParams({
-            pagination,
-            filters,
-            sortField: sorter.field,
-            sortOrder: sorter.order,
-        });
-    };
-
     const categoryFilters = useMemo(() => {
-        const categories = [...new Set(generalParams.map(p => p.category))].filter(Boolean);
-        return categories.sort().map(cat => ({ text: cat, value: cat }));
-    }, [generalParams]);
+        const source = uniqueGeneralFilters.category.length > 0
+            ? uniqueGeneralFilters.category
+            : [...new Set(generalParams.map(p => p.category))].filter(Boolean);
+        return [...source].sort().map(cat => ({ text: cat, value: cat }));
+    }, [uniqueGeneralFilters.category, generalParams]);
 
     const subcategoryFilters = useMemo(() => {
-        const subcats = [...new Set(generalParams.map(p => p.subcategory))].filter(Boolean);
-        return subcats.sort().map(sub => ({ text: sub, value: sub }));
-    }, [generalParams]);
+        const source = uniqueGeneralFilters.subcategory.length > 0
+            ? uniqueGeneralFilters.subcategory
+            : [...new Set(generalParams.map(p => p.subcategory))].filter(Boolean);
+        return [...source].sort().map(sub => ({ text: sub, value: sub }));
+    }, [uniqueGeneralFilters.subcategory, generalParams]);
 
     const parameterFilters = useMemo(() => {
-        const parms = [...new Set(generalParams.map(p => p.parameter))].filter(Boolean);
-        return parms.sort().map(p => ({ text: p, value: p }));
-    }, [generalParams]);
+        const source = uniqueGeneralFilters.parameter.length > 0
+            ? uniqueGeneralFilters.parameter
+            : [...new Set(generalParams.map(p => p.parameter))].filter(Boolean);
+        return [...source].sort().map(p => ({ text: p, value: p }));
+    }, [uniqueGeneralFilters.parameter, generalParams]);
 
     const importColumns = useMemo(() => [
         {
@@ -1419,8 +1403,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
             dataIndex: "parameter",
             key: "parameter",
             sorter: true,
-            filters: parameterFilters,
-            filterSearch: true,
+            filterOptions: parameterFilters.map(f => f.value),
             render: (text) => <span className="font-semibold text-gray-800 text-sm">{text}</span>
         },
         {
@@ -1428,8 +1411,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
             dataIndex: "category",
             key: "category",
             sorter: true,
-            filters: categoryFilters,
-            filterSearch: true,
+            filterOptions: categoryFilters.map(f => f.value),
             render: (text) => (
                 <Tag color="processing" className="text-[11px] px-2 rounded-full border-transparent bg-blue-50 text-blue-600">
                     {text}
@@ -1441,8 +1423,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
             dataIndex: "subcategory",
             key: "subcategory",
             sorter: true,
-            filters: subcategoryFilters,
-            filterSearch: true,
+            filterOptions: subcategoryFilters.map(f => f.value),
             render: (text) => <span className="text-[11px] text-gray-500">{text || "—"}</span>
         },
         {
@@ -1451,7 +1432,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
             key: "guideline_type",
             width: 180,
             sorter: true,
-            filters: guidelineTypes.map(t => ({ text: t.name, value: t.name })),
+            filterOptions: guidelineTypes.map(t => t.name),
             render: (types) => {
                 let displayTypes = types || guidelineTypes.map(t => t.name);
                 if (displayTypes.includes("All")) {
@@ -1571,6 +1552,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                 {/* Parameter list */}
                 <div className="relative border border-slate-100 rounded-2xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white group">
                     <OptimizedTable
+                        tableId="config_import_parameters"
                         columns={importColumns}
                         dataSource={generalParams}
                         loading={generalParamsLoading}
@@ -1578,6 +1560,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                         current={generalTableParams.pagination.current}
                         pageSize={generalTableParams.pagination.pageSize}
                         onChange={handleTableChange}
+                        externalFilters={generalTableParams.filters}
                         rowSelection={{
                             selectedRowKeys: selectedParamIds,
                             onChange: (keys) => setSelectedParamIds(keys),
@@ -1802,6 +1785,7 @@ const SearchInput = memo(({ onSearch, value = "", placeholder = "Search paramete
 
 // Memoized Table to prevent re-renders unless data or columns actually change
 const OptimizedTable = memo(({
+    tableId = "config_parameters",
     loading,
     dataSource,
     columns,
@@ -1814,7 +1798,8 @@ const OptimizedTable = memo(({
     total,
     current,
     pageSize,
-    rowClassName = null
+    rowClassName = null,
+    externalFilters,
 }) => {
     const internalPagination = pagination === false ? false : {
         ...(pagination || {}),
@@ -1826,16 +1811,17 @@ const OptimizedTable = memo(({
     };
 
     return (
-        <Table
+        <RateLockTable
+            tableId={tableId}
             loading={loading}
             dataSource={dataSource}
             columns={columns}
             rowKey="id"
             pagination={internalPagination}
             onChange={onChange}
+            externalFilters={externalFilters}
             className={className}
             rowClassName={rowClassName || (() => "hover:bg-blue-50/30 transition-colors cursor-pointer")}
-            virtual={false}
             scroll={scroll}
             rowSelection={rowSelection}
             size={size}
