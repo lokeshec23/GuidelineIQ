@@ -6,57 +6,50 @@
 
 .compare-card {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 24px;
-    margin-bottom: 24px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
 }
 
 .compare-card-title {
+    font-family: "Jura", sans-serif;
     font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #1e293b;
+    color: #141414;
 }
 
 .compare-card-title .anticon {
-    color: #3b82f6;
+    color: #24a1dd;
 }
 
 .compare-card-subtitle {
-    font-size: 13px;
-    color: #64748b;
-    margin: -16px 0 20px 0;
+    font-size: 12px;
+    color: rgba(48, 48, 48, 0.75);
+    margin: -12px 0 16px 0;
 }
 
-/* Table Styles - Minimalist */
+/* Table Styles - Inherits global Ratelock theme */
 .compare-table-wrapper {
     border-radius: 8px;
     overflow: hidden;
-    border: 1px solid #f1f5f9;
-}
-
-.ant-table-thead>tr>th {
-    font-weight: 600 !important;
-    text-transform: uppercase;
-    font-size: 11px;
-    letter-spacing: 0.05em;
-    background-color: #f8fafc !important;
+    border: 1px solid #e0e0e0;
 }
 
 /* Upload Area */
 .compare-upload-wrapper {
-    border: 2px dashed #e2e8f0;
-    border-radius: 12px;
+    border: 2px dashed #e0e0e0;
+    border-radius: 8px;
     transition: all 0.2s ease;
 }
 
 .compare-upload-wrapper:hover {
-    border-color: #3b82f6;
-    background: #f8fafc;
+    border-color: #24a1dd;
+    background: #e9f6fc;
 }
 
 .compare-file-item {

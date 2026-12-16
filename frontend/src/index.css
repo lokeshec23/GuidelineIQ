@@ -23,6 +23,31 @@
   font-weight: 700;
 }
 
+/* ===== LoanDNA / Ratelock Design Tokens ===== */
+:root {
+  --ld-primary: #24a1dd;
+  --ld-primary-bold: #1a729d;
+  --ld-primary-subtle: #e9f6fc;
+  --ld-on-primary: #ffffff;
+  --ld-body-bg: #ffffff;
+  --ld-white: #ffffff;
+  --ld-gray-bg: #f3f4f6;
+  --ld-gray-border: #e0e0e0;
+  --ld-gray-dark: #141414;
+  --ld-gray: rgba(48, 48, 48, 0.85);
+  --ld-gray-muted: rgba(48, 48, 48, 0.85);
+  --ld-scroll-bg: #bbbbbb;
+  --ld-scroll-thumb-bg: rgba(48, 48, 48, 0.85);
+  --ld-red: #dc2626;
+  --ld-green: #16a34a;
+  --ld-yellow: #ca8a04;
+  --ld-orange: #f97316;
+  --ld-purple: #6d28d9;
+  --ld-teal: #0f766e;
+  --ld-blue: #2563eb;
+  --ld-violet: #7c3aed;
+}
+
 /* Disable body scroll */
 html,
 body,
@@ -31,13 +56,23 @@ body,
   padding: 0;
   height: 100%;
   overflow: hidden;
+  font-family: "Creato Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--ld-body-bg);
+  color: var(--ld-gray-dark);
 }
 
-/* Custom scrollbar for main content only */
+.ld-font-jura {
+  font-family: "Jura", sans-serif !important;
+}
+
+.ld-font-creato {
+  font-family: "Creato Display", sans-serif !important;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 1px;
-  height: 1px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -45,125 +80,123 @@ body,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1890ff;
-  border-radius: 1px;
+  background: var(--ld-scroll-bg);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #40a9ff;
+  background: var(--ld-primary);
 }
 
 /* Firefox support */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #1890ff transparent;
+  scrollbar-color: var(--ld-scroll-bg) transparent;
 }
 
-/* ===== Global Button Standardization ===== */
-/* Base button: uniform height, border-radius, font */
+/* ===== Global Button Standardization (Ratelock Style) ===== */
 .ant-btn {
-  height: 40px !important;
-  min-width: 100px;
-  border-radius: 8px !important;
-  font-family: "Jura", sans-serif !important;
-  font-weight: 600 !important;
-  font-size: 14px !important;
+  height: 32px !important;
+  border-radius: 5px !important;
+  font-family: "Creato Display", sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+  line-height: 18px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  padding: 0 20px !important;
-  transition: all 0.2s ease !important;
+  padding: 0 15px !important;
+  transition: all 0.18s ease !important;
 }
 
-/* Primary (positive/contained) — filled blue */
+/* Primary — Ratelock #24a1dd */
 .ant-btn-primary {
-  background: #2563eb !important;
-  border-color: #2563eb !important;
-  color: #fff !important;
-  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2) !important;
+  background: var(--ld-primary) !important;
+  border-color: var(--ld-primary) !important;
+  color: var(--ld-on-primary) !important;
+  box-shadow: 0 2px 0 rgba(5, 222, 255, 0.06) !important;
 }
 
 .ant-btn-primary:hover:not(:disabled) {
-  background: #1d4ed8 !important;
-  border-color: #1d4ed8 !important;
-  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3) !important;
+  background: var(--ld-primary-bold) !important;
+  border-color: var(--ld-primary-bold) !important;
+  box-shadow: 0 2px 6px rgba(26, 114, 157, 0.25) !important;
 }
 
-/* Default (negative/cancel/reset) — outlined, no fill */
+/* Default — outlined white */
 .ant-btn-default {
-  background: transparent !important;
-  border: 1.5px solid #d1d5db !important;
-  color: #374151 !important;
+  background: var(--ld-white) !important;
+  border: 1px solid var(--ld-gray-border) !important;
+  color: var(--ld-gray-dark) !important;
 }
 
 .ant-btn-default:hover:not(:disabled) {
-  border-color: #2563eb !important;
-  color: #2563eb !important;
-  background: rgba(37, 99, 235, 0.04) !important;
+  border-color: var(--ld-primary) !important;
+  color: var(--ld-primary) !important;
+  background: var(--ld-primary-subtle) !important;
 }
 
-/* Danger default (outlined red — for Remove All, Delete All) */
+/* Danger default */
 .ant-btn-dangerous:not(.ant-btn-primary):not(.ant-btn-text) {
-  background: transparent !important;
-  border: 1.5px solid #ef4444 !important;
-  color: #ef4444 !important;
+  background: var(--ld-white) !important;
+  border: 1px solid var(--ld-red) !important;
+  color: var(--ld-red) !important;
 }
 
 .ant-btn-dangerous:not(.ant-btn-primary):not(.ant-btn-text):hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.06) !important;
-  border-color: #dc2626 !important;
-  color: #dc2626 !important;
+  background: #fef2f2 !important;
+  border-color: #b91c1c !important;
+  color: #b91c1c !important;
 }
 
-/* Danger primary (filled red — for destructive confirms) */
+/* Danger primary */
 .ant-btn-dangerous.ant-btn-primary {
-  background: #ef4444 !important;
-  border-color: #ef4444 !important;
+  background: var(--ld-red) !important;
+  border-color: var(--ld-red) !important;
   color: #fff !important;
 }
 
 .ant-btn-dangerous.ant-btn-primary:hover:not(:disabled) {
-  background: #dc2626 !important;
-  border-color: #dc2626 !important;
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
 }
 
-/* Text buttons (icon-only in tables, nav) — no min-width */
+/* Text buttons */
 .ant-btn-text {
   min-width: auto !important;
-  height: 32px !important;
+  height: 28px !important;
   padding: 0 8px !important;
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
 }
 
-/* Icon-only buttons — square, no min-width */
+/* Icon-only buttons */
 .ant-btn-icon-only {
   min-width: auto !important;
-  width: 40px !important;
+  width: 32px !important;
   padding: 0 !important;
 }
 
 /* Small buttons */
 .ant-btn-sm {
-  height: 32px !important;
-  min-width: 80px;
-  padding: 0 12px !important;
-  font-size: 13px !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 11px !important;
 }
 
 .ant-btn-sm.ant-btn-text,
 .ant-btn-sm.ant-btn-icon-only {
   min-width: auto !important;
+  width: 26px !important;
 }
 
 /* Large buttons */
 .ant-btn-lg {
-  height: 44px !important;
-  min-width: 120px;
-  padding: 0 24px !important;
-  font-size: 15px !important;
+  height: 38px !important;
+  padding: 0 18px !important;
+  font-size: 13px !important;
 }
 
 /* Disabled state */
@@ -172,17 +205,89 @@ body,
   cursor: not-allowed !important;
 }
 
-/* Global styles */
-body {
-  /* ✅ SET DEFAULT FONT */
-  font-family: "Jura", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #f0f2f5;
-  /* A slightly softer background color */
+/* ===== Ratelock AG-Grid-Style Ant Design Table ===== */
+.ant-table-wrapper {
+  border: 1px solid var(--ld-gray-border);
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+  background: var(--ld-white);
 }
 
-/* Use Poppins for all headings for a modern look */
+.ant-table-thead > tr > th {
+  background: var(--ld-primary-bold) !important;
+  color: var(--ld-white) !important;
+  font-family: "Creato Display", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  padding: 7px 14px !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15) !important;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.ant-table-thead > tr > th::before {
+  display: none !important;
+}
+
+.ant-table-thead > tr > th .ant-table-column-sorter,
+.ant-table-thead > tr > th .ant-table-filter-trigger {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.ant-table-thead > tr > th .ant-table-column-sorter-up.active,
+.ant-table-thead > tr > th .ant-table-column-sorter-down.active,
+.ant-table-thead > tr > th .ant-table-filter-trigger.active {
+  color: #ffffff !important;
+}
+
+.ant-table-tbody > tr > td {
+  font-family: "Creato Display", sans-serif !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  color: var(--ld-gray-dark) !important;
+  padding: 7px 14px !important;
+  border-bottom: 1px solid var(--ld-gray-border) !important;
+}
+
+.ant-table-tbody > tr:nth-child(even) > td {
+  background-color: var(--ld-gray-bg);
+}
+
+.ant-table-tbody > tr:hover > td {
+  background-color: var(--ld-primary-subtle) !important;
+}
+
+/* Ratelock Pagination */
+.ant-pagination .ant-pagination-item {
+  min-width: 24px !important;
+  height: 24px !important;
+  line-height: 22px !important;
+  border-radius: 4px !important;
+  font-size: 12px !important;
+  border-color: transparent !important;
+}
+
+.ant-pagination .ant-pagination-item-active {
+  border-color: var(--ld-primary) !important;
+  font-weight: 600 !important;
+  background: var(--ld-white) !important;
+}
+
+.ant-pagination .ant-pagination-item-active a {
+  color: var(--ld-primary) !important;
+}
+
+/* Global styles */
+body {
+  font-family: "Creato Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--ld-body-bg);
+  color: var(--ld-gray-dark);
+}
+
+/* Jura for headings (Ratelock h2.ld-font-jura) */
 h1,
 h2,
 h3,

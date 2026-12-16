@@ -1,6 +1,15 @@
-import React, { useState, useEffect } from "react";
-import { Table, Button, Space, Tabs, Modal, Spin, Tag, Input, Tooltip, Empty, Typography } from "antd";
-import { EyeOutlined, DeleteOutlined, SearchOutlined, HistoryOutlined, FileTextOutlined } from "@ant-design/icons";
+import React, { useState, useEffect, useRef } from "react";
+import { Table, Button, Space, Modal, Spin, Tag, Input, Tooltip } from "antd";
+import { useNavigate } from "react-router-dom";
+import {
+    Plus,
+    Search,
+    Trash2,
+    Eye,
+    FileText,
+    FileSearch,
+    GitCompare,
+} from "../../components/common/LucideIcons";
 import "./DashboardPage.css";
 import { useAuth } from "../../context/AuthContext";
 const ExcelPreviewModal = React.lazy(() => import("../../components/ExcelPreviewModal"));
@@ -9,21 +18,15 @@ import { historyAPI, ingestAPI, compareAPI } from "../../services/api";
 import { showToast } from "../../utils/toast";
 import { DashboardSkeleton } from "../../components/common/SkeletonLoader";
 
-const { Title, Text } = Typography;
-
 const renderFileNames = (text) => {
     if (!text) return "-";
     const files = typeof text === 'string' ? text.split(',').map(f => f.trim()).filter(Boolean) : [text];
     return (
-        <Space size={[0, 4]} wrap style={{ display: 'flex', paddingBottom: '4px' }}>
+        <Space size={[4, 4]} wrap style={{ display: 'flex' }}>
             {files.map((file, idx) => (
-                <Tag
-                    key={idx}
-                    className="file-tag"
-                    color="blue"
-                >
-                    <FileTextOutlined style={{ marginRight: '4px' }} />
-                    {file}
+                <Tag key={idx} className="file-tag">
+                    <FileText size={11} />
+                    <span>{file}</span>
                 </Tag>
             ))}
         </Space>
@@ -32,7 +35,10 @@ const renderFileNames = (text) => {
 
 const DashboardPage = () => {
     const { user } = useAuth();
+    const navigate = useNavigate();
+    const searchInputRef = useRef(null);
     const [activeTab, setActiveTab] = useState("ingest");
+    const [activePill, setActivePill] = useState("all");
     const [ingestHistory, setIngestHistory] = useState([]);
     const [compareHistory, setCompareHistory] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -375,27 +381,32 @@ const DashboardPage = () => {
         {
             title: "Action",
             key: "actions",
-            width: 120,
+            width: 130,
             fixed: 'right',
             render: (_, record) => (
-                <Space size="middle">
+                <div className="flex items-center gap-1.5">
                     <Tooltip title="View Details">
-                        <Button
-                            type="text"
-                            icon={<EyeOutlined style={{ fontSize: '18px', color: '#000000d9' }} />}
+                        <button
+                            type="button"
                             onClick={() => handleView(record)}
-                            className="action-btn-new view-btn"
-                        />
+                            className="ld-table-action-link"
+                        >
+                            <Eye size={13} />
+                            <span>View</span>
+                        </button>
                     </Tooltip>
+                    <span className="text-[#e0e0e0]">|</span>
                     <Tooltip title="Delete Record">
-                        <Button
-                            type="text"
-                            icon={<DeleteOutlined style={{ fontSize: '18px', color: '#ff4d4f' }} />}
+                        <button
+                            type="button"
                             onClick={() => handleDelete(record)}
-                            className="action-btn-new delete-btn"
-                        />
+                            className="ld-table-action-link ld-table-action-link--danger"
+                        >
+                            <Trash2 size={13} />
+                            <span>Delete</span>
+                        </button>
                     </Tooltip>
-                </Space>
+                </div>
             ),
         },
     ], [renderFileNames, handleView, handleDelete]);
@@ -459,27 +470,32 @@ const DashboardPage = () => {
         {
             title: "Action",
             key: "actions",
-            width: 120,
+            width: 130,
             fixed: 'right',
             render: (_, record) => (
-                <Space size="middle">
+                <div className="flex items-center gap-1.5">
                     <Tooltip title="View Details">
-                        <Button
-                            type="text"
-                            icon={<EyeOutlined style={{ fontSize: '18px', color: '#000000d9' }} />}
+                        <button
+                            type="button"
                             onClick={() => handleView(record)}
-                            className="action-btn-new view-btn"
-                        />
+                            className="ld-table-action-link"
+                        >
+                            <Eye size={13} />
+                            <span>View</span>
+                        </button>
                     </Tooltip>
+                    <span className="text-[#e0e0e0]">|</span>
                     <Tooltip title="Delete Record">
-                        <Button
-                            type="text"
-                            icon={<DeleteOutlined style={{ fontSize: '18px', color: '#ff4d4f' }} />}
+                        <button
+                            type="button"
                             onClick={() => handleDelete(record)}
-                            className="action-btn-new delete-btn"
-                        />
+                            className="ld-table-action-link ld-table-action-link--danger"
+                        >
+                            <Trash2 size={13} />
+                            <span>Delete</span>
+                        </button>
                     </Tooltip>
-                </Space>
+                </div>
             ),
         },
     ], [handleView, handleDelete, compareTableParams.pagination]);
@@ -575,100 +591,273 @@ const DashboardPage = () => {
         ];
     }, [activeTab, previewData, previewRecord]);
 
+    // Ctrl+F shortcut to focus search box (Ratelock behavior)
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+                e.preventDefault();
+                searchInputRef.current?.focus();
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, []);
+
+    // Fetch initial count for the inactive tab too so KPI cards show accurate totals
+    useEffect(() => {
+        if (compareTableParams.pagination.total === 0) {
+            historyAPI.getCompareHistory({ page: 1, pageSize: 1 }).then((res) => {
+                setCompareTableParams((prev) => ({
+                    ...prev,
+                    pagination: { ...prev.pagination, total: res.data?.total || 0 },
+                }));
+            }).catch(() => {});
+        }
+    }, []);
+
+    const ingestTotal = ingestTableParams.pagination.total || ingestHistory.length;
+    const compareTotal = compareTableParams.pagination.total || compareHistory.length;
+
+    const handlePillFilter = (pillKey, targetTab, searchQuery = "") => {
+        setActivePill(pillKey);
+        if (targetTab && targetTab !== activeTab) {
+            setActiveTab(targetTab);
+        }
+        setSearchText(searchQuery);
+    };
+
     if (loading && ingestHistory.length === 0 && compareHistory.length === 0) {
         return <DashboardSkeleton />;
     }
 
     return (
         <div className="dashboard-container">
-            <header className="dashboard-header">
-                <div className="dashboard-search-wrapper">
-                    <Input
-                        placeholder="Search by investor, version, or file name..."
-                        prefix={<SearchOutlined className="text-gray-400" />}
-                        value={searchText}
-                        onChange={(e) => setSearchText(e.target.value)}
-                        size="large"
-                        allowClear
-                        className="dashboard-search-input"
-                    />
+            {/* 1. Page Header Row (Ratelock h2 + Primary CTA) */}
+            <div className="ld-page-header-row">
+                <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[#141414] m-0">
+                    Dashboard for {user?.username || "User"}
+                </h2>
+                <div className="flex items-center gap-2.5">
+                    <Button
+                        type="default"
+                        icon={<GitCompare size={14} />}
+                        onClick={() => navigate("/compare")}
+                    >
+                        Compare Guidelines
+                    </Button>
+                    <Button
+                        type="primary"
+                        icon={<Plus size={14} />}
+                        onClick={() => navigate("/ingest")}
+                    >
+                        New Guideline Ingest
+                    </Button>
                 </div>
+            </div>
 
-                <div className="dashboard-actions">
+            {/* 2. KPI Stat Cards Row (Ratelock .ld-stat-card) */}
+            <div className="ld-stat-cards-row">
+                <button
+                    type="button"
+                    onClick={() => handlePillFilter("ingest", "ingest", "")}
+                    className={`ld-stat-card ${activeTab === "ingest" ? "ld-stat-card--selected" : ""}`}
+                    style={{ borderLeftColor: "#24a1dd" }}
+                >
+                    <div className="flex items-center gap-2.5">
+                        <span
+                            className="ld-stat-card__icon"
+                            style={{ background: "#e9f6fc", color: "#1a729d" }}
+                        >
+                            <FileSearch size={15} />
+                        </span>
+                        <div>
+                            <div className="ld-stat-card__title" style={{ color: "#1a729d" }}>
+                                Ingested Guidelines
+                            </div>
+                            <div className="ld-stat-card__value">{ingestTotal}</div>
+                        </div>
+                    </div>
+                    <div className="ld-stat-card__sub">Total Extractions</div>
+                    {activeTab === "ingest" && (
+                        <svg className="ld-stat-card__wave" width="70" height="36" viewBox="0 0 70 36" fill="none">
+                            <path d="M0 36C18 18 38 30 70 4V36H0Z" fill="#ffffff" />
+                        </svg>
+                    )}
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => handlePillFilter("compare", "compare", "")}
+                    className={`ld-stat-card ${activeTab === "compare" ? "ld-stat-card--selected" : ""}`}
+                    style={{ borderLeftColor: "#6d28d9" }}
+                >
+                    <div className="flex items-center gap-2.5">
+                        <span
+                            className="ld-stat-card__icon"
+                            style={{ background: "#ede9fe", color: "#6d28d9" }}
+                        >
+                            <GitCompare size={15} />
+                        </span>
+                        <div>
+                            <div className="ld-stat-card__title" style={{ color: "#6d28d9" }}>
+                                Compared Guidelines
+                            </div>
+                            <div className="ld-stat-card__value">{compareTotal}</div>
+                        </div>
+                    </div>
+                    <div className="ld-stat-card__sub">Total Comparisons</div>
+                    {activeTab === "compare" && (
+                        <svg className="ld-stat-card__wave" width="70" height="36" viewBox="0 0 70 36" fill="none">
+                            <path d="M0 36C18 18 38 30 70 4V36H0Z" fill="#ffffff" />
+                        </svg>
+                    )}
+                </button>
+            </div>
+
+            {/* 3. Filter Pill Bar (Ratelock .ld-stat-pill) */}
+            <div className="ld-filter-pills-row">
+                <button
+                    type="button"
+                    onClick={() => handlePillFilter("all", activeTab, "")}
+                    className={`ld-stat-pill ${activePill === "all" ? "ld-stat-pill--active" : ""}`}
+                    style={{ borderColor: activePill === "all" ? "#1a729d" : "#24a1dd" }}
+                >
+                    <span>All</span>
+                    <span
+                        className="ld-stat-pill__badge"
+                        style={{ background: activePill === "all" ? "#1a729d" : "#24a1dd" }}
+                    >
+                        {activeTab === "ingest" ? ingestTotal : compareTotal}
+                    </span>
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => handlePillFilter("ingest", "ingest", "")}
+                    className={`ld-stat-pill ${activeTab === "ingest" && activePill === "ingest" ? "ld-stat-pill--active" : ""}`}
+                    style={{ borderColor: "#16a34a" }}
+                >
+                    <span>Ingest Guidelines</span>
+                    <span className="ld-stat-pill__badge" style={{ background: "#16a34a" }}>
+                        {ingestTotal}
+                    </span>
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => handlePillFilter("compare", "compare", "")}
+                    className={`ld-stat-pill ${activeTab === "compare" && activePill === "compare" ? "ld-stat-pill--active" : ""}`}
+                    style={{ borderColor: "#6d28d9" }}
+                >
+                    <span>Compare Guidelines</span>
+                    <span className="ld-stat-pill__badge" style={{ background: "#6d28d9" }}>
+                        {compareTotal}
+                    </span>
+                </button>
+
+                {activeTab === "ingest" && (
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => handlePillFilter("fulldoc", "ingest", "fulldoc")}
+                            className={`ld-stat-pill ${activePill === "fulldoc" ? "ld-stat-pill--active" : ""}`}
+                            style={{ borderColor: "#0f766e" }}
+                        >
+                            <span>Full Doc</span>
+                            <span className="ld-stat-pill__badge" style={{ background: "#0f766e" }}>
+                                Filter
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handlePillFilter("dscr", "ingest", "dscr")}
+                            className={`ld-stat-pill ${activePill === "dscr" ? "ld-stat-pill--active" : ""}`}
+                            style={{ borderColor: "#2563eb" }}
+                        >
+                            <span>DSCR</span>
+                            <span className="ld-stat-pill__badge" style={{ background: "#2563eb" }}>
+                                Filter
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handlePillFilter("altdoc", "ingest", "altdoc")}
+                            className={`ld-stat-pill ${activePill === "altdoc" ? "ld-stat-pill--active" : ""}`}
+                            style={{ borderColor: "#ca8a04" }}
+                        >
+                            <span>Alt Doc</span>
+                            <span className="ld-stat-pill__badge" style={{ background: "#ca8a04" }}>
+                                Filter
+                            </span>
+                        </button>
+                    </>
+                )}
+            </div>
+
+            {/* 4. Table Toolbar (Section Title + Search... (Ctrl+F) + Delete All) */}
+            <div className="ld-table-toolbar">
+                <h3 className="ld-font-jura text-[16px] font-bold text-[#141414] m-0">
+                    {activeTab === "ingest" ? "Ingest Guidelines History" : "Compare Guidelines History"}
+                </h3>
+
+                <div className="flex items-center gap-2.5">
+                    <Input
+                        ref={searchInputRef}
+                        placeholder="Search... (Ctrl+F)"
+                        prefix={<Search size={14} className="text-[rgba(48,48,48,0.55)]" />}
+                        value={searchText}
+                        onChange={(e) => {
+                            setSearchText(e.target.value);
+                            if (!e.target.value) setActivePill("all");
+                        }}
+                        allowClear
+                        className="ld-search-box"
+                    />
                     <Button
                         danger
-                        size="large"
-                        icon={<DeleteOutlined />}
+                        icon={<Trash2 size={14} />}
                         onClick={handleDeleteAll}
                         disabled={activeTab === "ingest" ? ingestHistory.length === 0 : compareHistory.length === 0}
-                        className="action-btn"
                     >
                         Delete All
                     </Button>
                 </div>
-            </header>
+            </div>
 
-            <Tabs
-                activeKey={activeTab}
-                onChange={setActiveTab}
-                className="dashboard-tabs-container"
-                items={[
-                    {
-                        key: "ingest",
-                        label: "Ingest Guidelines",
-                        children: (
-                            <div style={{
-                                height: '100%',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                overflow: 'hidden'
-                            }}>
-                                <Table
-                                    columns={ingestColumnsFixed}
-                                    dataSource={ingestDataSource}
-                                    rowKey="id"
-                                    pagination={{
-                                        ...ingestTableParams.pagination,
-                                        showSizeChanger: true,
-                                        showTotal: (total) => `Total ${total} records`,
-                                    }}
-                                    onChange={handleIngestTableChange}
-                                    scroll={{ x: 'max-content', y: 'calc(100vh - 360px)' }}
-                                    className="history-table responsive-table"
-                                    loading={loading}
-                                />
-                            </div>
-                        ),
-                    },
-                    {
-                        key: "compare",
-                        label: "Compare Guidelines",
-                        children: (
-                            <div style={{
-                                height: '100%',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                overflow: 'hidden'
-                            }}>
-                                <Table
-                                    columns={compareColumns}
-                                    dataSource={compareDataSource}
-                                    rowKey="id"
-                                    pagination={{
-                                        ...compareTableParams.pagination,
-                                        showSizeChanger: true,
-                                        showTotal: (total) => `Total ${total} records`,
-                                    }}
-                                    onChange={handleCompareTableChange}
-                                    scroll={{ x: 'max-content', y: 'calc(100vh - 360px)' }}
-                                    className="history-table responsive-table"
-                                    loading={loading}
-                                />
-                            </div>
-                        ),
-                    },
-                ]}
-            />
+            {/* 5. Ratelock-Styled Data Table */}
+            <div className="flex-1 overflow-hidden">
+                {activeTab === "ingest" ? (
+                    <Table
+                        columns={ingestColumnsFixed}
+                        dataSource={ingestDataSource}
+                        rowKey="id"
+                        pagination={{
+                            ...ingestTableParams.pagination,
+                            showSizeChanger: true,
+                            showTotal: (total, range) => `${range[0]} - ${range[1]} of ${total} items`,
+                        }}
+                        onChange={handleIngestTableChange}
+                        scroll={{ x: 'max-content', y: 'calc(100vh - 390px)' }}
+                        className="history-table responsive-table"
+                        loading={loading}
+                    />
+                ) : (
+                    <Table
+                        columns={compareColumns}
+                        dataSource={compareDataSource}
+                        rowKey="id"
+                        pagination={{
+                            ...compareTableParams.pagination,
+                            showSizeChanger: true,
+                            showTotal: (total, range) => `${range[0]} - ${range[1]} of ${total} items`,
+                        }}
+                        onChange={handleCompareTableChange}
+                        scroll={{ x: 'max-content', y: 'calc(100vh - 390px)' }}
+                        className="history-table responsive-table"
+                        loading={loading}
+                    />
+                )}
+            </div>
 
             {/* Preview Modal */}
             <React.Suspense fallback={<Modal open={previewVisible} footer={null} closable={false} centered><div className="p-10 text-center"><Spin size="large"><div style={{ padding: 30 }} /></Spin></div></Modal>}>

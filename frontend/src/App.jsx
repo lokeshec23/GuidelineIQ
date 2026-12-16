@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import MainLayout from "./components/Layout/MainLayout";
 import { PromptProvider } from "./context/PromptContext";
-import { Spin } from "antd";
+import { Spin, ConfigProvider } from "antd";
 import { Toaster } from 'react-hot-toast';
 import LoadingFallback from "./components/common/LoadingFallback";
 
@@ -201,10 +201,37 @@ function AppRoutes() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <PromptProvider>
-          <AppRoutes />
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: "#24a1dd",
+          colorLink: "#24a1dd",
+          colorLinkHover: "#1a729d",
+          borderRadius: 5,
+          fontFamily: '"Creato Display", sans-serif',
+          colorBorder: "#e0e0e0",
+          colorText: "#141414",
+        },
+        components: {
+          Table: {
+            headerBg: "#1a729d",
+            headerColor: "#ffffff",
+            headerSortActiveBg: "#166287",
+            headerSortHoverBg: "#186a92",
+            borderColor: "#e0e0e0",
+            rowHoverBg: "#e9f6fc",
+          },
+          Pagination: {
+            itemActiveBg: "#ffffff",
+            colorPrimary: "#24a1dd",
+          },
+        },
+      }}
+    >
+      <BrowserRouter>
+        <AuthProvider>
+          <PromptProvider>
+            <AppRoutes />
           <Toaster
             position="bottom-right"
             reverseOrder={false}
@@ -245,6 +272,7 @@ function App() {
         </PromptProvider>
       </AuthProvider>
     </BrowserRouter>
+    </ConfigProvider>
   );
 }
 

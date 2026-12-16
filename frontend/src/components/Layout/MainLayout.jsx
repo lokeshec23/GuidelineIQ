@@ -1,27 +1,20 @@
 import React, { useState } from "react";
-import { Layout, Menu, Avatar, Dropdown, Badge, Button, Typography } from "antd";
-import {
-  FileTextOutlined,
-  SwapOutlined,
-  SettingOutlined,
-  LogoutOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  BellOutlined,
-  LockOutlined,
-  AppstoreOutlined,
-  MessageOutlined,
-  LikeOutlined,
-  ArrowRightOutlined,
-  EditOutlined,
-  TeamOutlined,
-  SlidersOutlined,
-} from "@ant-design/icons";
+import { Dropdown, Avatar, Button, Tooltip } from "antd";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
-
-const { Header, Sider, Content } = Layout;
-const { Title, Text } = Typography;
+import {
+  LayoutDashboard,
+  FileSearch,
+  GitCompare,
+  SlidersHorizontal,
+  Users,
+  PanelLeftOpen,
+  PanelLeftClose,
+  BellRing,
+  LogOut,
+  Lock,
+} from "../common/LucideIcons";
+import "./MainLayout.css";
 
 const MainLayout = ({ children }) => {
   const { user, logout, isAdmin } = useAuth();
@@ -31,34 +24,56 @@ const MainLayout = ({ children }) => {
   const [isMobile, setIsMobile] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-
-  // Page title mapping
   const pageTitles = {
-    "/dashboard": { title: "Dashboard", subtitle: "Overview of your guideline processing history" },
-    "/ingest": { title: "Ingest Guidelines", subtitle: "Extract structured data from guideline documents" },
-    "/compare": { title: "Compare Guidelines", subtitle: "Compare different versions or different investors guidelines" },
-    "/prompts": { title: "Prompts", subtitle: "Manage system and user prompts" },
-    "/ingestion-prompt": { title: "Ingestion Prompt", subtitle: "Configure extraction instructions" },
-    "/comparison-prompt": { title: "Comparison Prompt", subtitle: "Configure comparison instructions" },
-    "/management": { title: "User Management", subtitle: "Manage system users and their permissions" },
-    "/config-parameters": { title: "Config Parameters", subtitle: "Manage target extraction fields and validation rules" },
-    "/settings": { title: "Settings", subtitle: "General application configuration" },
+    "/dashboard": { title: "", subtitle: "" }, // Rendered inside DashboardPage (Ratelock style)
+    "/ingest": {
+      title: "Ingest Guidelines",
+      subtitle: "Extract structured data from guideline documents",
+    },
+    "/compare": {
+      title: "Compare Guidelines",
+      subtitle: "Compare different versions or different investors guidelines",
+    },
+    "/prompts": {
+      title: "Prompts",
+      subtitle: "Manage system and user prompts",
+    },
+    "/ingestion-prompt": {
+      title: "Ingestion Prompt",
+      subtitle: "Configure extraction instructions",
+    },
+    "/comparison-prompt": {
+      title: "Comparison Prompt",
+      subtitle: "Configure comparison instructions",
+    },
+    "/management": {
+      title: "User Management",
+      subtitle: "Manage system users and their permissions",
+    },
+    "/config-parameters": {
+      title: "Config Parameters",
+      subtitle: "Manage target extraction fields and validation rules",
+    },
+    "/settings": {
+      title: "Settings",
+      subtitle: "General application configuration",
+    },
   };
 
   const currentPage = pageTitles[location.pathname] || { title: "", subtitle: "" };
 
-  // Detect mobile viewport
   React.useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
-      if (window.innerWidth > 768) {
+      const mobile = window.innerWidth <= 768;
+      setIsMobile(mobile);
+      if (!mobile) {
         setMobileDrawerOpen(false);
       }
     };
 
     checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   const handleLogout = React.useCallback(() => {
@@ -66,306 +81,259 @@ const MainLayout = ({ children }) => {
     navigate("/login");
   }, [logout, navigate]);
 
-  // User Profile Dropdown - Memoized to prevent re-renders
-  const userProfileCard = React.useMemo(() => (
-    <div className="bg-white rounded-xl shadow-lg w-72 overflow-hidden border border-gray-100 font-sans mt-2">
-      <div className="h-20 bg-sky-50 relative overflow-hidden">
-        <div className="absolute -top-2 -right-2 w-16 h-16 bg-sky-100 rounded-full opacity-50"></div>
-        <div className="absolute top-2 right-8 w-4 h-4 bg-sky-200 rounded-full opacity-50"></div>
-      </div>
-      <div className="px-6 pb-4">
-        <div className="relative -mt-10 mb-3 flex justify-center">
-          <div className="p-1 bg-white rounded-full">
-            <Avatar
-              size={72}
-              className="bg-gray-100 text-gray-700 text-3xl font-normal flex items-center justify-center shadow-sm"
-              src={user?.avatarUrl}
-            >
-              {user?.username?.[0]?.toUpperCase() || "M"}
-            </Avatar>
-          </div>
-        </div>
-        <div className="text-center mb-6">
-          <h3 className="font-semibold text-lg text-gray-900 m-0">
-            {user?.username || "Michael Brown"}
-          </h3>
-          <div className="flex items-center justify-center gap-1 text-gray-500 text-sm mt-1">
-            <LockOutlined className="text-xs" />
-            <span>{isAdmin ? "Admin" : "User"}</span>
-          </div>
-        </div>
-        <div className="pt-2 border-t border-gray-100">
-          <Button
-            type="text"
-            danger
-            icon={<LogoutOutlined />}
-            onClick={handleLogout}
-            className="w-full text-left flex items-center justify-start px-2 hover:bg-red-50 font-medium"
-          >
-            Logout
-          </Button>
-        </div>
-      </div>
-    </div>
-  ), [user, isAdmin, handleLogout]);
+  const userInitial = user?.username?.[0]?.toUpperCase() || "U";
 
-  // Menu Items Construction - Memoized
-  const menuItems = React.useMemo(() => {
+  const userProfileCard = React.useMemo(
+    () => (
+      <div className="bg-white rounded-xl shadow-lg w-64 overflow-hidden border border-[#e0e0e0] mt-2">
+        <div
+          className="h-16 relative overflow-hidden"
+          style={{
+            background: "linear-gradient(120deg, #e9f6fc 0%, #d4eefb 100%)",
+          }}
+        >
+          <div className="absolute -top-2 -right-2 w-14 h-14 bg-[#24a1dd]/15 rounded-full" />
+          <div className="absolute top-3 right-8 w-4 h-4 bg-[#1a729d]/15 rounded-full" />
+        </div>
+        <div className="px-5 pb-4">
+          <div className="relative -mt-8 mb-2.5 flex justify-center">
+            <div className="p-0.5 bg-white rounded-full shadow-sm">
+              <Avatar
+                size={56}
+                src={user?.avatarUrl}
+                style={{
+                  background: "linear-gradient(120deg, #24a1dd 0.68%, #1a729d 99.94%)",
+                  color: "#ffffff",
+                  fontSize: "22px",
+                  fontWeight: 600,
+                }}
+              >
+                {userInitial}
+              </Avatar>
+            </div>
+          </div>
+          <div className="text-center mb-4">
+            <h3 className="ld-font-jura font-bold text-base text-[#141414] m-0">
+              {user?.username || "User"}
+            </h3>
+            <div className="flex items-center justify-center gap-1.5 text-xs text-[rgba(48,48,48,0.85)] mt-1">
+              <Lock size={12} />
+              <span>{isAdmin ? "Admin" : "User"}</span>
+            </div>
+          </div>
+          <div className="pt-2 border-t border-[#e0e0e0]">
+            <Button
+              type="text"
+              danger
+              onClick={handleLogout}
+              className="w-full flex items-center justify-start gap-2 px-2 hover:bg-red-50 font-medium"
+            >
+              <LogOut size={14} />
+              <span>Logout</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+    ),
+    [user, userInitial, isAdmin, handleLogout]
+  );
+
+  const navItems = React.useMemo(() => {
     const baseItems = [
       {
         key: "/dashboard",
-        icon: <AppstoreOutlined />,
+        icon: <LayoutDashboard size={16} />,
         label: "Dashboard",
       },
       {
         key: "/ingest",
-        icon: <FileTextOutlined />,
+        icon: <FileSearch size={16} />,
         label: "Ingest Guidelines",
       },
       {
         key: "/compare",
-        icon: <SwapOutlined />,
+        icon: <GitCompare size={16} />,
         label: "Compare Guidelines",
       },
       {
-        key: "/ingestion-prompt",
-        icon: <EditOutlined />,
-        label: "Ingestion Prompt",
-      },
-      {
-        key: "/comparison-prompt",
-        icon: <EditOutlined />,
-        label: "Comparison Prompt",
-      },
-      {
         key: "/config-parameters",
-        icon: <SlidersOutlined />,
+        icon: <SlidersHorizontal size={16} />,
         label: "Config Parameters",
+        adminOnly: true,
       },
       {
         key: "/management",
-        icon: <TeamOutlined />,
+        icon: <Users size={16} />,
         label: "Management",
+        adminOnly: true,
       },
-      // {
-        //   key: "/settings",
-        //   icon: <SettingOutlined />,
-        //   label: "Settings",
-        // },
-
     ];
 
-    const accessibleItems = baseItems.filter(
-      (item) => {
-        if (item.key === "/ingestion-prompt" || item.key === "/comparison-prompt") {
-          return false;
-        }
-        if ((item.key === "/management" || item.key === "/config-parameters") && !isAdmin) {
-          return false;
-        }
-        return item.key !== "/settings" || isAdmin;
-      }
-    );
+    return baseItems.filter((item) => !item.adminOnly || isAdmin);
+  }, [isAdmin]);
 
-
-    return accessibleItems.map((item) => {
-      const isActive = location.pathname === item.key;
-
-      return {
-        key: item.key,
-        label: (
-          <span className={`ml-1 transition-all duration-200 ${isActive ? "font-semibold text-blue-600" : "text-white-600"}`}>
-            {item.label}
-          </span>
-        ),
-        icon: (
-          <div className={`menu-item-icon-wrapper ${isActive ? "text-blue-600" : "text-white-500"}`}>
-            {React.cloneElement(item.icon, { style: { fontSize: "18px" } })}
-          </div>
-        ),
-        className: `menu-item-refined ${collapsed ? "sidebar-collapsed-item" : ""}`,
-      };
-    });
-  }, [isAdmin, location.pathname, collapsed]);
+  const sidebarWidth = collapsed ? 54 : 210;
 
   return (
-    <Layout className="h-screen overflow-hidden font-sans bg-white">
-      {/* HEADER */}
-      <Header
-        className="bg-white shadow-sm flex items-center justify-between px-6 fixed w-full z-20 border-b border-gray-200"
-        style={{ paddingInline: "24px", height: "56px", background: "white" }}
-      >
+    <div className="h-screen w-screen overflow-hidden bg-white">
+      {/* TOP HEADER (Ratelock .ld-top-nav) */}
+      <header className="ld-top-nav">
         <div className="flex items-center gap-3">
           {isMobile && (
-            <Button
-              type="text"
-              icon={<MenuUnfoldOutlined style={{ fontSize: "20px" }} />}
-              onClick={() => setMobileDrawerOpen(true)}
-              className="text-gray-600 hover:text-gray-900"
-            />
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
+              className="p-1.5 rounded-md text-[#1a729d] hover:bg-[#f3f4f6] border-0 bg-transparent cursor-pointer flex items-center justify-center"
+              aria-label="Toggle navigation"
+            >
+              <PanelLeftOpen size={18} />
+            </button>
           )}
           <div
-            className="cursor-pointer flex items-center justify-center"
-            onClick={() => navigate("/")}
+            className="cursor-pointer flex items-center gap-2.5"
+            onClick={() => navigate("/dashboard")}
           >
             <img
               src="/gc_logo.svg"
-              alt="Logo"
-              className="h-10 object-contain"
+              alt="GuidelineIQ"
+              className="h-8 object-contain"
             />
+            <span className="hidden sm:inline-block h-5 w-[1px] bg-[#e0e0e0]" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 ld-font-jura text-[13px] font-bold tracking-wide text-[#1a729d]">
+              GuidelineIQ
+            </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-5">
-          {/* <Badge count={3} size="small" offset={[-2, 2]} color="#1890ff">
-            <Button
-              type="text"
-              shape="circle"
-              icon={<BellOutlined style={{ fontSize: "18px" }} />}
-              className="text-gray-500 hover:text-gray-700 flex items-center justify-center"
-            />
-          </Badge> */}
+        <div className="flex items-center gap-3">
+          <Tooltip title="Notifications">
+            <button
+              type="button"
+              className="ld-bell-btn"
+              onClick={() => navigate("/dashboard")}
+              aria-label="Notifications"
+            >
+              <BellRing size={18} />
+            </button>
+          </Tooltip>
 
           <Dropdown
             popupRender={() => userProfileCard}
             placement="bottomRight"
             trigger={["click"]}
           >
-            <div className="cursor-pointer hover:opacity-80 transition-opacity">
-              <Avatar
-                size={40}
-                src={user?.avatarUrl}
-                className="bg-gray-200 text-gray-600 border-2 border-white shadow-sm"
-              >
-                {user?.username?.[0]?.toUpperCase() || "M"}
-              </Avatar>
-            </div>
+            <button
+              type="button"
+              className="ld-avatar-trigger"
+              title={user?.username || "Profile"}
+            >
+              {userInitial}
+            </button>
           </Dropdown>
         </div>
-      </Header>
+      </header>
 
-      <Layout style={{ marginTop: "56px", height: "calc(100vh - 56px)" }}>
-        {/* SIDEBAR */}
-        <Sider
-          collapsible
-          collapsed={collapsed}
-          onCollapse={setCollapsed}
-          trigger={null}
-          width={260}
-          collapsedWidth={80}
-          style={{
-            position: "fixed",
-            left: isMobile ? (mobileDrawerOpen ? 0 : "-100%") : 0,
-            top: "56px",
-            height: "calc(100vh - 56px)",
-            zIndex: isMobile ? 1000 : 10,
-            background: "#f8fafc",
-            transition: "all 0.3s cubic-bezier(0.2, 0, 0, 1)",
-          }}
-          className="border-r border-gray-200 h-full flex flex-col justify-between sidebar-refined"
+      {/* LEFT SIDEBAR (Ratelock .ld-side-nav) */}
+      <nav
+        className="ld-side-nav"
+        style={{
+          width: isMobile ? 210 : sidebarWidth,
+          left: isMobile ? (mobileDrawerOpen ? 0 : -220) : 0,
+        }}
+      >
+        {/* Collapse Toggle Row */}
+        <div
+          className={`flex items-center h-10 px-3 mt-1 ${
+            collapsed && !isMobile ? "justify-center" : "justify-between"
+          }`}
         >
-          <div className="flex flex-col h-full bg-[#f9fafb] pb-6">
-            {/* Collapse Toggle */}
-            <div className="flex items-center justify-end p-4 h-14 mb-2">
-              {!collapsed && !isMobile && (
-                <span className="text-gray-400 text-xs mr-2 uppercase tracking-wider font-medium">
-                  Collapse
-                </span>
-              )}
-              {!isMobile && (
-                <Button
-                  type="text"
-                  size="small"
-                  className="text-gray-400 hover:text-gray-600 border border-gray-300 bg-white shadow-sm"
-                  icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-                  onClick={() => setCollapsed(!collapsed)}
-                />
-              )}
-              {isMobile && (
-                <Button
-                  type="text"
-                  size="small"
-                  className="text-gray-400 hover:text-gray-600 border border-gray-300 bg-white shadow-sm"
-                  icon={<MenuFoldOutlined />}
-                  onClick={() => setMobileDrawerOpen(false)}
-                />
-              )}
-            </div>
-
-            {/* Menu Items */}
-            <div className="flex-grow overflow-y-auto custom-scrollbar px-1">
-              <Menu
-                mode="inline"
-                selectedKeys={[location.pathname]}
-                items={menuItems}
-                onClick={({ key }) => navigate(key)}
-                style={{ background: "transparent", borderRight: 0 }}
-              />
-            </div>
-
-            {/* Footer Buttons */}
-            {/* <div
-              className={`p-4 border-t border-gray-200 bg-[#f9fafb] ${collapsed ? "px-2" : "px-4"
-                }`}
-            >
-              <div
-                className={`flex ${collapsed ? "flex-col gap-4 items-center" : "flex-row gap-3"
-                  }`}
-              >
-                <Button
-                  className={`flex items-center justify-center text-gray-500 border-gray-300 bg-white shadow-sm hover:border-blue-400 hover:text-blue-500 ${collapsed ? "w-10 h-10 rounded-full p-0" : "flex-1"
-                    }`}
-                  icon={<MessageOutlined />}
-                >
-                  {!collapsed && "Support"}
-                </Button>
-                <Button
-                  className={`flex items-center justify-center text-gray-500 border-gray-300 bg-white shadow-sm hover:border-blue-400 hover:text-blue-500 ${collapsed ? "w-10 h-10 rounded-full p-0" : "flex-1"
-                    }`}
-                  icon={<LikeOutlined />}
-                >
-                  {!collapsed && "Feedback"}
-                </Button>
-              </div>
-            </div> */}
-          </div>
-        </Sider>
-
-        {/* Mobile Overlay */}
-        {isMobile && mobileDrawerOpen && (
-          <div
-            className="fixed inset-0 bg-black bg-opacity-50 z-999"
-            style={{ top: "56px" }}
-            onClick={() => setMobileDrawerOpen(false)}
-          />
-        )}
-
-        {/* MAIN CONTENT */}
-        <Layout
-          className="bg-white transition-all duration-300 ease-in-out"
-          style={{
-            marginLeft: isMobile ? 0 : (collapsed ? "80px" : "260px"),
-            width: isMobile ? "100vw" : (collapsed ? "calc(100vw - 80px)" : "calc(100vw - 260px)")
-          }}
-        >
-          <Content className="h-full overflow-y-auto p-8 bg-white">
-            {currentPage.title && (
-              <div className="mb-8">
-                <Title level={2} style={{ margin: 0, fontWeight: 600, color: '#1a202c' }}>
-                  {currentPage.title}
-                </Title>
-                {currentPage.subtitle && (
-                  <Text type="secondary" className="text-sm mt-1 block">
-                    {currentPage.subtitle}
-                  </Text>
-                )}
-              </div>
+          {(!collapsed || isMobile) && (
+            <span className="text-[11px] font-medium uppercase tracking-wider text-[rgba(48,48,48,0.65)]">
+              Collapse
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() =>
+              isMobile ? setMobileDrawerOpen(false) : setCollapsed(!collapsed)
+            }
+            className="p-1.5 rounded-md border-0 bg-transparent text-[#1a729d] hover:bg-white/80 cursor-pointer flex items-center justify-center transition-colors"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed && !isMobile ? (
+              <PanelLeftOpen size={16} />
+            ) : (
+              <PanelLeftClose size={16} />
             )}
-            {children}
-          </Content>
-        </Layout>
-      </Layout>
-    </Layout>
+          </button>
+        </div>
+
+        {/* Navigation Items */}
+        <div className="ld-side-menu-list">
+          {navItems.map((item) => {
+            const isActive = location.pathname === item.key;
+            const button = (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  navigate(item.key);
+                  if (isMobile) setMobileDrawerOpen(false);
+                }}
+                className={`ld-side-menu-btn ${
+                  collapsed && !isMobile ? "ld-side-menu-btn--collapsed" : ""
+                } ${isActive ? "ld-side-menu-btn--selected" : ""}`}
+              >
+                <span className="ld-side-menu-icon">{item.icon}</span>
+                {(!collapsed || isMobile) && (
+                  <span className="truncate">{item.label}</span>
+                )}
+              </button>
+            );
+
+            return collapsed && !isMobile ? (
+              <Tooltip key={item.key} title={item.label} placement="right">
+                {button}
+              </Tooltip>
+            ) : (
+              button
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Mobile Overlay */}
+      {isMobile && mobileDrawerOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-10"
+          style={{ top: "60px" }}
+          onClick={() => setMobileDrawerOpen(false)}
+        />
+      )}
+
+      {/* MAIN CONTENT (Ratelock .ld-app-shell-content) */}
+      <main
+        className="ld-app-shell-content"
+        style={{
+          marginLeft: isMobile ? 0 : sidebarWidth,
+          width: isMobile ? "100vw" : `calc(100vw - ${sidebarWidth}px)`,
+        }}
+      >
+        {currentPage.title && (
+          <div className="mb-5">
+            <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[#141414] m-0">
+              {currentPage.title}
+            </h2>
+            {currentPage.subtitle && (
+              <p className="text-[12px] text-[rgba(48,48,48,0.75)] mt-0.5 mb-0">
+                {currentPage.subtitle}
+              </p>
+            )}
+          </div>
+        )}
+        {children}
+      </main>
+    </div>
   );
 };
 

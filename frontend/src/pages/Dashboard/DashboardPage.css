@@ -1,138 +1,231 @@
 .dashboard-container {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    padding: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  gap: 14px;
 }
 
-.dashboard-header {
-    padding-bottom: 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-shrink: 0;
+/* Ratelock Top Page Header Row */
+.ld-page-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.dashboard-title h1 {
-    margin: 0 !important;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+/* Ratelock KPI Stat Cards Row */
+.ld-stat-cards-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 2px;
 }
 
-.dashboard-search-wrapper {
-    flex: 1;
-    max-width: 500px;
-    margin-right: 32px;
+.ld-stat-card {
+  position: relative;
+  min-width: 185px;
+  flex: 1 1 185px;
+  max-width: 240px;
+  height: 64px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-left-width: 4px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  text-align: left;
 }
 
-.dashboard-search-input {
-    border-radius: 8px !important;
-    transition: all 0.2s ease;
+.ld-stat-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
 }
 
-.dashboard-actions {
-    display: flex;
-    gap: 12px;
+.ld-stat-card--selected {
+  background: #1a729d !important;
+  border-color: #1a729d !important;
+  border-left-color: #24a1dd !important;
+  color: #ffffff !important;
 }
 
-.dashboard-tabs-container {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+.ld-stat-card__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-/* Ant Design Table Overrides - Minimalist */
-.ant-table-wrapper {
-    border-radius: 8px;
-    overflow: hidden;
+.ld-stat-card--selected .ld-stat-card__icon {
+  background: #e9f6fc !important;
+  color: #1a729d !important;
 }
 
-.ant-table-thead>tr>th {
-    font-weight: 600 !important;
-    text-transform: uppercase;
-    font-size: 11px;
-    letter-spacing: 0.05em;
+.ld-stat-card__title {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  margin-bottom: 2px;
+  white-space: nowrap;
 }
 
-.ant-table-tbody>tr>td {
-    font-size: 13px;
+.ld-stat-card__value {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+  color: #141414;
 }
 
-/* Custom Tag styling - Minimalist */
+.ld-stat-card--selected .ld-stat-card__title,
+.ld-stat-card--selected .ld-stat-card__value,
+.ld-stat-card--selected .ld-stat-card__sub {
+  color: #ffffff !important;
+}
+
+.ld-stat-card__sub {
+  font-size: 10px;
+  color: rgba(48, 48, 48, 0.7);
+  white-space: nowrap;
+}
+
+.ld-stat-card__wave {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* Ratelock Filter Pills */
+.ld-filter-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ld-stat-pill {
+  height: 28px;
+  border-radius: 9999px;
+  padding: 3px 4px 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Creato Display", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  background: #ffffff;
+  color: #141414;
+  border: 1px solid #e0e0e0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ld-stat-pill:hover {
+  background: #f9fafb;
+}
+
+.ld-stat-pill--active {
+  background: #e9f6fc !important;
+  color: #1a729d !important;
+  border-color: #1a729d !important;
+  font-weight: 600;
+}
+
+.ld-stat-pill__badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ratelock Table Toolbar */
+.ld-table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.ld-search-box {
+  width: 220px !important;
+  height: 32px !important;
+  border-radius: 5px !important;
+  border: 1px solid #e0e0e0 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  font-size: 12px !important;
+}
+
+.ld-search-box:hover,
+.ld-search-box:focus-within {
+  border-color: #24a1dd !important;
+}
+
+/* File Tags */
 .file-tag {
-    border-radius: 4px !important;
-    font-weight: 500 !important;
-    padding: 0 8px !important;
+  border-radius: 4px !important;
+  font-weight: 500 !important;
+  font-size: 11px !important;
+  padding: 1px 7px !important;
+  background: #e9f6fc !important;
+  color: #1a729d !important;
+  border: 1px solid rgba(36, 161, 221, 0.35) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
 }
 
-/* Action buttons */
-.action-btn {
-    border-radius: 6px !important;
-    transition: all 0.2s ease;
+/* Inline Table Action Links (Ratelock Style) */
+.ld-table-action-link {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  font-family: "Creato Display", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #24a1dd;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.15s ease;
 }
 
-.action-btn-new {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    padding: 0 !important;
-    border: none !important;
-    background: transparent !important;
-    transition: all 0.2s ease !important;
+.ld-table-action-link:hover {
+  color: #1a729d;
+  text-decoration: underline;
 }
 
-.action-btn-new:hover {
-    background: rgba(0, 0, 0, 0.04) !important;
-    transform: scale(1.1);
+.ld-table-action-link--danger {
+  color: #dc2626;
 }
 
-.action-btn-new.delete-btn:hover {
-    background: rgba(255, 77, 79, 0.06) !important;
+.ld-table-action-link--danger:hover {
+  color: #b91c1c;
 }
 
-/* Tabs styling - Minimalist */
-.ant-tabs-nav {
-    margin-bottom: 16px !important;
-}
-
-.ant-tabs-tab {
-    font-weight: 600 !important;
-    transition: all 0.3s ease !important;
-}
-
-.ant-tabs-ink-bar {
-    height: 2px !important;
-    border-radius: 2px 2px 0 0;
-}
-
-/* Empty data visualization */
-.empty-container {
-    padding: 80px 0;
-}
-
-/* Responsive Table height adjustment */
-.responsive-table .ant-table-body {
-    overflow-y: auto !important;
-}
-
-.ant-table-wrapper.history-table {
-    height: 100%;
-}
-
-/* Ensuring pagination stays at bottom */
 .ant-table-pagination.ant-pagination {
-    margin: 16px 0 !important;
-    padding: 0 16px;
-}
-
-@media screen and (max-height: 800px) {
-    .dashboard-header {
-        padding: 16px 0;
-    }
-    
-    .dashboard-search-wrapper {
-        margin: 0 16px;
-    }
+  margin: 12px 0 4px 0 !important;
+  padding: 0 8px;
 }

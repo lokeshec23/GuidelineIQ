@@ -1,25 +1,35 @@
 /** @type {import('tailwindcss').Config} */
-const defaultTheme = require("tailwindcss/defaultTheme"); // ✅ Import defaultTheme
+const defaultTheme = require("tailwindcss/defaultTheme");
 
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
-      // ✅ DEFINE FONT FAMILIES
       fontFamily: {
-        // 'sans' will be the default font for the entire application
-        sans: ["Inter", ...defaultTheme.fontFamily.sans],
-        // 'poppins' can be used for headings or specific elements
-        poppins: ["Poppins", ...defaultTheme.fontFamily.sans],
+        sans: ['"Creato Display"', ...defaultTheme.fontFamily.sans],
+        jura: ['"Jura"', ...defaultTheme.fontFamily.sans],
+        creato: ['"Creato Display"', ...defaultTheme.fontFamily.sans],
       },
       colors: {
-        primary: "#1890ff",
-        secondary: "#52c41a",
+        primary: {
+          DEFAULT: "#24a1dd",
+          bold: "#1a729d",
+          subtle: "#e9f6fc",
+        },
+        ld: {
+          primary: "#24a1dd",
+          "primary-bold": "#1a729d",
+          "primary-subtle": "#e9f6fc",
+          "gray-bg": "#f3f4f6",
+          "gray-border": "#e0e0e0",
+          "gray-dark": "#141414",
+          "gray-muted": "rgba(48, 48, 48, 0.85)",
+        },
       },
     },
   },
   plugins: [],
   corePlugins: {
-    preflight: false, // Keep this disabled for Ant Design compatibility
+    preflight: false,
   },
 };
