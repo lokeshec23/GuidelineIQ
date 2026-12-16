@@ -653,7 +653,6 @@ const RateLockTable = ({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setOpenFilterKey((prev) => (prev === key ? null : key));
                   }}
                   className={`rl-filter-trigger ${isFilterActive ? "rl-filter-trigger--active" : ""}`}
                   title="Filter column"
