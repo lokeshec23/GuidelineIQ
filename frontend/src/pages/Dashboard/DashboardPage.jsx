@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Table, Button, Space, Modal, Spin, Tag, Input, Tooltip } from "antd";
-import { useNavigate } from "react-router-dom";
+import { Table, Button, Space, Tag, Input, Tooltip } from "antd";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
     Plus,
     Search,
@@ -12,10 +12,10 @@ import {
 } from "../../components/common/LucideIcons";
 import "./DashboardPage.css";
 import { useAuth } from "../../context/AuthContext";
-const ExcelPreviewModal = React.lazy(() => import("../../components/ExcelPreviewModal"));
 import ConfirmModal from "../../components/ConfirmModal";
-import { historyAPI, ingestAPI, compareAPI } from "../../services/api";
+import { historyAPI } from "../../services/api";
 import { showToast } from "../../utils/toast";
+import { encodeRecordId } from "../../utils/routeCipher";
 import { DashboardSkeleton } from "../../components/common/SkeletonLoader";
 import { useServerTable } from "../../hooks/useServerTable";
 import RateLockTable from "../../components/RateLockTable/RateLockTable";
@@ -38,8 +38,9 @@ const renderFileNames = (text) => {
 const DashboardPage = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const searchInputRef = useRef(null);
-    const [activeTab, setActiveTab] = useState("ingest");
+    const [activeTab, setActiveTab] = useState(location.state?.activeTab || "ingest");
     const [activePill, setActivePill] = useState("all");
     const [initialCompareTotal, setInitialCompareTotal] = useState(0);
 
@@ -79,12 +80,6 @@ const DashboardPage = () => {
     const searchText = activeTab === "ingest" ? ingestSearchText : compareSearchText;
     const setSearchText = activeTab === "ingest" ? setIngestSearchText : setCompareSearchText;
 
-    // Preview modal state
-    const [previewVisible, setPreviewVisible] = useState(false);
-    const [previewData, setPreviewData] = useState([]);
-    const [previewTitle, setPreviewTitle] = useState("");
-    const [previewRecord, setPreviewRecord] = useState(null);
-
     // Delete confirmation modal state
     const [deleteModalVisible, setDeleteModalVisible] = useState(false);
     const [deleteAllModalVisible, setDeleteAllModalVisible] = useState(false);
@@ -105,48 +100,21 @@ const DashboardPage = () => {
     const compareTotal = compareTotalCount || initialCompareTotal;
 
     const handleView = React.useCallback((record) => {
+        if (!record?.id) {
+            showToast.warning("Record ID is missing");
+            return;
+        }
         if (!record.preview_data || record.preview_data.length === 0) {
             showToast.warning("No preview data available for this record");
             return;
         }
 
-        // Set title based on record type
-        // Note: We use the *current* activeTab state here. 
-        // If this handler closes over stale state, it might be an issue, but since activeTab is in dependency 
-        // array (or we can derive from record structure), it should be fine.
-        // Actually, safer to derive from record properties if possible, but simplicity first with correct deps.
         const isComparison = record.uploadedFile1 !== undefined;
-
-        if (!isComparison) {
-            const investor = record.investor || " - ";
-            const version = record.version || " - ";
-            setPreviewTitle(`${investor} - ${version}`);
-        } else {
-            const file1 = record.uploadedFile1 || " - ";
-            const file2 = record.uploadedFile2 || " - ";
-            setPreviewTitle(`${file1} vs ${file2}`);
-        }
-
-        setPreviewData(record.preview_data);
-        setPreviewRecord(record);
-        setPreviewVisible(true);
-    }, []);
-
-    const handleDownload = React.useCallback(() => {
-        if (!previewRecord) return;
-
-        try {
-            if (activeTab === "ingest") {
-                ingestAPI.downloadExcel(previewRecord.id);
-            } else {
-                compareAPI.downloadExcel(previewRecord.id);
-            }
-            showToast.success("Download started");
-        } catch (error) {
-            console.error("Download failed:", error);
-            // Toast is handled by API interceptor
-        }
-    }, [activeTab, previewRecord]);
+        const targetTab = isComparison ? "compare" : "ingest";
+        navigate(`/dashboard/${targetTab}/${encodeRecordId(record.id)}`, {
+            state: { record },
+        });
+    }, [navigate]);
 
     const handleDelete = React.useCallback((record) => {
         setRecordToDelete(record);
@@ -480,80 +448,6 @@ const DashboardPage = () => {
     const ingestDataSource = ingestHistory;
     const compareDataSource = compareHistory;
 
-    // Preview modal columns - dynamic based on data type
-    const previewColumns = React.useMemo(() => {
-        // For Ingest tab, ensure we filter out internal fields
-        if (activeTab === "ingest") {
-            if (!previewData) return null;
-
-            // Handle both array and object/multi-tab formats
-            const isArray = Array.isArray(previewData);
-            const firstTabKey = !isArray ? Object.keys(previewData)[0] : null;
-            const dataForKeys = isArray ? previewData[0] : (firstTabKey ? previewData[firstTabKey][0] : null);
-
-            if (!dataForKeys) return null;
-
-            const allKeys = Object.keys(dataForKeys);
-            const hiddenColumns = ['Classification', 'Notes', '_verification', 'key', 'PPE_Field_Type', 'ppe_field_type', 's_no', 'sno', 'S.No', 's.no'];
-            const visibleKeys = allKeys.filter(key => !hiddenColumns.includes(key));
-
-            return visibleKeys.map(key => {
-                // Rename Hard_Soft_Classification to PPE FIELD TYPE
-                if (key.toLowerCase() === 'hard_soft_classification') {
-                    return {
-                        title: "PPE FIELD TYPE",
-                        dataIndex: key,
-                        key: key
-                    };
-                }
-                return {
-                    dataIndex: key,
-                    key: key
-                };
-            });
-        }
-
-        // For Compare tab, we keep the specific columns
-        return [
-            {
-                title: "PARAMETERS",
-                dataIndex: "rule_id",
-                key: "rule_id",
-                width: 150,
-            },
-            {
-                title: "Category",
-                dataIndex: "category",
-                key: "category",
-                width: 180,
-            },
-            {
-                title: "Sub Category",
-                dataIndex: "sub_category",
-                key: "sub_category",
-                width: 180,
-            },
-            {
-                title: previewRecord?.uploadedFile1 ? previewRecord.uploadedFile1.replace(/\.xlsx?$/, '') : "Guideline 1",
-                dataIndex: "guideline_1",
-                key: "guideline_1",
-                width: 400,
-            },
-            {
-                title: previewRecord?.uploadedFile2 ? previewRecord.uploadedFile2.replace(/\.xlsx?$/, '') : "Guideline 2",
-                dataIndex: "guideline_2",
-                key: "guideline_2",
-                width: 400,
-            },
-            {
-                title: "Comparison Notes",
-                dataIndex: "comparison_notes",
-                key: "comparison_notes",
-                width: 250,
-            },
-        ];
-    }, [activeTab, previewData, previewRecord]);
-
     // Ctrl+F shortcut to focus search box (Ratelock behavior)
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -807,24 +701,6 @@ const DashboardPage = () => {
                     />
                 )}
             </div>
-
-            {/* Preview Modal */}
-            <React.Suspense fallback={<Modal open={previewVisible} footer={null} closable={false} centered><div className="p-10 text-center"><Spin size="large"><div style={{ padding: 30 }} /></Spin></div></Modal>}>
-                <ExcelPreviewModal
-                    visible={previewVisible}
-                    onClose={() => setPreviewVisible(false)}
-                    title={`Preview: ${previewTitle}`}
-                    data={previewData}
-                    columns={previewColumns}
-                    showRowCount={false}
-                    pageSize={20}
-                    onDownload={handleDownload}
-                    sessionId={previewRecord?.id}
-                    isComparisonMode={activeTab === "compare"}
-                    investor={previewRecord?.investor || ""}
-                    version={previewRecord?.version || ""}
-                />
-            </React.Suspense>
 
             {/* Delete Confirmation Modal */}
             <ConfirmModal

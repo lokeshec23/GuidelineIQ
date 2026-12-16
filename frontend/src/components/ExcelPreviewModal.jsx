@@ -18,6 +18,9 @@ import {
     RobotOutlined,
     CloseOutlined,
     FilePdfOutlined,
+    ArrowLeftOutlined,
+    FullscreenOutlined,
+    FullscreenExitOutlined,
 } from "@ant-design/icons";
 const ChatInterface = React.lazy(() => import("./ChatInterface"));
 const PdfViewerModal = React.lazy(() => import("./PdfViewerModal"));
@@ -25,9 +28,12 @@ import { API_BASE_URL, ingestAPI, compareAPI } from "../services/api";
 import { useServerTable, paginateLocalData } from "../hooks/useServerTable";
 import RateLockTable from "./RateLockTable/RateLockTable";
 
-const ExcelPreviewModal = ({
-    visible,
+export const ExcelPreviewContent = ({
+    visible = true,
     onClose,
+    onBack = null,
+    asPage = false,
+    onMetadataLoaded = null,
     title = "Extraction Results",
     data = [],
     columns = null,
@@ -57,6 +63,18 @@ const ExcelPreviewModal = ({
     const [serverFilterOptions, setServerFilterOptions] = useState({});
     const [serverTabs, setServerTabs] = useState([]);
     const [serverFailed, setServerFailed] = useState(false);
+    const [isFullView, setIsFullView] = useState(false);
+
+    useEffect(() => {
+        if (!isFullView) return;
+        const handleKeyDown = (e) => {
+            if (e.key === "Escape" && !pdfViewerVisible && !chatVisible) {
+                setIsFullView(false);
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [isFullView, pdfViewerVisible, chatVisible]);
 
     const useServerMode = Boolean(sessionId) && !serverFailed;
 
@@ -102,6 +120,7 @@ const ExcelPreviewModal = ({
                     setActiveTab(payload.activeTab || payload.tabs[0]);
                 }
             }
+            onMetadataLoaded?.(payload);
         },
     });
 
@@ -359,64 +378,64 @@ const ExcelPreviewModal = ({
         setSearchExpanded(false);
     };
 
-    return (
+    const previewBody = (
         <>
-            <Modal
-                open={visible}
-                footer={null}
-                width="95vw"
-                centered
-                closable={false}
-                style={{
-                    paddingBottom: 0,
-                    maxWidth: "calc(100vw - 40px)",
-                }}
-                bodyStyle={{
-                    height: "90vh",
-                    padding: 0,
-                    display: "flex",
-                    flexDirection: "column",
-                }}
-                onCancel={onClose}
-            >
-                <div className="flex justify-between items-center px-4 py-2 border-b bg-white relative">
-                    <div className="flex items-center gap-3">
-                        <div className={`${iconBgColor} p-2 rounded-full`}>
-                            <IconComponent className={`${iconColor} text-xl`} />
-                        </div>
-                        <h3 className="font-semibold text-lg">
-                            {title}
-                        </h3>
+            <div className="flex justify-between items-center px-4 py-2 border-b bg-white relative">
+                <div className="flex items-center gap-3">
+                    {asPage && onBack && (
+                        <Button
+                            icon={<ArrowLeftOutlined />}
+                            onClick={onBack}
+                        >
+                            Back
+                        </Button>
+                    )}
+                    <div className={`${iconBgColor} p-2 rounded-full`}>
+                        <IconComponent className={`${iconColor} text-xl`} />
                     </div>
-                    <Space>
-                        {sessionId && !isComparisonMode && (
-                            <Button
-                                icon={<FilePdfOutlined />}
-                                onClick={() => setPdfViewerVisible(true)}
-                            >
-                                View PDF
-                            </Button>
-                        )}
-                        {onDownload && (
-                            <Button
-                                type="primary"
-                                icon={<DownloadOutlined />}
-                                onClick={() => {
-                                    if (isMultiTab) {
-                                        onDownload(activeTab);
-                                    } else {
-                                        onDownload();
-                                    }
-                                }}
-                            >
-                                {isMultiTab ? `Download ${activeTab}` : downloadButtonText}
-                            </Button>
-                        )}
+                    <h3 className="font-semibold text-lg m-0">
+                        {title}
+                    </h3>
+                </div>
+                <Space>
+                    {sessionId && !isComparisonMode && (
+                        <Button
+                            icon={<FilePdfOutlined />}
+                            onClick={() => setPdfViewerVisible(true)}
+                        >
+                            View PDF
+                        </Button>
+                    )}
+                    {onDownload && (
+                        <Button
+                            type="primary"
+                            icon={<DownloadOutlined />}
+                            onClick={() => {
+                                if (isMultiTab) {
+                                    onDownload(activeTab);
+                                } else {
+                                    onDownload();
+                                }
+                            }}
+                        >
+                            {isMultiTab ? `Download ${activeTab}` : downloadButtonText}
+                        </Button>
+                    )}
+                    {asPage && (
+                        <Button
+                            icon={isFullView ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+                            onClick={() => setIsFullView((prev) => !prev)}
+                        >
+                            {isFullView ? "Exit Full View" : "Full View"}
+                        </Button>
+                    )}
+                    {!asPage && onClose && (
                         <Button onClick={onClose} icon={<CloseOutlined />}>
                             Close
                         </Button>
-                    </Space>
-                </div>
+                    )}
+                </Space>
+            </div>
 
                 <div className="px-4 py-1.5 bg-gray-50 border-b flex items-center gap-3">
                     {!searchExpanded ? (
@@ -569,6 +588,8 @@ const ExcelPreviewModal = ({
                             onChange={handleTableChange}
                             loading={useServerMode ? serverTable.loading : false}
                             externalFilters={effectiveFilters}
+                            asPage={asPage}
+                            isFullView={isFullView}
                         />
                     </div>
 
@@ -606,7 +627,44 @@ const ExcelPreviewModal = ({
                         </Tooltip>
                     </div>
                 </div>
-            </Modal>
+        </>
+    );
+
+    return (
+        <>
+            {asPage ? (
+                <div
+                    className={
+                        isFullView
+                            ? "fixed inset-0 z-50 flex flex-col bg-white overflow-hidden"
+                            : "flex flex-col bg-white rounded-lg border border-[#e0e0e0] overflow-hidden shadow-sm"
+                    }
+                    style={isFullView ? { height: "100vh" } : { height: "calc(100vh - 110px)" }}
+                >
+                    {previewBody}
+                </div>
+            ) : (
+                <Modal
+                    open={visible}
+                    footer={null}
+                    width="95vw"
+                    centered
+                    closable={false}
+                    style={{
+                        paddingBottom: 0,
+                        maxWidth: "calc(100vw - 40px)",
+                    }}
+                    bodyStyle={{
+                        height: "90vh",
+                        padding: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                    }}
+                    onCancel={onClose}
+                >
+                    {previewBody}
+                </Modal>
+            )}
 
             {/* Blur when chat is open */}
             {visible && chatVisible && (
@@ -673,7 +731,13 @@ const SearchInput = memo(({ onSearch }) => {
 });
 
 // Memoized Table to prevent re-renders unless data or columns actually change
-const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalFilters }) => {
+const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalFilters, asPage = false, isFullView = false }) => {
+    const scrollY = isFullView
+        ? "calc(100vh - 190px)"
+        : asPage
+        ? "calc(100vh - 300px)"
+        : "calc(90vh - 220px)";
+
     return (
         <RateLockTable
             tableId="excel_preview_modal"
@@ -686,12 +750,16 @@ const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalF
             externalFilters={externalFilters}
             onChange={onChange}
             loading={loading}
-            scroll={{ x: "max-content", y: "calc(90vh - 220px)" }}
+            scroll={{ x: "max-content", y: scrollY }}
             className="antd-excel-preview-table"
             rowClassName={() => "antd-excel-row"}
             size="small"
         />
     );
 });
+
+const ExcelPreviewModal = (props) => {
+    return <ExcelPreviewContent {...props} asPage={false} />;
+};
 
 export default ExcelPreviewModal;

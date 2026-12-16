@@ -12,6 +12,7 @@ const LoginPage = lazy(() => import("./pages/Auth/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/Auth/RegisterPage"));
 const ForgotPasswordPage = lazy(() => import("./pages/Auth/ForgotPasswordPage"));
 const DashboardPage = lazy(() => import("./pages/Dashboard/DashboardPage"));
+const DashboardPreviewPage = lazy(() => import("./pages/Dashboard/DashboardPreviewPage"));
 const IngestPage = lazy(() => import("./pages/Ingest/IngestPage"));
 const ComparePage = lazy(() => import("./pages/Compare/ComparePage"));
 const SettingsPage = lazy(() => import("./pages/Settings/SettingsPage"));
@@ -117,6 +118,8 @@ function AppRoutes() {
       {/* Protected Routes sharing persistent MainLayout */}
       <Route element={<ProtectedLayout />}>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/dashboard/ingest/:encryptedId" element={<DashboardPreviewPage mode="ingest" />} />
+        <Route path="/dashboard/compare/:encryptedId" element={<DashboardPreviewPage mode="compare" />} />
         <Route path="/ingest" element={<IngestPage />} />
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/settings" element={<SettingsPage />} />
