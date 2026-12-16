@@ -21,12 +21,15 @@ import {
     ArrowLeftOutlined,
     FullscreenOutlined,
     FullscreenExitOutlined,
+    ExpandAltOutlined,
+    ShrinkOutlined,
 } from "@ant-design/icons";
 const ChatInterface = React.lazy(() => import("./ChatInterface"));
 const PdfViewerModal = React.lazy(() => import("./PdfViewerModal"));
 import { API_BASE_URL, ingestAPI, compareAPI } from "../services/api";
 import { useServerTable, paginateLocalData } from "../hooks/useServerTable";
 import RateLockTable from "./RateLockTable/RateLockTable";
+import "./ExcelPreviewModal.css";
 
 export const ExcelPreviewContent = ({
     visible = true,
@@ -64,6 +67,7 @@ export const ExcelPreviewContent = ({
     const [serverTabs, setServerTabs] = useState([]);
     const [serverFailed, setServerFailed] = useState(false);
     const [isFullView, setIsFullView] = useState(false);
+    const [expandAllCells, setExpandAllCells] = useState(false);
 
     useEffect(() => {
         if (!isFullView) return;
@@ -221,29 +225,44 @@ export const ExcelPreviewContent = ({
         const tempColumns = columns ? columns.map(c => c.dataIndex) : (currentData[0] ? Object.keys(currentData[0]) : []);
 
         tempColumns.forEach(key => {
-            // Start with a base width for the header text
             const displayTitle = key.replace(/_/g, " ").toUpperCase();
-            widths[key] = Math.max(100, displayTitle.length * 10 + 40);
+            widths[key] = Math.max(120, Math.min(240, displayTitle.length * 9 + 48));
         });
 
         // Update based on content
         sampleData.forEach(row => {
             tempColumns.forEach(key => {
                 const val = String(row[key] || "");
-                // Estimation: 8px per character for average font size, capped at 500
-                const contentWidth = Math.min(500, val.length * 8 + 30);
+                const lowerKey = String(key).toLowerCase();
+                const isLongTextCol =
+                    lowerKey.includes("guideline") ||
+                    lowerKey.includes("note") ||
+                    lowerKey.includes("summary") ||
+                    lowerKey.includes("description") ||
+                    lowerKey.includes("requirement") ||
+                    lowerKey.includes("detail") ||
+                    val.length > 100;
+
+                const maxCap = isLongTextCol ? 420 : 320;
+                const contentWidth = Math.min(maxCap, val.length * 7.5 + 40);
                 if (contentWidth > widths[key]) {
                     widths[key] = contentWidth;
                 }
             });
         });
 
-        // Specific overrides for consistency
-        if (widths.page_number) widths.page_number = 120;
-        if (widths.s_no || widths.sno) widths.s_no = widths.sno = 80;
+        // Specific overrides for consistency and balanced proportions
+        if (widths.page_number) widths.page_number = 115;
+        if (widths.pdf_link) widths.pdf_link = 140;
+        if (widths.s_no || widths.sno) widths.s_no = widths.sno = 70;
+        if (widths.hard_soft_classification) widths.hard_soft_classification = 145;
+        if (widths.ppe_field_type) widths.ppe_field_type = 145;
+        if (widths.guideline_1) widths.guideline_1 = Math.max(widths.guideline_1, 360);
+        if (widths.guideline_2) widths.guideline_2 = Math.max(widths.guideline_2, 360);
+        if (widths.comparison_notes) widths.comparison_notes = Math.max(widths.comparison_notes, 300);
 
         return widths;
-    }, [data, columns]);
+    }, [currentData, columns]);
 
     const columnsMemo = useMemo(() => {
         const generateColumn = (key, customTitle = null, customWidth = null) => {
@@ -292,7 +311,7 @@ export const ExcelPreviewContent = ({
                     if (isPageNumber && text) {
                         return (
                             <span
-                                className="cursor-pointer text-blue-500 hover:text-blue-600 hover:underline font-medium"
+                                className="preview-page-pill"
                                 onClick={() => {
                                     const pageStr = String(text || "");
                                     let pageNum = null;
@@ -315,9 +334,11 @@ export const ExcelPreviewContent = ({
                     }
 
                     return (
-                        <div className="antd-cell-content" title={String(text || "")}>
-                            {text || "-"}
-                        </div>
+                        <PreviewCell
+                            colKey={key}
+                            value={text}
+                            expandAll={expandAllCells}
+                        />
                     );
                 },
             };
@@ -325,16 +346,16 @@ export const ExcelPreviewContent = ({
 
         // Serial number column
         const serialNumberColumn = {
-            title: <span className="font-bold">S.NO</span>,
+            title: <span className="font-semibold">S.NO</span>,
             dataIndex: "sno",
             key: "sno",
-            width: 80,
+            width: 70,
             align: "center",
             fixed: "left",
             render: (text, record, index) => {
                 const rowNumber = (effectivePage - 1) * effectivePageSize + index + 1;
                 return (
-                    <div className="text-center font-medium">
+                    <div className="preview-cell-sno">
                         {rowNumber}
                     </div>
                 );
@@ -352,7 +373,7 @@ export const ExcelPreviewContent = ({
         }
 
         return [serialNumberColumn, ...dataColumns];
-    }, [currentData, columns, effectiveSortField, effectiveSortOrder, calculatedWidths, effectivePage, effectivePageSize, serverFilterOptions, useServerMode]);
+    }, [currentData, columns, effectiveSortField, effectiveSortOrder, calculatedWidths, effectivePage, effectivePageSize, serverFilterOptions, useServerMode, expandAllCells]);
 
     const handleTableChange = (pagination, filters, sorter) => {
         if (useServerMode) {
@@ -378,9 +399,12 @@ export const ExcelPreviewContent = ({
         setSearchExpanded(false);
     };
 
+    const startRow = totalRowCount === 0 ? 0 : (effectivePage - 1) * effectivePageSize + 1;
+    const endRow = Math.min(effectivePage * effectivePageSize, totalRowCount);
+
     const previewBody = (
         <>
-            <div className="flex justify-between items-center px-4 py-2 border-b bg-white relative">
+            <div className="flex justify-between items-center px-5 py-3 border-b border-gray-200 bg-white relative">
                 <div className="flex items-center gap-3">
                     {asPage && onBack && (
                         <Button
@@ -390,12 +414,19 @@ export const ExcelPreviewContent = ({
                             Back
                         </Button>
                     )}
-                    <div className={`${iconBgColor} p-2 rounded-full`}>
-                        <IconComponent className={`${iconColor} text-xl`} />
+                    <div className={`${iconBgColor} p-2 rounded-lg`}>
+                        <IconComponent className={`${iconColor} text-lg`} />
                     </div>
-                    <h3 className="font-semibold text-lg m-0">
-                        {title}
-                    </h3>
+                    <div className="flex items-center gap-2.5">
+                        <h3 className="font-semibold text-base text-slate-900 m-0">
+                            {title}
+                        </h3>
+                        {showRowCount && totalRowCount > 0 && (
+                            <span className="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full border border-slate-200">
+                                {`${totalRowCount} row${totalRowCount === 1 ? "" : "s"}`}
+                            </span>
+                        )}
+                    </div>
                 </div>
                 <Space>
                     {sessionId && !isComparisonMode && (
@@ -437,14 +468,16 @@ export const ExcelPreviewContent = ({
                 </Space>
             </div>
 
-                <div className="px-4 py-1.5 bg-gray-50 border-b flex items-center gap-3">
+                <div className="px-5 py-2 bg-slate-50 border-b border-gray-200 flex flex-wrap items-center gap-2.5">
                     {!searchExpanded ? (
                         <Button
                             icon={<SearchOutlined />}
                             onClick={() => setSearchExpanded(true)}
                             size="middle"
                             title="Search"
-                        />
+                        >
+                            Search
+                        </Button>
                     ) : (
                         <SearchInput
                             onSearch={(val) => {
@@ -459,9 +492,21 @@ export const ExcelPreviewContent = ({
                     <Button onClick={clearFilters} size="small">
                         Clear Filters
                     </Button>
-                    <span className="text-sm text-gray-500">
-                        {`${totalRowCount} row${totalRowCount === 1 ? "" : "s"}`}
-                    </span>
+                    <Tooltip title={expandAllCells ? "Collapse long cell text to 5 lines" : "Expand all long cell text"}>
+                        <Button
+                            size="small"
+                            icon={expandAllCells ? <ShrinkOutlined /> : <ExpandAltOutlined />}
+                            onClick={() => setExpandAllCells((prev) => !prev)}
+                            type={expandAllCells ? "primary" : "default"}
+                        >
+                            {expandAllCells ? "Compact Cells" : "Expand All Cells"}
+                        </Button>
+                    </Tooltip>
+                    {!showRowCount && (
+                        <span className="text-xs font-medium text-slate-500 ml-1">
+                            {`${totalRowCount} row${totalRowCount === 1 ? "" : "s"}`}
+                        </span>
+                    )}
                     {isMultiTab && (
                         <div className="ml-auto" style={{ marginBottom: '-6px' }}>
                             <Tabs
@@ -489,7 +534,7 @@ export const ExcelPreviewContent = ({
                 </div>
 
                 <div
-                    className="p-1 bg-gray-50 relative flex flex-col min-h-0"
+                    className="p-3 pb-2 bg-slate-50 relative flex flex-col min-h-0"
                     style={{ flex: 1, overflow: "hidden" }}
                 >
                     <div
@@ -501,87 +546,6 @@ export const ExcelPreviewContent = ({
                             width: "100%",
                         }}
                     >
-                        <style>{`
-                            /* Force scrollbars to be always visible and prominent */
-                            .antd-excel-preview-table .ant-table-body,
-                            .antd-excel-preview-table .ant-table-content {
-                                scrollbar-width: thin !important;
-                                scrollbar-color: #888 #f8f8f8 !important;
-                                overflow: auto !important;
-                            }
-
-                            .antd-excel-preview-table .ant-table-body::-webkit-scrollbar,
-                            .antd-excel-preview-table .ant-table-content::-webkit-scrollbar {
-                                width: 10px !important;
-                                height: 10px !important;
-                                display: block !important;
-                            }
-
-                            .antd-excel-preview-table .ant-table-body::-webkit-scrollbar-track,
-                            .antd-excel-preview-table .ant-table-content::-webkit-scrollbar-track {
-                                background: #f1f1f1 !important;
-                                border-radius: 10px !important;
-                            }
-
-                            .antd-excel-preview-table .ant-table-body::-webkit-scrollbar-thumb,
-                            .antd-excel-preview-table .ant-table-content::-webkit-scrollbar-thumb {
-                                background: #999 !important;
-                                border-radius: 10px !important;
-                                border: 2px solid #f1f1f1 !important;
-                                min-height: 40px !important;
-                            }
-
-                            .antd-excel-preview-table .ant-table-body::-webkit-scrollbar-thumb:hover,
-                            .antd-excel-preview-table .ant-table-content::-webkit-scrollbar-thumb:hover {
-                                background: #666 !important;
-                            }
-
-                            .antd-excel-preview-table .ant-table-thead > tr > th {
-                                background-color: #1F4E78 !important;
-                                color: white !important;
-                                font-weight: bold !important;
-                                border-bottom: 1px solid #d9d9d9 !important;
-                                border-right: 1px solid #d9d9d9 !important;
-                                border-left: 1px solid #d9d9d9 !important;
-                                text-align: center !important;
-                                white-space: nowrap !important;
-                            }
-                            
-                            .antd-excel-preview-table .ant-table-tbody > tr > td {
-                                border-right: 1px solid #d9d9d9 !important;
-                                border-left: 1px solid #d9d9d9 !important;
-                                vertical-align: top !important;
-                                padding: 6px 10px !important;
-                            }
-
-                            /* Ensure fixed columns stay on top and are styled correctly */
-                            .ant-table-cell-fix-left,
-                            .ant-table-cell-fix-right {
-                                z-index: 2 !important;
-                                background: #fff !important;
-                            }
-
-                            .antd-excel-preview-table .ant-table-thead > tr > th.ant-table-cell-fix-left {
-                                background-color: #1a4369 !important;
-                            }
-
-                            .antd-excel-row:hover .ant-table-cell-fix-left,
-                            .antd-excel-row:hover .ant-table-cell-fix-right {
-                                background-color: #f5faff !important;
-                            }
-
-                            .antd-excel-preview-table .ant-table-tbody > tr:hover > td {
-                                background-color: #f5faff !important;
-                            }
-
-                            .antd-excel-column {
-                                min-width: 50px;
-                            }
-
-                            .antd-excel-preview-table {
-                                border: 1px solid #d9d9d9 !important;
-                            }
-                        `}</style>
                         <OptimizedTable
                             columns={columnsMemo}
                             dataSource={paginatedData}
@@ -593,38 +557,46 @@ export const ExcelPreviewContent = ({
                         />
                     </div>
 
-                    <div className="flex justify-end items-center mt-4 gap-4">
-                        <Pagination
-                            current={effectivePage}
-                            pageSize={effectivePageSize}
-                            total={totalRowCount}
-                            showSizeChanger
-                            pageSizeOptions={["10", "20", "50", "100", "200"]}
-                            locale={{ items_per_page: "" }}
-                            onChange={(page, size) => {
-                                if (useServerMode) {
-                                    serverTable.setPage(page, size);
-                                } else {
-                                    setCurrentPage(page);
-                                    setCurrentPageSize(size);
-                                }
-                            }}
-                        />
+                    <div className="flex justify-between items-center pt-2.5 px-1 gap-4">
+                        <span className="text-xs text-slate-500 font-medium">
+                            {totalRowCount > 0
+                                ? `Showing ${startRow}–${endRow} of ${totalRowCount}`
+                                : "No matching records"}
+                        </span>
 
-                        <Tooltip title="Ask AI about this data">
-                            <Button
-                                type="primary"
-                                shape="circle"
-                                icon={<RobotOutlined />}
-                                size="large"
-                                onClick={() => setChatVisible(true)}
-                                className="shadow-lg"
-                                style={{
-                                    backgroundColor: "#0EA5E9",
-                                    borderColor: "#0EA5E9",
+                        <div className="flex items-center gap-4">
+                            <Pagination
+                                current={effectivePage}
+                                pageSize={effectivePageSize}
+                                total={totalRowCount}
+                                showSizeChanger
+                                pageSizeOptions={["10", "20", "50", "100", "200"]}
+                                locale={{ items_per_page: "" }}
+                                onChange={(page, size) => {
+                                    if (useServerMode) {
+                                        serverTable.setPage(page, size);
+                                    } else {
+                                        setCurrentPage(page);
+                                        setCurrentPageSize(size);
+                                    }
                                 }}
                             />
-                        </Tooltip>
+
+                            <Tooltip title="Ask AI about this data">
+                                <Button
+                                    type="primary"
+                                    shape="circle"
+                                    icon={<RobotOutlined />}
+                                    size="large"
+                                    onClick={() => setChatVisible(true)}
+                                    className="shadow-lg"
+                                    style={{
+                                        backgroundColor: "#0EA5E9",
+                                        borderColor: "#0EA5E9",
+                                    }}
+                                />
+                            </Tooltip>
+                        </div>
                     </div>
                 </div>
         </>
@@ -708,6 +680,107 @@ export const ExcelPreviewContent = ({
     );
 };
 
+// Sub-component to format and clamp/expand individual preview cells cleanly
+const BULLET_LINE_RE = /^\s*(?:[-•*]|\d+[.)])\s+/;
+
+const PreviewCell = memo(({ colKey, value, expandAll = false }) => {
+    const [expanded, setExpanded] = useState(false);
+
+    if (value === null || value === undefined) {
+        return <span className="preview-cell-empty">—</span>;
+    }
+
+    const raw = String(value).trim();
+    if (!raw || raw === "-" || raw === "—") {
+        return <span className="preview-cell-empty">—</span>;
+    }
+
+    const lowerKey = String(colKey || "").toLowerCase();
+
+    // PPE Field Type badge (Hard / Soft)
+    if (lowerKey === "hard_soft_classification" || lowerKey === "ppe_field_type") {
+        const lowerVal = raw.toLowerCase();
+        const badgeClass = lowerVal.includes("hard")
+            ? "preview-cell-badge--hard"
+            : lowerVal.includes("soft")
+            ? "preview-cell-badge--soft"
+            : "preview-cell-badge--neutral";
+        return <span className={`preview-cell-badge ${badgeClass}`}>{raw}</span>;
+    }
+
+    // Comparison / Match status badge
+    if (
+        lowerKey === "status" ||
+        lowerKey === "match_status" ||
+        lowerKey === "comparison_status" ||
+        lowerKey === "change_type" ||
+        lowerKey === "diff_status"
+    ) {
+        const lowerVal = raw.toLowerCase();
+        let badgeClass = "preview-cell-badge--neutral";
+        if (lowerVal.includes("match") || lowerVal === "same" || lowerVal.includes("unchanged") || lowerVal.includes("no change")) {
+            badgeClass = "preview-cell-badge--match";
+        } else if (lowerVal.includes("diff") || lowerVal.includes("modif") || lowerVal.includes("chang") || lowerVal.includes("mismatch")) {
+            badgeClass = "preview-cell-badge--diff";
+        } else if (lowerVal.includes("add") || lowerVal.includes("new")) {
+            badgeClass = "preview-cell-badge--added";
+        } else if (lowerVal.includes("remov") || lowerVal.includes("delet") || lowerVal.includes("miss")) {
+            badgeClass = "preview-cell-badge--hard";
+        }
+        return <span className={`preview-cell-badge ${badgeClass}`}>{raw}</span>;
+    }
+
+    // Parameter / Rule ID emphasis
+    if (
+        lowerKey === "rule_id" ||
+        lowerKey === "dscr_parameters" ||
+        lowerKey === "dscr parameters" ||
+        lowerKey === "parameter" ||
+        lowerKey === "rule_name"
+    ) {
+        return <div className="preview-cell-param">{raw}</div>;
+    }
+
+    // Category / Sub-Category
+    if (lowerKey === "category" || lowerKey === "sub_category") {
+        return <div className="preview-cell-category">{raw}</div>;
+    }
+
+    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const bulletLines = lines.filter((l) => BULLET_LINE_RE.test(l));
+    const isBulletList = lines.length >= 2 && bulletLines.length >= Math.ceil(lines.length * 0.6);
+    const isLong = raw.length > 260 || lines.length > 5;
+    const isExpanded = expandAll || expanded;
+    const isNotesCol = lowerKey.includes("note");
+
+    const content = isBulletList ? (
+        <ul className={`preview-cell-bullets ${!isExpanded && isLong ? "preview-cell-bullets--clamped" : ""}`}>
+            {lines.map((line, i) => (
+                <li key={i}>{line.replace(BULLET_LINE_RE, "")}</li>
+            ))}
+        </ul>
+    ) : (
+        <div className={`preview-cell-text ${!isExpanded && isLong ? "preview-cell-text--clamped" : ""}`}>
+            {raw}
+        </div>
+    );
+
+    return (
+        <div className={isNotesCol ? "preview-cell-notes" : undefined}>
+            {content}
+            {!expandAll && isLong && (
+                <button
+                    type="button"
+                    className="preview-cell-expand-btn"
+                    onClick={() => setExpanded((prev) => !prev)}
+                >
+                    {expanded ? "Show less" : "Show more"}
+                </button>
+            )}
+        </div>
+    );
+});
+
 // Sub-component to isolate search state and prevent re-rendering the whole Modal on every keystroke
 const SearchInput = memo(({ onSearch }) => {
     const [innerValue, setInnerValue] = useState("");
@@ -724,7 +797,7 @@ const SearchInput = memo(({ onSearch }) => {
             prefix={<SearchOutlined className="text-gray-400" />}
             value={innerValue}
             onChange={handleChange}
-            className="bg-gray-50 border-none rounded-lg h-10 w-64"
+            className="bg-white border border-gray-200 rounded-md h-8 w-64"
             allowClear
         />
     );
@@ -733,10 +806,10 @@ const SearchInput = memo(({ onSearch }) => {
 // Memoized Table to prevent re-renders unless data or columns actually change
 const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalFilters, asPage = false, isFullView = false }) => {
     const scrollY = isFullView
-        ? "calc(100vh - 235px)"
+        ? "calc(100vh - 245px)"
         : asPage
-        ? "calc(100vh - 345px)"
-        : "calc(90vh - 220px)";
+        ? "calc(100vh - 355px)"
+        : "calc(90vh - 235px)";
 
     return (
         <RateLockTable

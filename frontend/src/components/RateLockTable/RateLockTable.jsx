@@ -9,7 +9,6 @@ import {
   Drawer,
   Tabs,
   Switch,
-  Tag,
   Pagination,
   Tooltip,
   Empty,
@@ -19,7 +18,6 @@ import {
   PushpinOutlined,
   DragOutlined,
   CloseOutlined,
-  PlusOutlined,
   FullscreenOutlined,
   FullscreenExitOutlined,
   ArrowUpOutlined,
@@ -36,19 +34,6 @@ const NUMERIC_CONDITION_OPTIONS = [
   { label: "Less than (<)", value: "lt" },
   { label: "Less than or equal (<=)", value: "lte" },
   { label: "Contains", value: "contains" },
-  { label: "Is empty", value: "isEmpty" },
-  { label: "Is not empty", value: "isNotEmpty" },
-];
-
-const ALL_CONDITION_OPTIONS = [
-  { label: "Contains", value: "contains" },
-  { label: "Not contains", value: "notContains" },
-  { label: "Equals", value: "equals" },
-  { label: "Not equal", value: "notEqual" },
-  { label: "Starts with", value: "startsWith" },
-  { label: "Ends with", value: "endsWith" },
-  { label: "Greater than (>)", value: "gt" },
-  { label: "Less than (<)", value: "lt" },
   { label: "Is empty", value: "isEmpty" },
   { label: "Is not empty", value: "isNotEmpty" },
 ];
@@ -462,7 +447,6 @@ const RateLockTable = ({
   const [colWidths, setColWidths] = useState(() => savedInitial?.widths || {});
   const [customFilters, setCustomFilters] = useState({});
   const [openFilterKey, setOpenFilterKey] = useState(null);
-  const [savedAt, setSavedAt] = useState(() => savedInitial?.savedAt || null);
 
   // Track last sorter from Ant Design Table onChange so applying filters preserves sorting
   const lastSorterRef = useRef({});
@@ -472,12 +456,6 @@ const RateLockTable = ({
   const [isMaximized, setIsMaximized] = useState(false);
   const [colSearch, setColSearch] = useState("");
   const [dragColKey, setDragColKey] = useState(null);
-  const [statsCols, setStatsCols] = useState(() => savedInitial?.statsCols || null);
-
-  // Add Filter inline builder state
-  const [newFilterCol, setNewFilterCol] = useState(null);
-  const [newFilterOp, setNewFilterOp] = useState("contains");
-  const [newFilterVal, setNewFilterVal] = useState("");
 
   // Local pagination state fallback when pagination prop is not server-controlled
   const [localPage, setLocalPage] = useState(1);
@@ -510,20 +488,6 @@ const RateLockTable = ({
     });
     return map;
   }, [columns]);
-
-  // Data columns (columns with dataIndex) for Filters & Stats tabs
-  const dataColumns = useMemo(
-    () =>
-      columns
-        .map((c, i) => ({ col: c, key: getColKey(c, i) }))
-        .filter(({ col }) => col.dataIndex !== undefined && col.dataIndex !== null),
-    [columns]
-  );
-
-  const activeStatsCols = useMemo(() => {
-    if (Array.isArray(statsCols)) return statsCols;
-    return dataColumns.map((d) => d.key);
-  }, [statsCols, dataColumns]);
 
   const isPaginationDisabled = pagination === false;
   const isServerPaginated =
@@ -744,8 +708,6 @@ const RateLockTable = ({
   const rangeEnd = Math.min(currentPage * currentPageSize, effectiveTotal);
 
   const handleSaveSettings = () => {
-    const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    setSavedAt(nowStr);
     if (storageKey) {
       try {
         localStorage.setItem(
@@ -755,8 +717,6 @@ const RateLockTable = ({
             hidden: hiddenCols,
             pins: colPins,
             widths: colWidths,
-            statsCols: activeStatsCols,
-            savedAt: nowStr,
           })
         );
       } catch {
@@ -772,8 +732,6 @@ const RateLockTable = ({
     setColPins(defaultPins);
     setColWidths({});
     applyFilterState({});
-    setStatsCols(null);
-    setSavedAt(null);
     if (storageKey) {
       localStorage.removeItem(storageKey);
     }
@@ -791,52 +749,6 @@ const RateLockTable = ({
       return next;
     });
   };
-
-  const statsRows = useMemo(() => {
-    return dataColumns
-      .filter(({ key }) => activeStatsCols.includes(key))
-      .map(({ col, key }) => {
-        const title =
-          typeof col.filterLabel === "string"
-            ? col.filterLabel
-            : typeof col.title === "string"
-              ? col.title
-              : key;
-        const values = filteredData
-          .map((r) => getCellRawValue(r, col.dataIndex))
-          .filter((v) => v !== null && v !== undefined && v !== "");
-
-        const numericVals = values
-          .map((v) => parseNumericValue(v))
-          .filter((n) => !Number.isNaN(n));
-
-        const isNumeric = values.length > 0 && numericVals.length === values.length;
-
-        if (isNumeric) {
-          const sum = numericVals.reduce((a, b) => a + b, 0);
-          const avg = sum / numericVals.length;
-          const min = Math.min(...numericVals);
-          const max = Math.max(...numericVals);
-          return {
-            key,
-            title,
-            isNumeric: true,
-            count: values.length,
-            sum: sum.toLocaleString(undefined, { maximumFractionDigits: 2 }),
-            avg: avg.toLocaleString(undefined, { maximumFractionDigits: 2 }),
-            min: min.toLocaleString(undefined, { maximumFractionDigits: 2 }),
-            max: max.toLocaleString(undefined, { maximumFractionDigits: 2 }),
-          };
-        }
-
-        return {
-          key,
-          title,
-          isNumeric: false,
-          count: values.length,
-        };
-      });
-  }, [dataColumns, activeStatsCols, filteredData]);
 
   const activeFilterCount = Object.keys(customFilters).length;
   const visibleCount = defaultKeys.filter((k) => !hiddenCols.includes(k)).length;
@@ -965,11 +877,6 @@ const RateLockTable = ({
             <div className="flex items-center gap-2">
               <SettingOutlined className="text-[#1a729d]" />
               <span className="font-bold text-[#141414]">Table Settings</span>
-              {savedAt && (
-                <Tag color="blue" className="m-0 text-[11px]">
-                  Saved {savedAt}
-                </Tag>
-              )}
             </div>
             <div className="flex items-center gap-1">
               <Tooltip title={isMaximized ? "Restore width" : "Maximize"}>
@@ -1135,196 +1042,6 @@ const RateLockTable = ({
                       );
                     })}
                   </div>
-                </div>
-              ),
-            },
-            {
-              key: "filters",
-              label: `Filters (${activeFilterCount})`,
-              children: (
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-gray-600">
-                      {activeFilterCount} active filter{activeFilterCount === 1 ? "" : "s"}
-                    </span>
-                    {activeFilterCount > 0 && (
-                      <Button
-                        size="small"
-                        danger
-                        onClick={() => applyFilterState({})}
-                      >
-                        Clear all
-                      </Button>
-                    )}
-                  </div>
-
-                  {/* Active Filter Chips */}
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {Object.entries(customFilters).map(([key, fObj]) => {
-                      const col = colMap[key];
-                      const title =
-                        col && typeof col.filterLabel === "string"
-                          ? col.filterLabel
-                          : col && typeof col.title === "string"
-                            ? col.title
-                            : key;
-                      const desc =
-                        fObj.mode === "condition"
-                          ? `${title} ${fObj.operator} [${fObj.value || ""}]`
-                          : `${title} in [${(fObj.values || []).slice(0, 2).join(", ")}${
-                              (fObj.values || []).length > 2
-                                ? ` +${fObj.values.length - 2}`
-                                : ""
-                            }]`;
-                      return (
-                        <Tag
-                          key={key}
-                          closable
-                          color="blue"
-                          onClose={() =>
-                            applyFilterState((prev) => {
-                              const next = { ...prev };
-                              delete next[key];
-                              return next;
-                            })
-                          }
-                        >
-                          {desc}
-                        </Tag>
-                      );
-                    })}
-                  </div>
-
-                  {/* + Add Filter Builder */}
-                  <div className="p-3 border border-gray-200 rounded-lg bg-gray-50 flex flex-col gap-2">
-                    <div className="text-xs font-semibold text-gray-700 flex items-center gap-1">
-                      <PlusOutlined /> Add Filter
-                    </div>
-                    <Select
-                      size="small"
-                      placeholder="Select column"
-                      value={newFilterCol}
-                      onChange={setNewFilterCol}
-                      options={dataColumns.map(({ col, key }) => ({
-                        label:
-                          typeof col.filterLabel === "string"
-                            ? col.filterLabel
-                            : typeof col.title === "string"
-                              ? col.title
-                              : key,
-                        value: key,
-                      }))}
-                    />
-                    <Select
-                      size="small"
-                      value={newFilterOp}
-                      onChange={setNewFilterOp}
-                      options={ALL_CONDITION_OPTIONS}
-                    />
-                    {newFilterOp !== "isEmpty" && newFilterOp !== "isNotEmpty" && (
-                      <Input
-                        size="small"
-                        placeholder="Value"
-                        value={newFilterVal}
-                        onChange={(e) => setNewFilterVal(e.target.value)}
-                      />
-                    )}
-                    <Button
-                      size="small"
-                      type="primary"
-                      disabled={
-                        !newFilterCol ||
-                        (newFilterOp !== "isEmpty" &&
-                          newFilterOp !== "isNotEmpty" &&
-                          !newFilterVal.trim())
-                      }
-                      onClick={() => {
-                        applyFilterState((prev) => ({
-                          ...prev,
-                          [newFilterCol]: {
-                            mode: "condition",
-                            operator: newFilterOp,
-                            value: newFilterVal,
-                          },
-                        }));
-                        setNewFilterVal("");
-                      }}
-                    >
-                      Apply Filter
-                    </Button>
-                  </div>
-                </div>
-              ),
-            },
-            {
-              key: "stats",
-              label: "Stats",
-              children: (
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-gray-700">
-                      Displayed Rows ({filteredData.length})
-                    </span>
-                    <span className="text-xs text-gray-500">
-                      INCLUDE IN STATS ({activeStatsCols.length}/{dataColumns.length})
-                    </span>
-                  </div>
-
-                  <Select
-                    mode="multiple"
-                    size="small"
-                    style={{ width: "100%" }}
-                    className="mb-3"
-                    placeholder="Select columns to include in stats"
-                    value={activeStatsCols}
-                    onChange={setStatsCols}
-                    options={dataColumns.map(({ col, key }) => ({
-                      label:
-                        typeof col.filterLabel === "string"
-                          ? col.filterLabel
-                          : typeof col.title === "string"
-                            ? col.title
-                            : key,
-                      value: key,
-                    }))}
-                  />
-
-                  {statsRows.map((stat) => (
-                    <div key={stat.key} className="rl-stats-card">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#1a729d]">{stat.title}</span>
-                        {!stat.isNumeric && (
-                          <Tag className="m-0 text-[10px]">text column</Tag>
-                        )}
-                      </div>
-                      <div className="rl-stats-metrics">
-                        <div className="rl-stats-metric">
-                          <div className="rl-stats-metric__label">Count</div>
-                          <div className="rl-stats-metric__value">{stat.count}</div>
-                        </div>
-                        {stat.isNumeric && (
-                          <>
-                            <div className="rl-stats-metric">
-                              <div className="rl-stats-metric__label">Sum</div>
-                              <div className="rl-stats-metric__value">{stat.sum}</div>
-                            </div>
-                            <div className="rl-stats-metric">
-                              <div className="rl-stats-metric__label">Avg</div>
-                              <div className="rl-stats-metric__value">{stat.avg}</div>
-                            </div>
-                            <div className="rl-stats-metric">
-                              <div className="rl-stats-metric__label">Min</div>
-                              <div className="rl-stats-metric__value">{stat.min}</div>
-                            </div>
-                            <div className="rl-stats-metric">
-                              <div className="rl-stats-metric__label">Max</div>
-                              <div className="rl-stats-metric__value">{stat.max}</div>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  ))}
                 </div>
               ),
             },
