@@ -54,6 +54,7 @@ const DashboardPage = () => {
         handleTableChange: handleIngestTableChange,
         refresh: fetchIngestHistory,
         paginationConfig: ingestPaginationConfig,
+        serverFilterOptions: ingestFilterOptions,
     } = useServerTable({
         fetchFn: historyAPI.getIngestHistory,
         defaultPageSize: 10,
@@ -70,6 +71,7 @@ const DashboardPage = () => {
         handleTableChange: handleCompareTableChange,
         refresh: fetchCompareHistory,
         paginationConfig: comparePaginationConfig,
+        serverFilterOptions: compareFilterOptions,
     } = useServerTable({
         fetchFn: historyAPI.getCompareHistory,
         defaultPageSize: 10,
@@ -682,6 +684,7 @@ const DashboardPage = () => {
                         pagination={ingestPaginationConfig}
                         onChange={handleIngestTableChange}
                         externalFilters={ingestTableParams.filters}
+                        serverFilterOptions={ingestFilterOptions}
                         scroll={{ x: 'max-content', y: 'calc(100vh - 420px)' }}
                         className="history-table responsive-table"
                         loading={loading}
@@ -695,6 +698,7 @@ const DashboardPage = () => {
                         pagination={comparePaginationConfig}
                         onChange={handleCompareTableChange}
                         externalFilters={compareTableParams.filters}
+                        serverFilterOptions={compareFilterOptions}
                         scroll={{ x: 'max-content', y: 'calc(100vh - 420px)' }}
                         className="history-table responsive-table"
                         loading={loading}

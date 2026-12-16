@@ -48,10 +48,12 @@ class IngestHistoryPaginatedResponse(BaseModel):
     total: int
     page: int
     pageSize: int
+    filter_options: Optional[Dict[str, List[Any]]] = None
 
 class CompareHistoryPaginatedResponse(BaseModel):
     items: List[CompareHistoryItem]
     total: int
     page: int
     pageSize: int
+    filter_options: Optional[Dict[str, List[Any]]] = None
 

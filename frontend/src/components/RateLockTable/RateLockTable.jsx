@@ -5,7 +5,6 @@ import {
   Select,
   Input,
   Button,
-  Checkbox,
   Drawer,
   Tabs,
   Switch,
@@ -25,18 +24,31 @@ import {
   SearchOutlined,
 } from "@ant-design/icons";
 import "./RateLockTable.css";
+import { isNumericFilterActive } from "../../hooks/useServerTable";
 
-const NUMERIC_CONDITION_OPTIONS = [
-  { label: "Equals (=)", value: "equals" },
-  { label: "Not equal (!=)", value: "notEqual" },
-  { label: "Greater than (>)", value: "gt" },
-  { label: "Greater than or equal (>=)", value: "gte" },
-  { label: "Less than (<)", value: "lt" },
-  { label: "Less than or equal (<=)", value: "lte" },
-  { label: "Contains", value: "contains" },
-  { label: "Is empty", value: "isEmpty" },
-  { label: "Is not empty", value: "isNotEmpty" },
+const NUMERIC_OPERATORS = [
+  { value: "=", label: "= (Equals)" },
+  { value: "!=", label: "≠ (Not Equal)" },
+  { value: ">", label: "> (Greater Than)" },
+  { value: ">=", label: "≥ (Greater or Equal)" },
+  { value: "<", label: "< (Less Than)" },
+  { value: "<=", label: "≤ (Less or Equal)" },
+  { value: "between", label: "⇄ (Between Min & Max)" },
 ];
+
+const FILTER_OPTIONS_PAGE_SIZE = 200;
+
+const isLegacyConditionActive = (val) => {
+  return Boolean(
+    val &&
+      typeof val === "object" &&
+      !Array.isArray(val) &&
+      val.mode === "condition" &&
+      (val.operator === "isEmpty" ||
+        val.operator === "isNotEmpty" ||
+        (val.value !== "" && val.value !== undefined && val.value !== null))
+  );
+};
 
 const getColKey = (col, idx = 0) => {
   if (col?.key !== undefined && col?.key !== null) return String(col.key);
@@ -60,10 +72,10 @@ const getCellRawValue = (record, dataIndex) => {
 };
 
 const formatFilterDisplayValue = (val) => {
-  if (val === null || val === undefined || val === "") return "(Blank)";
+  if (val === null || val === undefined || String(val).trim() === "") return "(Blank)";
   if (Array.isArray(val)) return val.join(", ");
   if (typeof val === "object") return JSON.stringify(val);
-  return String(val);
+  return String(val).trim();
 };
 
 const parseNumericValue = (val) => {
@@ -77,25 +89,39 @@ const parseNumericValue = (val) => {
   return Number.isFinite(num) ? num : NaN;
 };
 
-const isColumnNumeric = (col, dataSource) => {
-  if (col?.filterType === "number") return true;
-  if (col?.filterType === "text" || col?.filterType === "values") return false;
-  const values = (dataSource || [])
-    .map((row) => getCellRawValue(row, col?.dataIndex))
-    .filter((v) => v !== null && v !== undefined && !Array.isArray(v) && String(v).trim() !== "");
-  if (values.length === 0) return false;
-  return values.every((v) => !Number.isNaN(parseNumericValue(v)));
+const normalizeOperator = (operator) => {
+  const raw = String(operator || "=").trim();
+  const map = {
+    "=": "equals",
+    "==": "equals",
+    equals: "equals",
+    "!=": "notEqual",
+    "<>": "notEqual",
+    notEqual: "notEqual",
+    ">": "gt",
+    gt: "gt",
+    ">=": "gte",
+    gte: "gte",
+    "<": "lt",
+    lt: "lt",
+    "<=": "lte",
+    lte: "lte",
+    between: "between",
+  };
+  return map[raw] || raw;
 };
 
-const matchesCondition = (rawVal, operator, targetVal) => {
+const matchesCondition = (rawVal, operator, targetVal, targetVal2 = null) => {
+  const op = normalizeOperator(operator);
   const str = rawVal === null || rawVal === undefined ? "" : String(rawVal);
   const lower = str.toLowerCase();
   const target = (targetVal ?? "").toString().toLowerCase();
   const numVal = parseNumericValue(rawVal);
   const numTarget = parseNumericValue(targetVal);
+  const numTarget2 = parseNumericValue(targetVal2);
   const bothNumeric = !Number.isNaN(numVal) && !Number.isNaN(numTarget);
 
-  switch (operator) {
+  switch (op) {
     case "contains":
       return lower.includes(target);
     case "notContains":
@@ -112,6 +138,15 @@ const matchesCondition = (rawVal, operator, targetVal) => {
       return bothNumeric ? numVal < numTarget : false;
     case "lte":
       return bothNumeric ? numVal <= numTarget : false;
+    case "between": {
+      if (!bothNumeric) return false;
+      if (!Number.isNaN(numTarget2)) {
+        const min = Math.min(numTarget, numTarget2);
+        const max = Math.max(numTarget, numTarget2);
+        return numVal >= min && numVal <= max;
+      }
+      return numVal >= numTarget;
+    }
     case "startsWith":
       return lower.startsWith(target);
     case "endsWith":
@@ -123,6 +158,90 @@ const matchesCondition = (rawVal, operator, targetVal) => {
     default:
       return true;
   }
+};
+
+const cellMatchesValueList = (raw, values) => {
+  if (!Array.isArray(values) || values.length === 0) return true;
+  const includeBlank = values.some((v) => String(v) === "(Blank)");
+  const allowedLower = new Set(
+    values.filter((v) => String(v) !== "(Blank)").map((v) => String(v).trim().toLowerCase())
+  );
+  if (Array.isArray(raw)) {
+    if (raw.length === 0) return includeBlank;
+    return raw.some((item) => {
+      if (item === null || item === undefined || String(item).trim() === "") return includeBlank;
+      return allowedLower.has(String(item).trim().toLowerCase());
+    });
+  }
+  if (raw === null || raw === undefined || String(raw).trim() === "") {
+    return includeBlank;
+  }
+  return allowedLower.has(String(raw).trim().toLowerCase());
+};
+
+const rowMatchesFilters = (row, filtersObj, colMap, excludeKey = null) => {
+  const entries = Object.entries(filtersObj || {});
+  if (entries.length === 0) return true;
+  return entries.every(([colKey, filterObj]) => {
+    if (excludeKey && colKey === excludeKey) return true;
+    if (!filterObj) return true;
+    const col = colMap[colKey];
+    if (!col) return true;
+    const raw = getCellRawValue(row, col.dataIndex);
+
+    if (isNumericFilterActive(filterObj)) {
+      return matchesCondition(raw, filterObj.operator, filterObj.value, filterObj.value2);
+    }
+    if (Array.isArray(filterObj)) {
+      return cellMatchesValueList(raw, filterObj);
+    }
+    if (filterObj && typeof filterObj === "object") {
+      if (filterObj.mode === "condition") {
+        return matchesCondition(raw, filterObj.operator, filterObj.value, filterObj.value2);
+      }
+      if (filterObj.mode === "values" && Array.isArray(filterObj.values)) {
+        return cellMatchesValueList(raw, filterObj.values);
+      }
+      return true;
+    }
+    if (String(filterObj).trim() === "") return true;
+    return String(raw ?? "").toLowerCase().includes(String(filterObj).trim().toLowerCase());
+  });
+};
+
+const isFilterValueActive = (val) => {
+  if (!val) return false;
+  if (Array.isArray(val)) return val.length > 0;
+  if (isNumericFilterActive(val) || isLegacyConditionActive(val)) return true;
+  if (typeof val === "object" && val.mode === "values") {
+    return Array.isArray(val.values) && val.values.length > 0;
+  }
+  return typeof val === "string" && val.trim() !== "";
+};
+
+const getFilterBadgeText = (val) => {
+  if (Array.isArray(val)) {
+    return val.length > 0 ? String(val.length) : null;
+  }
+  if (val && typeof val === "object" && val.mode === "values" && Array.isArray(val.values)) {
+    return val.values.length > 0 ? String(val.values.length) : null;
+  }
+  if (isNumericFilterActive(val)) {
+    const op = val.operator || "=";
+    const symMap = { "=": "=", "!=": "≠", ">": ">", ">=": "≥", "<": "<", "<=": "≤" };
+    const sym = symMap[op] || op;
+    if (op === "between" && val.value2) {
+      return `${val.value}-${val.value2}`;
+    }
+    return `${sym}${val.value}`;
+  }
+  if (isLegacyConditionActive(val)) {
+    return "1";
+  }
+  if (typeof val === "string" && val.trim() !== "") {
+    return "1";
+  }
+  return null;
 };
 
 /* Three-line funnel icon matching RateLock AG-Grid header filter */
@@ -180,216 +299,463 @@ const ResizableHeaderCell = ({ onResize, colKey, width, children, className, sty
   );
 };
 
-/* Column Filter Popover Content:
-   - Numeric columns: Filter by Condition (equals, >, >=, <, <=, etc.)
-   - All other columns: Direct Filter by Values with Search field (TrueData / Excel style) */
-const ColumnFilterPopover = ({ col, dataSource, activeFilter, onApply, onReset, onClose }) => {
-  const isNumeric = useMemo(() => isColumnNumeric(col, dataSource), [col, dataSource]);
+/* Column Filter Popover Content matching True-Data-QC ColumnFilterModal:
+   - Numeric columns: Condition tab (=, !=, >, >=, <, <=, between, Quick Shortcuts) + Values tab
+   - Text/Categorical columns: Multi-select Values with Search, Select All, pagination ("Show more"), Clear Filter */
+const ColumnFilterPopover = ({
+  col,
+  columnKey,
+  options = [],
+  activeFilter,
+  onFetchFilterOptions = null,
+  onApply,
+  onReset,
+  onClose,
+  isOpen,
+}) => {
+  const [modalSearch, setModalSearch] = useState("");
+  const [visibleLimit, setVisibleLimit] = useState(FILTER_OPTIONS_PAGE_SIZE);
+  const [remoteOptions, setRemoteOptions] = useState(null);
+  const [loadingOptions, setLoadingOptions] = useState(false);
 
-  const [operator, setOperator] = useState(activeFilter?.operator || "equals");
-  const [value, setValue] = useState(activeFilter?.value ?? "");
-  const [valueSearch, setValueSearch] = useState("");
+  const isExplicitNumeric =
+    col?.filterType === "number" || col?.dataType === "number" || col?.isNumeric === true;
 
-  const uniqueValues = useMemo(() => {
-    const set = new Set();
+  const isDetectedNumeric = useMemo(() => {
+    if (isExplicitNumeric) return true;
+    if (col?.filterType === "text" || col?.filterType === "values") return false;
+    if (!options || options.length === 0) return false;
+    const nonBlank = options.filter(
+      (opt) => opt !== "" && opt !== null && opt !== undefined && String(opt) !== "(Blank)"
+    );
+    if (nonBlank.length === 0) return false;
+    return nonBlank.every((opt) => !Number.isNaN(parseNumericValue(opt)));
+  }, [isExplicitNumeric, col?.filterType, options]);
 
-    // Include explicit filterOptions or legacy col.filters options if provided
-    const presetOptions = col.filterOptions || (Array.isArray(col.filters) ? col.filters.map((f) => f?.value ?? f) : null);
-    if (Array.isArray(presetOptions)) {
-      presetOptions.forEach((opt) => {
-        if (opt !== null && opt !== undefined && opt !== "") {
-          set.add(String(opt));
-        }
-      });
+  const isNumericCol =
+    isExplicitNumeric || isDetectedNumeric || isNumericFilterActive(activeFilter);
+
+  const selectedValues = useMemo(() => {
+    if (Array.isArray(activeFilter)) return activeFilter.map(String);
+    if (activeFilter && typeof activeFilter === "object" && activeFilter.mode === "values" && Array.isArray(activeFilter.values)) {
+      return activeFilter.values.map(String);
     }
+    if (typeof activeFilter === "string" && activeFilter.trim() !== "") return [activeFilter];
+    return [];
+  }, [activeFilter]);
 
-    // Merge values from current dataSource
-    (dataSource || []).forEach((row) => {
-      const raw = getCellRawValue(row, col.dataIndex);
-      if (Array.isArray(raw)) {
-        if (raw.length === 0) {
-          set.add("(Blank)");
-        } else {
-          raw.forEach((item) => set.add(formatFilterDisplayValue(item)));
-        }
-      } else {
-        set.add(formatFilterDisplayValue(raw));
-      }
-    });
-
-    // Keep any currently active selected values so they remain toggleable even when filtered
-    if (activeFilter?.mode === "values" && Array.isArray(activeFilter.values)) {
-      activeFilter.values.forEach((v) => set.add(String(v)));
-    }
-
-    return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  }, [dataSource, col.dataIndex, col.filterOptions, col.filters, activeFilter]);
-
-  const [selectedValues, setSelectedValues] = useState(() => {
-    if (activeFilter?.mode === "values" && Array.isArray(activeFilter.values)) {
-      return activeFilter.values;
-    }
-    return uniqueValues;
+  const [filterMode, setFilterMode] = useState(() => {
+    if (isNumericFilterActive(activeFilter)) return "condition";
+    if (selectedValues.length > 0) return "values";
+    return isExplicitNumeric ? "condition" : "values";
   });
 
+  const [numOperator, setNumOperator] = useState(">=");
+  const [numValue, setNumValue] = useState("");
+  const [numValue2, setNumValue2] = useState("");
+  const wasOpenRef = useRef(false);
+
   useEffect(() => {
-    if (activeFilter?.mode === "condition") {
-      setOperator(activeFilter.operator || "equals");
-      setValue(activeFilter.value ?? "");
-    } else if (activeFilter?.mode === "values" && Array.isArray(activeFilter.values)) {
-      setSelectedValues(activeFilter.values);
+    const justOpened = isOpen && !wasOpenRef.current;
+    wasOpenRef.current = isOpen;
+    if (!isOpen) return;
+
+    if (justOpened) {
+      setModalSearch("");
+      setVisibleLimit(FILTER_OPTIONS_PAGE_SIZE);
+      if (isNumericFilterActive(activeFilter)) {
+        setFilterMode("condition");
+      } else if (selectedValues.length > 0) {
+        setFilterMode("values");
+      } else {
+        setFilterMode(isExplicitNumeric ? "condition" : "values");
+      }
+    }
+
+    if (isNumericFilterActive(activeFilter)) {
+      setNumOperator(activeFilter.operator || ">=");
+      setNumValue(
+        activeFilter.value !== undefined && activeFilter.value !== null
+          ? String(activeFilter.value)
+          : ""
+      );
+      setNumValue2(
+        activeFilter.value2 !== undefined && activeFilter.value2 !== null
+          ? String(activeFilter.value2)
+          : ""
+      );
     } else if (!activeFilter) {
-      setOperator("equals");
-      setValue("");
-      setSelectedValues(uniqueValues);
+      setNumOperator(">=");
+      setNumValue("");
+      setNumValue2("");
     }
-  }, [activeFilter, uniqueValues]);
+  }, [isOpen, activeFilter, isExplicitNumeric, selectedValues.length]);
 
-  const filteredUniqueValues = useMemo(() => {
-    if (!valueSearch.trim()) return uniqueValues;
-    const q = valueSearch.trim().toLowerCase();
-    return uniqueValues.filter((v) => v.toLowerCase().includes(q));
-  }, [uniqueValues, valueSearch]);
-
-  const allSelected =
-    filteredUniqueValues.length > 0 &&
-    filteredUniqueValues.every((v) => selectedValues.includes(v));
-
-  const toggleSelectAll = (checked) => {
-    if (checked) {
-      setSelectedValues(Array.from(new Set([...selectedValues, ...filteredUniqueValues])));
-    } else {
-      setSelectedValues(selectedValues.filter((v) => !filteredUniqueValues.includes(v)));
+  useEffect(() => {
+    if (!isOpen || !onFetchFilterOptions || col?.filterOptions) {
+      setRemoteOptions(null);
+      setLoadingOptions(false);
+      return;
     }
-  };
+    const controller = new AbortController();
+    const delayMs = modalSearch.trim() ? 250 : 0;
+    setLoadingOptions(true);
 
-  const handleApplyClick = () => {
-    if (isNumeric) {
-      if (operator !== "isEmpty" && operator !== "isNotEmpty" && !String(value).trim()) {
-        onReset();
-      } else {
-        onApply({ mode: "condition", operator, value });
+    const timer = setTimeout(() => {
+      Promise.resolve(onFetchFilterOptions(columnKey, modalSearch, { signal: controller.signal }))
+        .then((fetched) => {
+          if (!controller.signal.aborted) {
+            setRemoteOptions(Array.isArray(fetched) ? fetched : []);
+            setLoadingOptions(false);
+          }
+        })
+        .catch((err) => {
+          if (!controller.signal.aborted && err?.name !== "AbortError") {
+            setLoadingOptions(false);
+          }
+        });
+    }, delayMs);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, columnKey, modalSearch, onFetchFilterOptions, col?.filterOptions]);
+
+  const effectiveOptions = useMemo(() => {
+    const base = remoteOptions !== null ? remoteOptions : options;
+    if (!selectedValues || selectedValues.length === 0) return base;
+    const seen = new Set(base.map((opt) => String(opt)));
+    const merged = [...base];
+    selectedValues.forEach((val) => {
+      const s = String(val).trim();
+      if (s && !seen.has(s)) {
+        seen.add(s);
+        merged.unshift(s);
       }
-    } else {
-      if (selectedValues.length === uniqueValues.length) {
-        onReset();
-      } else {
-        onApply({ mode: "values", values: selectedValues });
-      }
+    });
+    return merged;
+  }, [remoteOptions, options, selectedValues]);
+
+  const filteredOptions = useMemo(() => {
+    if (!modalSearch.trim()) return effectiveOptions;
+    const q = modalSearch.trim().toLowerCase();
+    return effectiveOptions.filter((opt) => String(opt).toLowerCase().includes(q));
+  }, [effectiveOptions, modalSearch]);
+
+  useEffect(() => {
+    setVisibleLimit(FILTER_OPTIONS_PAGE_SIZE);
+  }, [modalSearch]);
+
+  const visibleOptions = useMemo(
+    () => filteredOptions.slice(0, visibleLimit),
+    [filteredOptions, visibleLimit]
+  );
+  const hasMoreOptions = filteredOptions.length > visibleLimit;
+
+  const titleLabel =
+    typeof col?.filterLabel === "string"
+      ? col.filterLabel
+      : typeof col?.title === "string"
+        ? col.title
+        : columnKey;
+
+  const isNumericActive = isNumericFilterActive(activeFilter);
+
+  const handleApplyNumeric = (op = numOperator, val1 = numValue, val2 = numValue2) => {
+    if (val1 === "" || val1 === null || val1 === undefined) {
+      onReset();
+      onClose();
+      return;
     }
+    onApply({
+      type: "number",
+      operator: op,
+      value: String(val1).trim(),
+      value2: op === "between" && val2 !== "" && val2 !== null ? String(val2).trim() : null,
+    });
     onClose();
   };
 
-  const handleResetClick = () => {
-    setOperator("equals");
-    setValue("");
-    setValueSearch("");
-    setSelectedValues(uniqueValues);
+  const handleQuickPreset = (op, val) => {
+    setNumOperator(op);
+    setNumValue(String(val));
+    setNumValue2("");
+    handleApplyNumeric(op, String(val), "");
+  };
+
+  const handleToggleOption = (optString) => {
+    const isSelected = selectedValues.some((v) => String(v) === optString);
+    const next = isSelected
+      ? selectedValues.filter((v) => String(v) !== optString)
+      : [...selectedValues, optString];
+    if (next.length === 0) {
+      onReset();
+    } else {
+      onApply(next);
+    }
+  };
+
+  const isAllFilteredSelected =
+    filteredOptions.length > 0 &&
+    filteredOptions.every((opt) => selectedValues.some((v) => String(v) === String(opt)));
+
+  const handleToggleSelectAll = () => {
+    if (isAllFilteredSelected) {
+      const filteredStrings = new Set(filteredOptions.map((opt) => String(opt)));
+      const next = selectedValues.filter((v) => !filteredStrings.has(String(v)));
+      if (next.length === 0) {
+        onReset();
+      } else {
+        onApply(next);
+      }
+    } else {
+      const filteredStrings = filteredOptions.map((opt) => String(opt));
+      const union = Array.from(new Set([...selectedValues.map(String), ...filteredStrings]));
+      onApply(union);
+    }
+  };
+
+  const handleClearAll = () => {
+    setNumValue("");
+    setNumValue2("");
+    setModalSearch("");
     onReset();
     onClose();
   };
 
-  const titleLabel =
-    typeof col.filterLabel === "string"
-      ? col.filterLabel
-      : typeof col.title === "string"
-        ? col.title
-        : getColKey(col);
-
   return (
     <div
-      className="rl-filter-popover"
+      className={`rl-filter-popover ${isNumericCol ? "rl-filter-popover--numeric" : ""}`}
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >
+      {/* Modal Header */}
       <div className="rl-filter-popover__header">
-        <span className="rl-filter-popover__title">
-          {isNumeric ? "Filter by Condition" : "Filter"}: {titleLabel}
-        </span>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="rl-filter-popover__badge-icon">
+            {isNumericCol ? "#" : <FunnelLinesIcon />}
+          </span>
+          <span className="rl-filter-popover__title" title={`Filter ${titleLabel}`}>
+            Filter {titleLabel}
+          </span>
+        </div>
         <button
           type="button"
           onClick={onClose}
-          className="text-gray-400 hover:text-gray-700 border-0 bg-transparent cursor-pointer p-0.5"
+          className="text-gray-400 hover:text-gray-700 border-0 bg-transparent cursor-pointer p-0.5 leading-none"
           aria-label="Close filter"
         >
           <CloseOutlined style={{ fontSize: 12 }} />
         </button>
       </div>
 
-      {isNumeric ? (
-        <div className="flex flex-col gap-2">
-          <Select
-            size="small"
-            value={operator}
-            onChange={setOperator}
-            options={NUMERIC_CONDITION_OPTIONS}
-            getPopupContainer={(trigger) => trigger.parentElement}
-            style={{ width: "100%" }}
-          />
-          {operator !== "isEmpty" && operator !== "isNotEmpty" && (
-            <Input
+      {/* Mode Tabs for Numeric Columns (Condition vs Values) */}
+      {isNumericCol && (
+        <div className="rl-filter-tabs">
+          <button
+            type="button"
+            onClick={() => setFilterMode("condition")}
+            className={`rl-filter-tab ${filterMode === "condition" ? "rl-filter-tab--active" : ""}`}
+          >
+            <span className="font-mono font-bold">≥</span>
+            <span>Condition</span>
+            {isNumericActive && <span className="rl-filter-tab__dot" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterMode("values")}
+            className={`rl-filter-tab ${filterMode === "values" ? "rl-filter-tab--active" : ""}`}
+          >
+            <span>Values</span>
+            {selectedValues.length > 0 && (
+              <span className="rl-filter-tab__count">{selectedValues.length}</span>
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* Mode 1: Numeric Condition */}
+      {isNumericCol && filterMode === "condition" ? (
+        <div className="rl-filter-condition-body">
+          <div>
+            <label className="rl-filter-label">Comparison Operator</label>
+            <Select
               size="small"
-              placeholder="Enter number..."
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              onPressEnter={handleApplyClick}
-              allowClear
+              value={numOperator}
+              onChange={setNumOperator}
+              options={NUMERIC_OPERATORS}
+              getPopupContainer={(trigger) => trigger.parentElement}
+              style={{ width: "100%" }}
             />
-          )}
+          </div>
+
+          <div>
+            <label className="rl-filter-label">
+              {numOperator === "between" ? "Range Values" : "Target Value"}
+            </label>
+            {numOperator === "between" ? (
+              <div className="grid grid-cols-2 gap-1.5 items-center">
+                <Input
+                  size="small"
+                  type="number"
+                  placeholder="Min"
+                  value={numValue}
+                  onChange={(e) => setNumValue(e.target.value)}
+                  onPressEnter={() => handleApplyNumeric()}
+                  autoFocus
+                />
+                <Input
+                  size="small"
+                  type="number"
+                  placeholder="Max"
+                  value={numValue2}
+                  onChange={(e) => setNumValue2(e.target.value)}
+                  onPressEnter={() => handleApplyNumeric()}
+                />
+              </div>
+            ) : (
+              <Input
+                size="small"
+                type="number"
+                placeholder="Enter number..."
+                value={numValue}
+                onChange={(e) => setNumValue(e.target.value)}
+                onPressEnter={() => handleApplyNumeric()}
+                allowClear
+                autoFocus
+              />
+            )}
+          </div>
+
+          <div>
+            <span className="rl-filter-label">Quick Shortcuts</span>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {[
+                { op: ">", val: 0, label: "> 0" },
+                { op: "=", val: 0, label: "= 0" },
+                { op: ">=", val: 1, label: "≥ 1" },
+                { op: ">=", val: 5, label: "≥ 5" },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => handleQuickPreset(preset.op, preset.val)}
+                  className="rl-filter-preset-btn"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rl-filter-popover__footer">
+            {isNumericActive ? (
+              <button type="button" onClick={handleClearAll} className="rl-filter-clear-link">
+                Clear
+              </button>
+            ) : (
+              <span />
+            )}
+            <div className="flex items-center gap-1.5">
+              <Button size="small" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button
+                size="small"
+                type="primary"
+                disabled={numValue === ""}
+                onClick={() => handleApplyNumeric()}
+              >
+                Apply
+              </Button>
+            </div>
+          </div>
         </div>
       ) : (
+        /* Mode 2: Multi-select Values List (True-Data-QC style) */
         <div>
           <Input
             size="small"
-            placeholder="Search..."
+            placeholder={`Search ${titleLabel}...`}
             prefix={<SearchOutlined className="text-gray-400" />}
-            value={valueSearch}
-            onChange={(e) => setValueSearch(e.target.value)}
+            value={modalSearch}
+            onChange={(e) => setModalSearch(e.target.value)}
             allowClear
+            autoFocus
           />
           <div className="rl-filter-popover__values-list">
-            <Checkbox
-              checked={allSelected}
-              indeterminate={
-                selectedValues.length > 0 && selectedValues.length < filteredUniqueValues.length
-              }
-              onChange={(e) => toggleSelectAll(e.target.checked)}
-              className="font-semibold text-xs border-b border-gray-200 pb-1 mb-1"
-            >
-              (Select All)
-            </Checkbox>
-            {filteredUniqueValues.length === 0 ? (
-              <span className="text-xs text-gray-400 py-2 text-center">No matching values</span>
+            {filteredOptions.length > 0 && (
+              <label className="rl-filter-option rl-filter-option--select-all">
+                <input
+                  type="checkbox"
+                  checked={isAllFilteredSelected}
+                  onChange={handleToggleSelectAll}
+                  className="rl-filter-checkbox"
+                />
+                <span className="truncate">Select All ({filteredOptions.length})</span>
+              </label>
+            )}
+
+            {filteredOptions.length === 0 ? (
+              <span className="text-xs text-gray-400 py-3 text-center">
+                {loadingOptions ? "Loading options..." : "No matching options"}
+              </span>
             ) : (
-              filteredUniqueValues.map((val) => (
-                <Checkbox
-                  key={val}
-                  checked={selectedValues.includes(val)}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setSelectedValues((prev) => [...prev, val]);
-                    } else {
-                      setSelectedValues((prev) => prev.filter((item) => item !== val));
-                    }
-                  }}
-                  className="text-xs truncate"
-                >
-                  {val}
-                </Checkbox>
-              ))
+              <>
+                {visibleOptions.map((opt, idx) => {
+                  const optString = String(opt);
+                  const isChecked = selectedValues.some((v) => String(v) === optString);
+                  return (
+                    <label
+                      key={`${optString}-${idx}`}
+                      className={`rl-filter-option ${isChecked ? "rl-filter-option--checked" : ""}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => handleToggleOption(optString)}
+                        className="rl-filter-checkbox"
+                      />
+                      <span className="truncate" title={optString}>
+                        {optString}
+                      </span>
+                    </label>
+                  );
+                })}
+                {hasMoreOptions && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLimit((prev) => prev + FILTER_OPTIONS_PAGE_SIZE)}
+                    className="rl-filter-show-more"
+                  >
+                    Show more ({filteredOptions.length - visibleLimit} remaining)
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="rl-filter-values-footer">
+            <span>
+              {loadingOptions ? (
+                "Searching..."
+              ) : selectedValues.length > 0 ? (
+                <strong className="text-[#1a729d] font-semibold">
+                  {selectedValues.length} selected
+                </strong>
+              ) : (
+                `${filteredOptions.length} of ${effectiveOptions.length} options`
+              )}
+            </span>
+            {(selectedValues.length > 0 || isNumericActive) && (
+              <button type="button" onClick={handleClearAll} className="rl-filter-clear-link">
+                Clear Filter
+              </button>
             )}
           </div>
         </div>
       )}
-
-      <div className="rl-filter-popover__footer">
-        <Button size="small" onClick={handleResetClick}>
-          Reset
-        </Button>
-        <Button size="small" type="primary" onClick={handleApplyClick}>
-          Apply
-        </Button>
-      </div>
     </div>
   );
 };
@@ -411,6 +777,8 @@ const RateLockTable = ({
   onRow,
   serverSide,
   externalFilters,
+  serverFilterOptions = null,
+  onFetchFilterOptions = null,
   showSettingsTab = true,
   showPaginationBar = true,
   pageSizeOptions = ["10", "20", "50", "100", "All"],
@@ -446,6 +814,8 @@ const RateLockTable = ({
   const [colPins, setColPins] = useState(() => savedInitial?.pins || defaultPins);
   const [colWidths, setColWidths] = useState(() => savedInitial?.widths || {});
   const [customFilters, setCustomFilters] = useState({});
+  const customFiltersRef = useRef({});
+  customFiltersRef.current = customFilters;
   const [openFilterKey, setOpenFilterKey] = useState(null);
 
   // Track last sorter from Ant Design Table onChange so applying filters preserves sorting
@@ -472,14 +842,6 @@ const RateLockTable = ({
     });
   }, [defaultKeys]);
 
-  // Sync external filter resets (e.g. Clear Filters button)
-  useEffect(() => {
-    if (externalFilters === undefined) return;
-    if (!externalFilters || Object.keys(externalFilters).length === 0) {
-      setCustomFilters((prev) => (Object.keys(prev).length === 0 ? prev : {}));
-    }
-  }, [externalFilters]);
-
   // Column map for fast lookup
   const colMap = useMemo(() => {
     const map = {};
@@ -488,6 +850,32 @@ const RateLockTable = ({
     });
     return map;
   }, [columns]);
+
+  // Sync external filter state (including Clear Filters button and initial/pill filters)
+  useEffect(() => {
+    if (externalFilters === undefined) return;
+    if (!externalFilters || Object.keys(externalFilters).length === 0) {
+      setCustomFilters((prev) => (Object.keys(prev).length === 0 ? prev : {}));
+      return;
+    }
+    const mapped = {};
+    Object.entries(externalFilters).forEach(([extKey, fVal]) => {
+      if (!isFilterValueActive(fVal)) return;
+      if (colMap[extKey]) {
+        mapped[extKey] = fVal;
+      } else {
+        const matchedKey = Object.keys(colMap).find(
+          (k) => getFilterFieldName(colMap[k], k) === extKey
+        );
+        if (matchedKey) {
+          mapped[matchedKey] = fVal;
+        }
+      }
+    });
+    setCustomFilters((prev) =>
+      JSON.stringify(prev) === JSON.stringify(mapped) ? prev : mapped
+    );
+  }, [externalFilters, colMap]);
 
   const isPaginationDisabled = pagination === false;
   const isServerPaginated =
@@ -512,7 +900,7 @@ const RateLockTable = ({
       Object.entries(filtersObj || {}).forEach(([k, fVal]) => {
         const col = colMap[k];
         const fieldName = getFilterFieldName(col, k);
-        if (fVal) {
+        if (isFilterValueActive(fVal)) {
           payload[fieldName] = fVal;
         }
       });
@@ -523,46 +911,91 @@ const RateLockTable = ({
 
   const applyFilterState = useCallback(
     (updater) => {
-      setCustomFilters((prev) => {
-        const next = typeof updater === "function" ? updater(prev) : updater;
-        if (isServerPaginated && onChange) {
-          onChange(
-            { current: 1, pageSize: currentPageSize },
-            buildServerFiltersPayload(next),
-            lastSorterRef.current
-          );
-        } else {
-          setLocalPage(1);
-        }
-        return next;
-      });
+      const prev = customFiltersRef.current;
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      customFiltersRef.current = next;
+      setCustomFilters(next);
+
+      if (isServerPaginated && onChange) {
+        onChange(
+          { current: 1, pageSize: currentPageSize },
+          buildServerFiltersPayload(next),
+          lastSorterRef.current
+        );
+      } else {
+        setLocalPage(1);
+      }
     },
     [isServerPaginated, onChange, currentPageSize, buildServerFiltersPayload]
   );
 
+  // Build cascading/dependent unique values for the currently open column filter modal
+  const openColumnOptions = useMemo(() => {
+    if (!openFilterKey || !colMap[openFilterKey]) return [];
+    const col = colMap[openFilterKey];
+    const fieldName = getFilterFieldName(col, openFilterKey);
+
+    if (isServerPaginated) {
+      if (Array.isArray(col.filterOptions) && col.filterOptions.length > 0) {
+        return col.filterOptions.map(String);
+      }
+      if (Array.isArray(col.filters) && col.filters.length > 0) {
+        return col.filters.map((f) => String(f?.value ?? f)).filter(Boolean);
+      }
+      const serverOpts =
+        serverFilterOptions?.[fieldName] || serverFilterOptions?.[openFilterKey];
+      if (Array.isArray(serverOpts) && serverOpts.length > 0) {
+        return serverOpts.map(String);
+      }
+    }
+
+    // Client-side (or server fallback): compute cascading options from rows matching all OTHER filters
+    const relevantData = isServerPaginated
+      ? dataSource || []
+      : (dataSource || []).filter((row) =>
+          rowMatchesFilters(row, customFilters, colMap, openFilterKey)
+        );
+
+    const set = new Set();
+    let hasBlank = false;
+
+    relevantData.forEach((row) => {
+      const raw = getCellRawValue(row, col.dataIndex);
+      if (Array.isArray(raw)) {
+        if (raw.length === 0) {
+          hasBlank = true;
+        } else {
+          raw.forEach((item) => {
+            const formatted = formatFilterDisplayValue(item);
+            if (formatted === "(Blank)") hasBlank = true;
+            else set.add(formatted);
+          });
+        }
+      } else {
+        const formatted = formatFilterDisplayValue(raw);
+        if (formatted === "(Blank)") hasBlank = true;
+        else set.add(formatted);
+      }
+    });
+
+    let optionsList = Array.from(set).sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
+    );
+    if (hasBlank) optionsList.push("(Blank)");
+
+    if (Array.isArray(col.filterOptions) && col.filterOptions.length > 0) {
+      const preset = col.filterOptions.map(String);
+      const filteredPreset = preset.filter((opt) => set.has(opt.trim()));
+      optionsList = filteredPreset.length > 0 ? filteredPreset : preset;
+    }
+
+    return optionsList;
+  }, [openFilterKey, colMap, isServerPaginated, serverFilterOptions, dataSource, customFilters]);
+
   // Apply custom RateLock column filters client-side ONLY when not server-paginated
   const filteredData = useMemo(() => {
     if (isServerPaginated) return dataSource || [];
-    const entries = Object.entries(customFilters);
-    if (entries.length === 0) return dataSource || [];
-    return (dataSource || []).filter((row) =>
-      entries.every(([colKey, filterObj]) => {
-        const col = colMap[colKey];
-        if (!col) return true;
-        const raw = getCellRawValue(row, col.dataIndex);
-        if (filterObj.mode === "condition") {
-          return matchesCondition(raw, filterObj.operator, filterObj.value);
-        }
-        if (filterObj.mode === "values" && Array.isArray(filterObj.values)) {
-          if (Array.isArray(raw)) {
-            if (raw.length === 0) return filterObj.values.includes("(Blank)");
-            return raw.some((item) => filterObj.values.includes(formatFilterDisplayValue(item)));
-          }
-          return filterObj.values.includes(formatFilterDisplayValue(raw));
-        }
-        return true;
-      })
-    );
+    return (dataSource || []).filter((row) => rowMatchesFilters(row, customFilters, colMap));
   }, [isServerPaginated, dataSource, customFilters, colMap]);
 
   // Resize handler
@@ -596,6 +1029,8 @@ const RateLockTable = ({
         filterOptions: _filterOptions,
         filterType: _filterType,
         filterLabel: _filterLabel,
+        dataType: _dataType,
+        isNumeric: _isNumeric,
         filterable,
         ...cleanCol
       } = col;
@@ -603,7 +1038,27 @@ const RateLockTable = ({
       const width = colWidths[key] || cleanCol.width;
       const pin = colPins[key];
       const hasDataIndex = cleanCol.dataIndex !== undefined && cleanCol.dataIndex !== null;
-      const isFilterActive = Boolean(customFilters[key]);
+      const currentFilterVal = customFilters[key];
+      const isFilterActive = isFilterValueActive(currentFilterVal);
+      const badgeText = isFilterActive ? getFilterBadgeText(currentFilterVal) : null;
+      const titleText =
+        typeof col.filterLabel === "string"
+          ? col.filterLabel
+          : typeof cleanCol.title === "string"
+            ? cleanCol.title
+            : key;
+
+      const filterTooltip = isFilterActive
+        ? isNumericFilterActive(currentFilterVal)
+          ? `Filtered by ${titleText} (${currentFilterVal.operator} ${currentFilterVal.value}${
+              currentFilterVal.operator === "between" && currentFilterVal.value2
+                ? ` to ${currentFilterVal.value2}`
+                : ""
+            })`
+          : Array.isArray(currentFilterVal)
+            ? `Filtered (${currentFilterVal.length} selected)`
+            : `Filtered by "${currentFilterVal}"`
+        : `Filter by ${titleText}`;
 
       const enhancedCol = {
         ...cleanCol,
@@ -633,8 +1088,11 @@ const RateLockTable = ({
                 content={
                   <ColumnFilterPopover
                     col={col}
-                    dataSource={dataSource}
-                    activeFilter={customFilters[key]}
+                    columnKey={key}
+                    options={openFilterKey === key ? openColumnOptions : []}
+                    activeFilter={currentFilterVal}
+                    onFetchFilterOptions={isServerPaginated ? onFetchFilterOptions : null}
+                    isOpen={openFilterKey === key}
                     onApply={(filterObj) =>
                       applyFilterState((prev) => ({ ...prev, [key]: filterObj }))
                     }
@@ -655,10 +1113,13 @@ const RateLockTable = ({
                     e.stopPropagation();
                   }}
                   className={`rl-filter-trigger ${isFilterActive ? "rl-filter-trigger--active" : ""}`}
-                  title="Filter column"
-                  aria-label={`Filter ${typeof originalTitle === "string" ? originalTitle : key}`}
+                  title={filterTooltip}
+                  aria-label={`Filter ${titleText}`}
                 >
                   <FunnelLinesIcon />
+                  {isFilterActive && badgeText !== null && (
+                    <span className="rl-filter-badge">{badgeText}</span>
+                  )}
                 </button>
               </Popover>
             </span>
@@ -676,7 +1137,9 @@ const RateLockTable = ({
     colWidths,
     customFilters,
     openFilterKey,
-    dataSource,
+    openColumnOptions,
+    isServerPaginated,
+    onFetchFilterOptions,
     handleResize,
     applyFilterState,
   ]);
@@ -749,7 +1212,7 @@ const RateLockTable = ({
     });
   };
 
-  const activeFilterCount = Object.keys(customFilters).length;
+  const activeFilterCount = Object.values(customFilters).filter(isFilterValueActive).length;
   const visibleCount = defaultKeys.filter((k) => !hiddenCols.includes(k)).length;
 
   const filteredSettingsCols = useMemo(() => {
@@ -805,12 +1268,22 @@ const RateLockTable = ({
             }}
             locale={
               locale || {
-                emptyText: (
-                  <Empty
-                    image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    description="No records found"
-                  />
-                ),
+                emptyText:
+                  activeFilterCount > 0 ? (
+                    <Empty
+                      image={Empty.PRESENTED_IMAGE_SIMPLE}
+                      description="No records match the current filters"
+                    >
+                      <Button size="small" type="primary" onClick={() => applyFilterState({})}>
+                        Clear Filters
+                      </Button>
+                    </Empty>
+                  ) : (
+                    <Empty
+                      image={Empty.PRESENTED_IMAGE_SIMPLE}
+                      description="No records found"
+                    />
+                  ),
               }
             }
           />

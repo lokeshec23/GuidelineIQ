@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict, field_validator
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Any
 from datetime import datetime
 
 GUIDELINE_TYPE_OPTIONS = ["All", "DSCR", "Full Doc", "Alt Doc"]
@@ -58,3 +58,4 @@ class DSCRParameterPaginatedResponse(BaseModel):
     page: int
     pageSize: int
     breakdown: Optional[Dict[str, int]] = None
+    filter_options: Optional[Dict[str, List[Any]]] = None

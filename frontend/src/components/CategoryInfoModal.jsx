@@ -45,6 +45,7 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
     resetTable,
     setPage,
     paginationConfig,
+    serverFilterOptions,
   } = useServerTable({
     fetchFn: fetchCategoryParams,
     defaultPageSize: 8,
@@ -204,12 +205,13 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
         paginationConfig={paginationConfig}
         onChange={handleTableChange}
         externalFilters={tableParams.filters}
+        serverFilterOptions={serverFilterOptions}
       />
     </Modal>
   );
 };
 
-const OptimizedTable = memo(({ loading, dataSource, columns, paginationConfig, onChange, externalFilters }) => {
+const OptimizedTable = memo(({ loading, dataSource, columns, paginationConfig, onChange, externalFilters, serverFilterOptions }) => {
   return (
     <RateLockTable
       tableId="category_info_modal"
@@ -219,6 +221,7 @@ const OptimizedTable = memo(({ loading, dataSource, columns, paginationConfig, o
       pagination={paginationConfig}
       onChange={onChange}
       externalFilters={externalFilters}
+      serverFilterOptions={serverFilterOptions}
       rowKey="id"
       className="custom-table"
       size="middle"

@@ -441,7 +441,8 @@ async def list_users(
         query, 
         User, 
         params, 
-        search_fields=["username", "email", "role"]
+        search_fields=["username", "email", "role"],
+        filter_columns=["username", "email", "role", "created_at"],
     )
     
     mapped_items = [

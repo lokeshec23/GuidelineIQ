@@ -103,6 +103,7 @@ const ConfigParametersPage = () => {
         handleTableChange,
         resetTable,
         refresh: fetchParameters,
+        serverFilterOptions,
     } = useServerTable({
         fetchFn: fetchMainParameters,
         defaultPageSize: 12,
@@ -878,6 +879,7 @@ const ConfigParametersPage = () => {
                     pageSize={tableParams.pagination.pageSize}
                     onChange={handleTableChange}
                     externalFilters={tableParams.filters}
+                    serverFilterOptions={serverFilterOptions}
                     scroll={{ x: "max-content", y: "calc(100vh - 365px)" }}
                 />
             </div>
@@ -1394,6 +1396,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
         handleTableChange,
         resetTable: resetGeneralTable,
         refresh: fetchGeneralParameters,
+        serverFilterOptions: generalServerFilterOptions,
     } = useServerTable({
         fetchFn: fetchGeneralList,
         defaultPageSize: 10,
@@ -1708,6 +1711,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                         pageSize={generalTableParams.pagination.pageSize}
                         onChange={handleTableChange}
                         externalFilters={generalTableParams.filters}
+                        serverFilterOptions={generalServerFilterOptions}
                         rowSelection={{
                             selectedRowKeys: selectedParamIds,
                             onChange: (keys) => setSelectedParamIds(keys),
@@ -1938,6 +1942,7 @@ const OptimizedTable = memo(({
     pageSize,
     rowClassName = null,
     externalFilters,
+    serverFilterOptions,
 }) => {
     const internalPagination = pagination === false ? false : {
         ...(pagination || {}),
@@ -1957,6 +1962,7 @@ const OptimizedTable = memo(({
             pagination={internalPagination}
             onChange={onChange}
             externalFilters={externalFilters}
+            serverFilterOptions={serverFilterOptions}
             className={className}
             rowClassName={rowClassName}
             scroll={scroll}

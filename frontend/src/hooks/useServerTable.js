@@ -1,7 +1,21 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
+export function isNumericFilterActive(val) {
+    return Boolean(
+        val &&
+            typeof val === "object" &&
+            !Array.isArray(val) &&
+            val.type === "number" &&
+            val.value !== "" &&
+            val.value !== undefined &&
+            val.value !== null
+    );
+}
+
 /**
- * Clean Ant Design filters object by removing null/empty entries.
+ * Clean filters object by removing null/empty entries.
+ * Supports True-Data-QC filter models (string[] and {type: 'number', operator, value, value2})
+ * as well as legacy {mode: 'values'|'condition'} objects.
  * Returns null if no filters are active.
  */
 export function normalizeTableFilters(filters) {
@@ -9,11 +23,25 @@ export function normalizeTableFilters(filters) {
     const cleaned = {};
     let hasActive = false;
     for (const [key, val] of Object.entries(filters)) {
-        if (Array.isArray(val) && val.length > 0) {
-            cleaned[key] = val;
+        if (Array.isArray(val)) {
+            const nonEmpty = val.filter((v) => v !== null && v !== undefined && String(v) !== "");
+            if (nonEmpty.length > 0) {
+                cleaned[key] = nonEmpty;
+                hasActive = true;
+            }
+        } else if (isNumericFilterActive(val)) {
+            cleaned[key] = {
+                type: "number",
+                operator: val.operator || "=",
+                value: String(val.value).trim(),
+                value2:
+                    val.operator === "between" && val.value2 !== undefined && val.value2 !== null && String(val.value2).trim() !== ""
+                        ? String(val.value2).trim()
+                        : null,
+            };
             hasActive = true;
         } else if (val && typeof val === "object" && !Array.isArray(val)) {
-            if (val.mode === "values" && Array.isArray(val.values)) {
+            if (val.mode === "values" && Array.isArray(val.values) && val.values.length > 0) {
                 cleaned[key] = val;
                 hasActive = true;
             } else if (
@@ -25,7 +53,7 @@ export function normalizeTableFilters(filters) {
                 cleaned[key] = val;
                 hasActive = true;
             }
-        } else if (val !== null && val !== undefined && !Array.isArray(val) && val !== "") {
+        } else if (val !== null && val !== undefined && !Array.isArray(val) && String(val).trim() !== "") {
             cleaned[key] = val;
             hasActive = true;
         }
@@ -34,7 +62,9 @@ export function normalizeTableFilters(filters) {
 }
 
 const parseNumericFilterVal = (val) => {
-    if (val === null || val === undefined || val === "") return NaN;
+    if (val === null || val === undefined || val === "" || Array.isArray(val) || typeof val === "object") {
+        return NaN;
+    }
     if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
     const cleaned = String(val).replace(/[$,%\s,]/g, "");
     if (!cleaned) return NaN;
@@ -42,15 +72,39 @@ const parseNumericFilterVal = (val) => {
     return Number.isFinite(num) ? num : NaN;
 };
 
-const matchesLocalCondition = (rawVal, operator, targetVal) => {
+const normalizeConditionOperator = (operator) => {
+    const raw = String(operator || "=").trim();
+    const map = {
+        "=": "equals",
+        "==": "equals",
+        equals: "equals",
+        "!=": "notEqual",
+        "<>": "notEqual",
+        notEqual: "notEqual",
+        ">": "gt",
+        gt: "gt",
+        ">=": "gte",
+        gte: "gte",
+        "<": "lt",
+        lt: "lt",
+        "<=": "lte",
+        lte: "lte",
+        between: "between",
+    };
+    return map[raw] || raw;
+};
+
+const matchesLocalCondition = (rawVal, operator, targetVal, targetVal2 = null) => {
+    const op = normalizeConditionOperator(operator);
     const str = rawVal === null || rawVal === undefined ? "" : String(rawVal);
     const lower = str.toLowerCase();
     const target = String(targetVal ?? "").toLowerCase();
     const numVal = parseNumericFilterVal(rawVal);
     const numTarget = parseNumericFilterVal(targetVal);
+    const numTarget2 = parseNumericFilterVal(targetVal2);
     const bothNumeric = !Number.isNaN(numVal) && !Number.isNaN(numTarget);
 
-    switch (operator) {
+    switch (op) {
         case "contains":
             return lower.includes(target);
         case "notContains":
@@ -67,6 +121,15 @@ const matchesLocalCondition = (rawVal, operator, targetVal) => {
             return bothNumeric ? numVal < numTarget : false;
         case "lte":
             return bothNumeric ? numVal <= numTarget : false;
+        case "between": {
+            if (!bothNumeric) return false;
+            if (!Number.isNaN(numTarget2)) {
+                const min = Math.min(numTarget, numTarget2);
+                const max = Math.max(numTarget, numTarget2);
+                return numVal >= min && numVal <= max;
+            }
+            return numVal >= numTarget;
+        }
         case "startsWith":
             return lower.startsWith(target);
         case "endsWith":
@@ -78,6 +141,26 @@ const matchesLocalCondition = (rawVal, operator, targetVal) => {
         default:
             return true;
     }
+};
+
+const cellMatchesSelectedValues = (rawCell, selectedValues) => {
+    const includeBlank = selectedValues.some((v) => String(v) === "(Blank)");
+    const allowedLower = new Set(
+        selectedValues.filter((v) => String(v) !== "(Blank)").map((v) => String(v).trim().toLowerCase())
+    );
+    if (Array.isArray(rawCell)) {
+        if (rawCell.length === 0) return includeBlank;
+        return rawCell.some((item) => {
+            if (item === null || item === undefined || String(item).trim() === "") {
+                return includeBlank;
+            }
+            return allowedLower.has(String(item).trim().toLowerCase());
+        });
+    }
+    if (rawCell === null || rawCell === undefined || String(rawCell).trim() === "") {
+        return includeBlank;
+    }
+    return allowedLower.has(String(rawCell).trim().toLowerCase());
 };
 
 /**
@@ -114,24 +197,24 @@ export function paginateLocalData(
             if (!row || typeof row !== "object") return false;
             return Object.entries(activeFilters).every(([col, filterVal]) => {
                 const rawCell = row[col];
-                if (filterVal && typeof filterVal === "object" && !Array.isArray(filterVal)) {
+                if (isNumericFilterActive(filterVal)) {
+                    return matchesLocalCondition(rawCell, filterVal.operator, filterVal.value, filterVal.value2);
+                }
+                if (Array.isArray(filterVal)) {
+                    if (filterVal.length === 0) return true;
+                    return cellMatchesSelectedValues(rawCell, filterVal);
+                }
+                if (filterVal && typeof filterVal === "object") {
                     if (filterVal.mode === "values" && Array.isArray(filterVal.values)) {
-                        const displayVal =
-                            rawCell === null || rawCell === undefined || String(rawCell) === ""
-                                ? "(Blank)"
-                                : String(rawCell);
-                        return filterVal.values.map(String).includes(displayVal);
+                        if (filterVal.values.length === 0) return true;
+                        return cellMatchesSelectedValues(rawCell, filterVal.values);
                     }
                     if (filterVal.mode === "condition") {
-                        return matchesLocalCondition(rawCell, filterVal.operator, filterVal.value);
+                        return matchesLocalCondition(rawCell, filterVal.operator, filterVal.value, filterVal.value2);
                     }
                     return true;
                 }
-                const cellVal = String(rawCell ?? "");
-                if (Array.isArray(filterVal)) {
-                    return filterVal.map(String).includes(cellVal);
-                }
-                return cellVal === String(filterVal);
+                return String(rawCell ?? "").toLowerCase().includes(String(filterVal).trim().toLowerCase());
             });
         });
     }
@@ -188,6 +271,8 @@ export function useServerTable({
     const [loading, setLoading] = useState(false);
     const [searchText, setSearchTextState] = useState("");
     const [debouncedSearchText, setDebouncedSearchText] = useState("");
+    const [serverFilterOptions, setServerFilterOptions] = useState({});
+    const requestIdRef = useRef(0);
 
     const [tableParams, setTableParams] = useState({
         pagination: {
@@ -227,6 +312,7 @@ export function useServerTable({
 
     const fetchData = useCallback(async () => {
         if (!enabled || !fetchFnRef.current) return;
+        const reqId = ++requestIdRef.current;
         setLoading(true);
         try {
             const activeFilters = normalizeTableFilters(tableParams.filters);
@@ -240,20 +326,28 @@ export function useServerTable({
             };
 
             const res = await fetchFnRef.current(queryParams);
+            if (reqId !== requestIdRef.current) return;
             const payload = res?.data !== undefined ? res.data : res;
             const items = payload?.items || [];
             const totalCount = payload?.total ?? items.length;
 
             setData(items);
             setTotal(totalCount);
+            if (payload?.filter_options && typeof payload.filter_options === "object") {
+                setServerFilterOptions(payload.filter_options);
+            }
 
             if (onDataLoadedRef.current) {
                 onDataLoadedRef.current(payload);
             }
         } catch (err) {
-            console.error("useServerTable fetch error:", err);
+            if (reqId === requestIdRef.current) {
+                console.error("useServerTable fetch error:", err);
+            }
         } finally {
-            setLoading(false);
+            if (reqId === requestIdRef.current) {
+                setLoading(false);
+            }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
@@ -336,6 +430,8 @@ export function useServerTable({
         setPage,
         refresh: fetchData,
         paginationConfig,
+        serverFilterOptions,
+        setServerFilterOptions,
     };
 }
 

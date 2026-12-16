@@ -47,7 +47,19 @@ async def get_ingest_history(
         IngestHistory, 
         params, 
         search_fields=["investor", "version", "uploaded_file", "guideline_type", "program_type"],
-        field_map={"uploadedFile": "uploaded_file", "extractedFile": "extracted_file"}
+        field_map={"uploadedFile": "uploaded_file", "extractedFile": "extracted_file"},
+        filter_columns=[
+            "investor",
+            "version",
+            "guideline_type",
+            "effective_date",
+            "expiry_date",
+            "program_type",
+            "page_range",
+            "uploadedFile",
+            "extractedFile",
+            "created_at",
+        ],
     )
     
     # Map SQLAlchemy model to Pydantic schema with camelCase
@@ -122,7 +134,8 @@ async def get_compare_history(
         CompareHistory, 
         params, 
         search_fields=["investor", "version", "uploaded_file1", "uploaded_file2"],
-        field_map={"uploadedFile1": "uploaded_file1", "uploadedFile2": "uploaded_file2", "extractedFile": "extracted_file"}
+        field_map={"uploadedFile1": "uploaded_file1", "uploadedFile2": "uploaded_file2", "extractedFile": "extracted_file"},
+        filter_columns=["investor", "version", "uploadedFile1", "uploadedFile2", "created_at"],
     )
     
     mapped_items = [

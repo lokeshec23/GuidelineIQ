@@ -1,6 +1,6 @@
 // src/components/ExcelPreviewModal.jsx
 
-import React, { useState, useMemo, useEffect, useDeferredValue, memo, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useDeferredValue, memo, useCallback, useRef } from "react";
 import {
     Modal,
     Button,
@@ -191,6 +191,59 @@ export const ExcelPreviewContent = ({
     const effectiveSortField = useServerMode ? serverTable.tableParams.sortField : (sortedInfo?.columnKey || sortedInfo?.field);
     const effectiveSortOrder = useServerMode ? serverTable.tableParams.sortOrder : sortedInfo?.order;
 
+    // Compute cascading filter options in local mode (server mode uses serverFilterOptions from paginate_list)
+    const localFilterOptions = useMemo(() => {
+        if (useServerMode || !Array.isArray(tableData) || tableData.length === 0) return {};
+        const keys = [];
+        const seenKeys = new Set();
+        tableData.forEach((row) => {
+            if (row && typeof row === "object") {
+                Object.keys(row).forEach((k) => {
+                    if (k !== "key" && !seenKeys.has(k)) {
+                        seenKeys.add(k);
+                        keys.push(k);
+                    }
+                });
+            }
+        });
+        const active = filteredInfo && typeof filteredInfo === "object" ? filteredInfo : {};
+        const map = {};
+        keys.forEach((colKey) => {
+            const otherFilters = { ...active };
+            delete otherFilters[colKey];
+            const relevant = paginateLocalData(tableData, {
+                page: 1,
+                pageSize: tableData.length || 1,
+                search: deferredSearchText,
+                filters: otherFilters,
+            }).items;
+            const set = new Set();
+            let hasBlank = false;
+            relevant.forEach((row) => {
+                const raw = row[colKey];
+                if (Array.isArray(raw)) {
+                    if (raw.length === 0) hasBlank = true;
+                    else raw.forEach((item) => {
+                        if (item === null || item === undefined || String(item).trim() === "") hasBlank = true;
+                        else set.add(String(item).trim());
+                    });
+                } else if (raw === null || raw === undefined || String(raw).trim() === "") {
+                    hasBlank = true;
+                } else {
+                    set.add(String(raw).trim());
+                }
+            });
+            const list = Array.from(set).sort((a, b) =>
+                a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
+            );
+            if (hasBlank) list.push("(Blank)");
+            map[colKey] = list;
+        });
+        return map;
+    }, [useServerMode, tableData, filteredInfo, deferredSearchText]);
+
+    const effectiveFilterOptions = useServerMode ? serverFilterOptions : localFilterOptions;
+
     // Reset page on filter/sort change or tab change
     useEffect(() => {
         if (useServerMode) {
@@ -200,19 +253,23 @@ export const ExcelPreviewContent = ({
         }
     }, [searchText, filteredInfo, sortedInfo, activeTab]);
 
-    const getColumnFilters = (dataIndex) => {
-        const values = useServerMode && serverFilterOptions[dataIndex]
-            ? serverFilterOptions[dataIndex]
-            : [...new Set(tableData.map((item) => item[dataIndex]))];
-        return values
-            .filter((val) => val !== null && val !== undefined && val !== "")
-            .map((val) => ({
-                text:
-                    String(val).substring(0, 50) +
-                    (String(val).length > 50 ? "..." : ""),
-                value: val,
-            }));
-    };
+    // Clear column filters when switching sheet tabs so filters from one sheet don't leak into another
+    const prevTabRef = useRef(activeTab);
+    useEffect(() => {
+        if (prevTabRef.current && activeTab && prevTabRef.current !== activeTab) {
+            if (useServerMode) {
+                serverTable.setTableParams((prev) => ({
+                    ...prev,
+                    pagination: { ...prev.pagination, current: 1 },
+                    filters: null,
+                }));
+            } else {
+                setFilteredInfo({});
+                setCurrentPage(1);
+            }
+        }
+        prevTabRef.current = activeTab;
+    }, [activeTab, useServerMode]);
 
     // ✅ Dynamic "Prefit" Width Calculation
     const calculatedWidths = useMemo(() => {
@@ -287,7 +344,6 @@ export const ExcelPreviewContent = ({
                 sorter: true,
                 sortOrder:
                     effectiveSortField === key ? effectiveSortOrder : null,
-                filterOptions: getColumnFilters(key).map((f) => f.value),
                 render: (text, record) => {
                     const isPdfLink = key === "pdf_link" || (typeof text === 'string' && text.includes(".pdf"));
                     const isPageNumber = key === "page_number";
@@ -373,7 +429,7 @@ export const ExcelPreviewContent = ({
         }
 
         return [serialNumberColumn, ...dataColumns];
-    }, [currentData, columns, effectiveSortField, effectiveSortOrder, calculatedWidths, effectivePage, effectivePageSize, serverFilterOptions, useServerMode, expandAllCells]);
+    }, [currentData, columns, effectiveSortField, effectiveSortOrder, calculatedWidths, effectivePage, effectivePageSize, expandAllCells]);
 
     const handleTableChange = (pagination, filters, sorter) => {
         if (useServerMode) {
@@ -552,6 +608,7 @@ export const ExcelPreviewContent = ({
                             onChange={handleTableChange}
                             loading={useServerMode ? serverTable.loading : false}
                             externalFilters={effectiveFilters}
+                            serverFilterOptions={effectiveFilterOptions}
                             asPage={asPage}
                             isFullView={isFullView}
                         />
@@ -804,7 +861,7 @@ const SearchInput = memo(({ onSearch }) => {
 });
 
 // Memoized Table to prevent re-renders unless data or columns actually change
-const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalFilters, asPage = false, isFullView = false }) => {
+const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalFilters, serverFilterOptions, asPage = false, isFullView = false }) => {
     const scrollY = isFullView
         ? "calc(100vh - 245px)"
         : asPage
@@ -821,6 +878,7 @@ const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalF
             showPaginationBar={false}
             serverSide={true}
             externalFilters={externalFilters}
+            serverFilterOptions={serverFilterOptions}
             onChange={onChange}
             loading={loading}
             scroll={{ x: "max-content", y: scrollY }}

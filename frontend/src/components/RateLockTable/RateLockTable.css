@@ -73,19 +73,20 @@
   flex-shrink: 0;
 }
 
-/* Column Filter Trigger (3-line funnel) */
+/* Column Filter Trigger (3-line funnel + True-Data-QC active badge) */
 .rl-filter-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
+  gap: 3px;
+  min-width: 20px;
   height: 20px;
   border-radius: 4px;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
-  padding: 0;
+  padding: 0 3px;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -95,9 +96,25 @@
 }
 
 .rl-filter-trigger--active {
-  background: #24a1dd !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+  background: #ffffff !important;
+  color: #1a729d !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.rl-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: #24a1dd;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Column Resize Handle */
@@ -218,49 +235,242 @@
   font-weight: 500;
 }
 
-/* Filter Popover */
+/* Filter Popover (True-Data-QC ColumnFilterModal style) */
 .rl-filter-popover {
-  width: 272px;
+  width: 256px;
+  max-width: calc(100vw - 24px);
   font-family: "Creato Display", sans-serif;
+}
+
+.rl-filter-popover--numeric {
+  width: 280px;
 }
 
 .rl-filter-popover__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding-bottom: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   border-bottom: 1px solid #e5e7eb;
 }
 
-.rl-filter-popover__title {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+.rl-filter-popover__badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(36, 161, 221, 0.12);
   color: #1a729d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.rl-filter-popover__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #141414;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rl-filter-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 10px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.rl-filter-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rl-filter-tab:hover {
+  color: #141414;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.rl-filter-tab--active {
+  background: #ffffff;
+  color: #1a729d;
+  font-weight: 700;
+  border-color: #e5e7eb;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.rl-filter-tab__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #24a1dd;
+}
+
+.rl-filter-tab__count {
+  padding: 1px 5px;
+  border-radius: 9999px;
+  background: #24a1dd;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.rl-filter-condition-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rl-filter-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.rl-filter-preset-btn {
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rl-filter-preset-btn:hover {
+  background: rgba(36, 161, 221, 0.12);
+  border-color: rgba(36, 161, 221, 0.45);
+  color: #1a729d;
 }
 
 .rl-filter-popover__values-list {
-  max-height: 180px;
+  max-height: 205px;
   overflow-y: auto;
   border: 1px solid #e5e7eb;
   border-radius: 6px;
-  padding: 6px 8px;
+  padding: 4px;
   margin-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   background: #fafafa;
+}
+
+.rl-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #374151;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.rl-filter-option:hover {
+  background: #f1f5f9;
+}
+
+.rl-filter-option--select-all {
+  font-weight: 600;
+  color: #141414;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 6px 6px 0 0;
+  margin-bottom: 2px;
+}
+
+.rl-filter-option--checked {
+  background: rgba(36, 161, 221, 0.08);
+  color: #1a729d;
+  font-weight: 600;
+}
+
+.rl-filter-checkbox {
+  width: 14px;
+  height: 14px;
+  accent-color: #24a1dd;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rl-filter-show-more {
+  width: 100%;
+  padding: 5px 8px;
+  border: none;
+  background: transparent;
+  color: #24a1dd;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  border-radius: 6px;
+}
+
+.rl-filter-show-more:hover {
+  background: #f1f5f9;
+}
+
+.rl-filter-values-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.rl-filter-clear-link {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e11d48;
+  cursor: pointer;
+}
+
+.rl-filter-clear-link:hover {
+  color: #be123c;
 }
 
 .rl-filter-popover__footer {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 8px;
-  margin-top: 12px;
-  padding-top: 10px;
+  margin-top: 4px;
+  padding-top: 8px;
   border-top: 1px solid #e5e7eb;
 }
 

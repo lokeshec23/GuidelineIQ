@@ -68,7 +68,8 @@ async def list_parameters(
         query, 
         DSCRParameter, 
         params, 
-        search_fields=["parameter", "category", "subcategory"]
+        search_fields=["parameter", "category", "subcategory"],
+        filter_columns=["parameter", "category", "subcategory", "guideline_type"],
     )
     
     stats_query = select(DSCRParameter.guideline_type)
@@ -118,7 +119,7 @@ async def get_unique_values(
     guideline_type: Optional[str] = None,
     db: AsyncSession = Depends(get_db)
 ):
-    if field not in ["category", "subcategory"]:
+    if field not in ["parameter", "category", "subcategory"]:
         raise HTTPException(status_code=400, detail="Invalid field")
     
     query = select(getattr(DSCRParameter, field)).distinct()

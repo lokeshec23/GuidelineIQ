@@ -5,7 +5,7 @@ from sql_database import get_db
 from models.sql_models import Investor
 from auth.middleware import require_admin
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 import datetime
 
 router = APIRouter(prefix="/investors", tags=["Investors"])
@@ -33,6 +33,7 @@ class InvestorPaginatedResponse(BaseModel):
     total: int
     page: int
     pageSize: int
+    filter_options: Optional[Dict[str, List[Any]]] = None
 
 # --- Routes ---
 

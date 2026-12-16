@@ -68,6 +68,7 @@ const ManagementPage = () => {
         resetTable,
         refresh: refreshUsers,
         paginationConfig,
+        serverFilterOptions,
     } = useServerTable({
         fetchFn: fetchUsers,
         defaultPageSize: 10,
@@ -611,6 +612,7 @@ const ManagementPage = () => {
                     paginationConfig={paginationConfig}
                     onChange={handleTableChange}
                     externalFilters={tableParams.filters}
+                    serverFilterOptions={serverFilterOptions}
                 />
             </div>
         </div>
@@ -619,7 +621,7 @@ const ManagementPage = () => {
 
 // Memoized Table to prevent re-renders unless data or columns actually change
 const OptimizedTable = memo(
-    ({ loading, dataSource, columns, paginationConfig, onChange, externalFilters }) => {
+    ({ loading, dataSource, columns, paginationConfig, onChange, externalFilters, serverFilterOptions }) => {
         return (
             <RateLockTable
                 tableId="management_users"
@@ -630,6 +632,7 @@ const OptimizedTable = memo(
                 pagination={paginationConfig}
                 onChange={onChange}
                 externalFilters={externalFilters}
+                serverFilterOptions={serverFilterOptions}
                 scroll={{ x: "max-content", y: "calc(100vh - 420px)" }}
             />
         );

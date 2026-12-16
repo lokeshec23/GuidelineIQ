@@ -100,6 +100,7 @@ const ComparePage = () => {
     handleTableChange,
     resetTable,
     paginationConfig,
+    serverFilterOptions,
   } = useServerTable({
     fetchFn: historyAPI.getIngestHistory,
     defaultPageSize: 10,
@@ -787,6 +788,7 @@ const ComparePage = () => {
               pageSize={tableParams.pagination.pageSize}
               onChange={handleTableChange}
               externalFilters={tableParams.filters}
+              serverFilterOptions={serverFilterOptions}
               selectedDbRecords={selectedDbRecords}
               onSelectionChange={handleDbSelectionChange}
               onViewDetails={handleViewDetails}
@@ -955,6 +957,7 @@ const OptimizedTable = memo(
     pageSize,
     onChange,
     externalFilters,
+    serverFilterOptions,
     selectedDbRecords,
     onSelectionChange,
     onViewDetails,
@@ -1059,6 +1062,7 @@ const OptimizedTable = memo(
         pagination={paginationConfig}
         onChange={onChange}
         externalFilters={externalFilters}
+        serverFilterOptions={serverFilterOptions}
         scroll={{ x: "max-content", y: "calc(100vh - 440px)" }}
         className="history-selection-table"
         size="middle"

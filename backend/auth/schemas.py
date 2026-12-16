@@ -28,7 +28,7 @@ class UserLogin(BaseModel):
     remember_me: Optional[bool] = False
 
 
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
 
 # Schema for returning user info
 class UserOut(BaseModel):
@@ -43,6 +43,7 @@ class UserPaginatedResponse(BaseModel):
     total: int
     page: int
     pageSize: int
+    filter_options: Optional[Dict[str, List[Any]]] = None
 
 
 # Schema for token responses
