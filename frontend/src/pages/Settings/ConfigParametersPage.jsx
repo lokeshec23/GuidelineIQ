@@ -1,15 +1,34 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue, memo } from "react";
-import { Table, Card, Button, Modal, Form, Input, Select, Space, Typography, Popconfirm, Tag, Checkbox, Divider, Tooltip, Row, Col, Statistic, Skeleton, Tabs } from "antd";
-import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, AppstoreOutlined, DatabaseOutlined, TagsOutlined, TeamOutlined, DownloadOutlined, ReloadOutlined, UploadOutlined, InboxOutlined, FileExcelOutlined } from "@ant-design/icons";
+import React, { useState, useEffect, useRef, useMemo, useCallback, memo, forwardRef } from "react";
+import { Table, Button, Modal, Form, Input, Select, Space, Popconfirm, Tag, Checkbox, Divider, Tooltip, Skeleton, Tabs } from "antd";
+import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, SettingOutlined, AppstoreOutlined, DatabaseOutlined, TagsOutlined, TeamOutlined, DownloadOutlined, ReloadOutlined, InboxOutlined, FileExcelOutlined } from "@ant-design/icons";
 import { dscrAPI, investorAPI, guidelineTypeAPI } from "../../services/api";
 import { showToast } from "../../utils/toast";
-import { TableSkeleton } from "../../components/common/SkeletonLoader";
 import { useAuth } from "../../context/AuthContext";
 import { useServerTable } from "../../hooks/useServerTable";
 import RateLockTable from "../../components/RateLockTable/RateLockTable";
+import "./ConfigParametersPage.css";
 
-const { Title } = Typography;
-const { Option } = Select;
+const RATELOCK_COLOR_MAP = {
+    fulldoc: "#0f766e",
+    "full doc": "#0f766e",
+    dscr: "#2563eb",
+    altdoc: "#ca8a04",
+    "alt doc": "#ca8a04",
+    blue: "#24a1dd",
+    green: "#16a34a",
+    purple: "#6d28d9",
+    orange: "#f97316",
+    red: "#dc2626",
+    cyan: "#0891b2",
+    magenta: "#db2777",
+    gold: "#ca8a04",
+};
+
+const getRateLockAccentColor = (name = "", color = "") => {
+    const keyName = String(name).trim().toLowerCase();
+    const keyColor = String(color).trim().toLowerCase();
+    return RATELOCK_COLOR_MAP[keyName] || RATELOCK_COLOR_MAP[keyColor] || "#24a1dd";
+};
 
 const ConfigParametersPage = () => {
     const { user } = useAuth();
@@ -17,9 +36,13 @@ const ConfigParametersPage = () => {
 
     // Guideline Type State
     const [guidelineTypes, setGuidelineTypes] = useState([]);
-    const [guidelineTypesLoading, setGuidelineTypesLoading] = useState(false);
     // Parameter State
     const [serverBreakdown, setServerBreakdown] = useState({});
+    const [unfilteredStats, setUnfilteredStats] = useState({ total: 0, breakdown: {} });
+    const [hasLoadedStats, setHasLoadedStats] = useState(false);
+    const [selectedGuidelineType, setSelectedGuidelineType] = useState(null);
+    const [removingAll, setRemovingAll] = useState(false);
+    const searchInputRef = useRef(null);
     const [uniqueFilterOptions, setUniqueFilterOptions] = useState({
         parameter: [],
         category: [],
@@ -43,7 +66,6 @@ const ConfigParametersPage = () => {
     const [isManageInvestorsVisible, setIsManageInvestorsVisible] = useState(false);
     const [investorForm] = Form.useForm();
     const [editingInvestor, setEditingInvestor] = useState(null);
-    const [investorsLoading, setInvestorsLoading] = useState(false);
     const [investorSubmitting, setInvestorSubmitting] = useState(false);
 
     /* === Import from General Parameters === */
@@ -55,16 +77,29 @@ const ConfigParametersPage = () => {
     const [gTypeSubmitting, setGTypeSubmitting] = useState(false);
 
     const fetchMainParameters = useCallback(async (queryParams) => {
-        return dscrAPI.listParameters(selectedInvestorId, queryParams);
-    }, [selectedInvestorId]);
+        if (!selectedGuidelineType) {
+            return dscrAPI.listParameters(selectedInvestorId, queryParams);
+        }
+        const existingFilters = queryParams.filters ? JSON.parse(queryParams.filters) : {};
+        const mergedFilters = {
+            ...existingFilters,
+            guideline_type: [selectedGuidelineType],
+        };
+        return dscrAPI.listParameters(selectedInvestorId, {
+            ...queryParams,
+            filters: JSON.stringify(mergedFilters),
+        });
+    }, [selectedInvestorId, selectedGuidelineType]);
 
     const {
         data: parameters,
         total,
         loading,
         searchText,
+        debouncedSearchText,
         setSearchText,
         tableParams,
+        setTableParams,
         handleTableChange,
         resetTable,
         refresh: fetchParameters,
@@ -73,9 +108,48 @@ const ConfigParametersPage = () => {
         defaultPageSize: 12,
         pageSizeOptions: ["10", "12", "20", "50", "100"],
         enabled: Boolean(selectedInvestorId),
-        deps: [selectedInvestorId],
-        onDataLoaded: (payload) => setServerBreakdown(payload?.breakdown || {}),
+        deps: [selectedInvestorId, selectedGuidelineType],
+        onDataLoaded: (payload) => {
+            const nextBreakdown = payload?.breakdown || {};
+            setServerBreakdown(nextBreakdown);
+            setHasLoadedStats(true);
+            if (!selectedGuidelineType && !debouncedSearchText && !tableParams.filters) {
+                setUnfilteredStats({
+                    total: payload?.total ?? 0,
+                    breakdown: nextBreakdown,
+                });
+            }
+        },
     });
+
+    const refreshUnfilteredStats = useCallback(async () => {
+        if (!selectedInvestorId) return;
+        if (!selectedGuidelineType && !debouncedSearchText && !tableParams.filters) return;
+        try {
+            const res = await dscrAPI.listParameters(selectedInvestorId, { page: 1, pageSize: 1 });
+            const payload = res?.data;
+            if (payload) {
+                setUnfilteredStats({
+                    total: payload.total ?? 0,
+                    breakdown: payload.breakdown || {},
+                });
+            }
+        } catch {
+            // Ignore stats background refresh failure
+        }
+    }, [selectedInvestorId, selectedGuidelineType, debouncedSearchText, tableParams.filters]);
+
+    // Ctrl+F shortcut to focus search box (Ratelock behavior)
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+                e.preventDefault();
+                searchInputRef.current?.focus();
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, []);
 
     // Manage Modal: Server-side tables for Contexts (Investors) and Guideline Types
     const investorModalTable = useServerTable({
@@ -120,7 +194,6 @@ const ConfigParametersPage = () => {
     }, [selectedInvestorId]);
 
     const fetchGuidelineTypes = async () => {
-        setGuidelineTypesLoading(true);
         try {
             // Fetch with large pageSize to ensure all types are available for filters/dropdowns
             const response = await guidelineTypeAPI.listTypes({ pageSize: 100 });
@@ -128,8 +201,6 @@ const ConfigParametersPage = () => {
         } catch (error) {
             console.error("Failed to fetch guideline types:", error);
             showToast.error("Failed to load guideline types");
-        } finally {
-            setGuidelineTypesLoading(false);
         }
     };
 
@@ -149,7 +220,18 @@ const ConfigParametersPage = () => {
     };
 
     const handleClearFilters = () => {
+        setSelectedGuidelineType(null);
         resetTable();
+    };
+
+    const handleCardFilter = (typeName) => {
+        setSelectedGuidelineType((prev) => (prev === typeName ? null : typeName));
+        if (tableParams.pagination.current !== 1) {
+            setTableParams((prev) => ({
+                ...prev,
+                pagination: { ...prev.pagination, current: 1 },
+            }));
+        }
     };
 
     const handleAdd = () => {
@@ -182,18 +264,24 @@ const ConfigParametersPage = () => {
             await dscrAPI.deleteParameter(record.id);
             showToast.success("Parameter deleted successfully");
             fetchParameters();
+            refreshUnfilteredStats();
         } catch (error) {
             console.error("Failed to delete parameter:", error);
         }
-    }, [selectedInvestorId]); // Added dependency to ensure fetchParameters is current
+    }, [fetchParameters, refreshUnfilteredStats]);
 
     const handleRemoveAll = async () => {
         try {
-            setLoading(true);
+            setRemovingAll(true);
+            const mergedFilters = { ...(tableParams.filters || {}) };
+            if (selectedGuidelineType) {
+                mergedFilters.guideline_type = [selectedGuidelineType];
+            }
+            const hasFilters = Object.keys(mergedFilters).length > 0;
             const deleteParams = {
                 investor_id: selectedInvestorId,
                 search: debouncedSearchText,
-                filters: tableParams.filters ? JSON.stringify(tableParams.filters) : undefined
+                filters: hasFilters ? JSON.stringify(mergedFilters) : undefined
             };
 
             await dscrAPI.deleteAllParameters(deleteParams);
@@ -205,10 +293,11 @@ const ConfigParametersPage = () => {
                 pagination: { ...prev.pagination, current: 1 }
             }));
             fetchParameters();
+            refreshUnfilteredStats();
         } catch (error) {
             console.error("Failed to delete all parameters:", error);
         } finally {
-            setLoading(false);
+            setRemovingAll(false);
         }
     };
 
@@ -231,6 +320,7 @@ const ConfigParametersPage = () => {
 
             setIsModalVisible(false);
             fetchParameters();
+            refreshUnfilteredStats();
         } catch (error) {
             console.error("Failed to save parameter:", error);
         }
@@ -270,6 +360,7 @@ const ConfigParametersPage = () => {
 
             // Refresh list
             fetchParameters();
+            refreshUnfilteredStats();
         } catch (error) {
             console.error("Bulk upload failed:", error);
         } finally {
@@ -434,7 +525,7 @@ const ConfigParametersPage = () => {
             key: "parameter",
             sorter: true,
             filterOptions: mainParameterFilters.map(f => f.value),
-            render: (text) => <span className="font-semibold text-gray-800">{text}</span>
+            render: (text) => <span className="font-semibold text-[#141414]">{text}</span>
         },
         {
             title: "Category",
@@ -443,7 +534,7 @@ const ConfigParametersPage = () => {
             sorter: true,
             filterOptions: mainCategoryFilters.map(f => f.value),
             render: (text) => (
-                <Tag className="bg-blue-50 text-blue-600 border-blue-200 px-3 py-1 rounded-full font-medium">
+                <Tag className="ld-cfg-tag">
                     {text}
                 </Tag>
             )
@@ -454,13 +545,13 @@ const ConfigParametersPage = () => {
             key: "subcategory",
             sorter: true,
             filterOptions: mainSubcategoryFilters.map(f => f.value),
-            render: (text) => <span className="text-gray-600">{text || "—"}</span>
+            render: (text) => <span className="text-[rgba(48,48,48,0.85)]">{text || "—"}</span>
         },
         {
             title: "Guideline Type",
             dataIndex: "guideline_type",
             key: "guideline_type",
-            width: 250,
+            width: 240,
             sorter: true,
             filterOptions: guidelineTypes.map(t => t.name),
             render: (types) => {
@@ -469,12 +560,12 @@ const ConfigParametersPage = () => {
                     displayTypes = guidelineTypes.map(t => t.name);
                 }
                 return (
-                    <Space size={[0, 6]} wrap>
+                    <Space size={[4, 4]} wrap>
                         {displayTypes.map(t => (
                             <Tag
                                 key={t}
                                 color={guidelineTypeColorMap[t] || "default"}
-                                className="px-3 rounded-full text-xs font-medium border-transparent cursor-default scale-100 hover:scale-[1.02] transition-transform"
+                                className="ld-cfg-type-tag"
                             >
                                 {t}
                             </Tag>
@@ -484,47 +575,63 @@ const ConfigParametersPage = () => {
             }
         },
         {
-            title: "Actions",
+            title: "Action",
             key: "actions",
-            width: 120,
+            width: 135,
+            fixed: "right",
             render: (_, record) => (
-                <Space size="small">
-                    <Tooltip title="Edit">
-                        <Button
-                            type="text"
-                            icon={<EditOutlined className="text-gray-400 hover:text-blue-500 transition-colors" />}
+                <div className="flex items-center gap-1.5">
+                    <Tooltip title="Edit Parameter">
+                        <button
+                            type="button"
                             onClick={() => handleEdit(record)}
-                        />
-                    </Tooltip>
-                    <Tooltip title="Delete">
-                        <Popconfirm
-                            title="Delete parameter?"
-                            description="Are you sure you want to delete this parameter?"
-                            onConfirm={() => handleDelete(record)}
-                            okText="Yes"
-                            cancelText="No"
-                            okButtonProps={{ danger: true }}
+                            className="ld-cfg-action-link"
                         >
-                            <Button
-                                type="text"
-                                icon={<DeleteOutlined className="text-gray-400 hover:text-red-500 transition-colors" />}
-                            />
-                        </Popconfirm>
+                            <EditOutlined style={{ fontSize: 12 }} />
+                            <span>Edit</span>
+                        </button>
                     </Tooltip>
-                </Space>
+                    <span className="text-[#e0e0e0]">|</span>
+                    <Popconfirm
+                        title="Delete parameter?"
+                        description="Are you sure you want to delete this parameter?"
+                        onConfirm={() => handleDelete(record)}
+                        okText="Yes"
+                        cancelText="No"
+                        okButtonProps={{ danger: true }}
+                    >
+                        <Tooltip title="Delete Parameter">
+                            <button
+                                type="button"
+                                className="ld-cfg-action-link ld-cfg-action-link--danger"
+                            >
+                                <DeleteOutlined style={{ fontSize: 12 }} />
+                                <span>Delete</span>
+                            </button>
+                        </Tooltip>
+                    </Popconfirm>
+                </div>
             ),
         },
     ], [mainCategoryFilters, mainSubcategoryFilters, mainParameterFilters, handleEdit, handleDelete, guidelineTypeColorMap, guidelineTypes]);
 
-    // Calculate stats
+    // Calculate stats (prefer unfiltered investor totals so KPI cards remain accurate when filtering)
     const { totalParams, breakdown } = useMemo(() => {
-        // If we have breakdown from server, use it
-        if (Object.keys(serverBreakdown).length > 0) {
+        const activeBreakdownSource =
+            Object.keys(unfilteredStats.breakdown || {}).length > 0
+                ? unfilteredStats.breakdown
+                : serverBreakdown;
+        const activeTotal =
+            Object.keys(unfilteredStats.breakdown || {}).length > 0
+                ? unfilteredStats.total
+                : total;
+
+        if (Object.keys(activeBreakdownSource).length > 0) {
             return {
-                totalParams: total,
+                totalParams: activeTotal,
                 breakdown: guidelineTypes.map(t => ({
                     name: t.name,
-                    count: serverBreakdown[t.name] || 0,
+                    count: activeBreakdownSource[t.name] || 0,
                     color: t.color || "blue"
                 }))
             };
@@ -544,182 +651,242 @@ const ConfigParametersPage = () => {
                 color: t.color || "blue"
             }))
         };
-    }, [parameters, total, serverBreakdown, guidelineTypes]);
+    }, [parameters, total, serverBreakdown, unfilteredStats, guidelineTypes]);
 
     const activeContextName = investors.find(inv => inv.id === selectedInvestorId)?.name || "Unknown";
+    const hasActiveFilters = Boolean(selectedGuidelineType || debouncedSearchText || tableParams.filters);
 
     return (
-        <div className="max-w-7xl mx-auto pb-10">
-            {/* Header / Investor Filter Bar */}
-            <div className="mb-8">
-                <div className="bg-white p-2 md:p-3 rounded-2xl shadow-sm border border-gray-100 w-full lg:w-1/2 flex items-center gap-4 transition-all hover:bg-white/80">
-                    <span className="text-gray-500 font-semibold text-sm flex items-center gap-2 ml-2 whitespace-nowrap uppercase tracking-wider">
-                        <DatabaseOutlined className="text-blue-500 text-lg" /> Active Investor
-                    </span>
-                    <Select
-                        value={selectedInvestorId}
-                        onChange={(val) => setSelectedInvestorId(val)}
-                        className="bg-gray-50 rounded-xl investor-select flex-1"
-                        size="large"
-                        bordered={false}
-                        options={[
-                            ...investors.map(inv => ({ label: <span className="font-medium text-gray-700">{inv.name}</span>, value: inv.id }))
-                        ]}
-                    />
-                    {isAdmin && (
-                        <Tooltip title="Manage Investors">
-                            <Button
-                                type="text"
-                                icon={<SettingOutlined className="text-lg" />}
-                                onClick={handleManageInvestors}
-                                className="flex items-center justify-center text-gray-400 hover:text-blue-600 hover:bg-blue-50 h-10 w-10 mr-1 rounded-xl transition-colors"
-                            />
-                        </Tooltip>
+        <div className="ld-config-page">
+            {/* 1. Page Header Row (RateLock h2 + Context & Primary CTAs) */}
+            <div className="ld-cfg-header-row">
+                <div>
+                    <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[#141414] m-0">
+                        Config Parameters
+                    </h2>
+                    <p className="text-[12px] text-[rgba(48,48,48,0.75)] mt-0.5 mb-0">
+                        Manage target extraction fields and validation rules
+                    </p>
+                </div>
+
+                <div className="ld-cfg-header-actions">
+                    <div className="ld-cfg-investor-bar">
+                        <DatabaseOutlined className="text-[#1a729d] text-[13px]" />
+                        <span className="ld-cfg-investor-label">Investor:</span>
+                        <Select
+                            value={selectedInvestorId}
+                            onChange={(val) => {
+                                setSelectedGuidelineType(null);
+                                setUnfilteredStats({ total: 0, breakdown: {} });
+                                setSelectedInvestorId(val);
+                            }}
+                            className="ld-cfg-investor-select"
+                            size="small"
+                            variant="borderless"
+                            placeholder="Select investor"
+                            options={investors.map(inv => ({
+                                label: inv.name,
+                                value: inv.id
+                            }))}
+                        />
+                        {isAdmin && (
+                            <Tooltip title="Manage Investors & Types">
+                                <Button
+                                    type="text"
+                                    size="small"
+                                    icon={<SettingOutlined style={{ fontSize: 13 }} />}
+                                    onClick={handleManageInvestors}
+                                    className="ld-cfg-manage-btn"
+                                />
+                            </Tooltip>
+                        )}
+                    </div>
+
+                    {selectedInvestorId && (
+                        <Button
+                            type="default"
+                            icon={<DownloadOutlined />}
+                            onClick={handleOpenImportModal}
+                        >
+                            Import from General
+                        </Button>
                     )}
+
+                    <Button
+                        type="primary"
+                        icon={<PlusOutlined />}
+                        onClick={handleAdd}
+                    >
+                        Add Parameter
+                    </Button>
                 </div>
             </div>
 
-            {/* Stats Overview */}
-            <Row gutter={[24, 24]} className="mb-8 items-stretch">
-                <Col xs={24} md={8}>
-                    <Card
-                        className="shadow-sm border-gray-100 rounded-2xl hover:shadow-md transition-all duration-300 h-full overflow-hidden"
-                        bodyStyle={{ padding: '24px', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
-                    >
-                        <Statistic
-                            title={
-                                <span className="text-gray-400 font-semibold flex items-center gap-2 mb-1 text-xs uppercase tracking-widest">
-                                    <AppstoreOutlined className="text-blue-500" /> Total Parameters
-                                </span>
-                            }
-                            value={totalParams}
-                            valueStyle={{ color: '#0f172a', fontWeight: 700, fontSize: '32px', lineHeight: 1 }}
-                            formatter={(val) => loading ? <Skeleton.Button active size="small" style={{ width: "80px", height: "32px", borderRadius: "8px" }} /> : val}
-                        />
-                    </Card>
-                </Col>
-                <Col xs={24} md={16}>
-                    <Card
-                        className="shadow-sm border-gray-100 rounded-2xl hover:shadow-md transition-all duration-300 h-full overflow-hidden"
-                        bodyStyle={{ padding: '24px', height: '100%' }}
-                    >
-                        <div className="flex flex-col h-full">
-                            <span className="text-gray-400 font-semibold flex items-center gap-2 mb-4 text-xs uppercase tracking-widest">
-                                <TagsOutlined className="text-indigo-500" /> Types Breakdown
-                            </span>
-                            <div className="flex flex-wrap gap-x-10 gap-y-6 items-center">
-                                {breakdown.map((item) => (
-                                    <div key={item.name} className="flex flex-col min-w-[100px]">
-                                        <span className="text-[10px] font-bold uppercase tracking-[0.1em] mb-2" style={{ color: item.color }}>
-                                            {item.name}
-                                        </span>
-                                        <div className="flex items-baseline gap-1.5">
-                                            {loading ? (
-                                                <Skeleton.Button active size="small" style={{ width: "40px", height: "28px", borderRadius: "6px" }} />
-                                            ) : (
-                                                <span className="text-2xl font-bold text-slate-800 tracking-tight leading-none">
-                                                    {item.count}
-                                                </span>
-                                            )}
-                                            <span className="text-[11px] text-gray-400 font-medium uppercase">units</span>
-                                        </div>
-                                    </div>
-                                ))}
-                                {breakdown.length === 0 && !loading && (
-                                    <span className="text-gray-400 italic text-sm">No types defined</span>
+            {/* 2. KPI Stat Cards Row (RateLock .ld-stat-card) */}
+            <div className="ld-cfg-stat-cards-row">
+                <button
+                    type="button"
+                    onClick={() => {
+                        if (!selectedGuidelineType) return;
+                        setSelectedGuidelineType(null);
+                        if (tableParams.pagination.current !== 1) {
+                            setTableParams((prev) => ({
+                                ...prev,
+                                pagination: { ...prev.pagination, current: 1 },
+                            }));
+                        }
+                    }}
+                    className={`ld-cfg-stat-card ${!selectedGuidelineType ? "ld-cfg-stat-card--selected" : ""}`}
+                    style={{ borderLeftColor: "#24a1dd" }}
+                >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                            className="ld-cfg-stat-card__icon"
+                            style={{ background: "#e9f6fc", color: "#1a729d" }}
+                        >
+                            <AppstoreOutlined />
+                        </span>
+                        <div className="min-w-0">
+                            <div className="ld-cfg-stat-card__title" style={{ color: "#1a729d" }}>
+                                Total Parameters
+                            </div>
+                            <div className="ld-cfg-stat-card__value">
+                                {!hasLoadedStats && loading ? (
+                                    <Skeleton.Button active size="small" style={{ width: 48, height: 20, borderRadius: 4 }} />
+                                ) : (
+                                    totalParams
                                 )}
                             </div>
                         </div>
-                    </Card>
-                </Col>
-            </Row>
-
-            {/* Main Content Area */}
-            <Card className="shadow-sm border-gray-200 rounded-2xl overflow-hidden" bordered={false} bodyStyle={{ padding: 0 }}>
-                {/* Table Header Controls */}
-                <div className="p-5 border-b border-gray-100 bg-white flex flex-col xl:flex-row justify-between xl:items-center gap-4">
-                    <div className="relative flex-1 max-w-xl">
-                        <SearchInput onSearch={setSearchText} value={searchText} />
                     </div>
-                    <div className="flex flex-wrap gap-3 items-center">
-                        <Tooltip title="Reset all filters and search">
-                            <Button
-                                icon={<ReloadOutlined />}
-                                onClick={handleClearFilters}
-                                className="rounded-lg border-gray-200 text-gray-500 hover:text-blue-600 hover:border-blue-300 transition-all"
-                            />
-                        </Tooltip>
-                        {selectedInvestorId && (
-                            <Button
-                                icon={<DownloadOutlined />}
-                                onClick={handleOpenImportModal}
-                                className="rounded-lg font-medium border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-400"
-                            >
-                                Import from General
-                            </Button>
-                        )}
-                        <Button
-                            type="primary"
-                            icon={<PlusOutlined />}
-                            onClick={handleAdd}
-                            className="bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm font-medium"
-                        >
-                            Add Parameter
-                        </Button>
-                        <Popconfirm
-                            title="Delete all matching parameters?"
-                            description={
-                                (debouncedSearchText || tableParams.filters)
-                                    ? "Are you sure you want to delete ALL parameters matching the current filters across all pages?"
-                                    : `Are you sure you want to delete ALL parameters for the selected investor?`
-                            }
-                            onConfirm={handleRemoveAll}
-                            okText="Yes"
-                            cancelText="No"
-                            okButtonProps={{ danger: true }}
-                        >
-                            <Button
-                                danger
-                                icon={<DeleteOutlined />}
-                                disabled={parameters.length === 0}
-                                className="rounded-lg"
-                            >
-                                Remove All
-                            </Button>
-                        </Popconfirm>
-
-
+                    <div className="ld-cfg-stat-card__sub" title={activeContextName}>
+                        {activeContextName}
                     </div>
+                    <svg className="ld-cfg-stat-card__wave" width="70" height="36" viewBox="0 0 70 36" fill="none">
+                        <path d="M0 36C18 18 38 30 70 4V36H0Z" fill="#ffffff" />
+                    </svg>
+                </button>
+
+                {breakdown.map((item) => {
+                    const accent = getRateLockAccentColor(item.name, item.color);
+                    const isSelected = selectedGuidelineType === item.name;
+                    return (
+                        <button
+                            key={item.name}
+                            type="button"
+                            onClick={() => handleCardFilter(item.name)}
+                            className={`ld-cfg-stat-card ${isSelected ? "ld-cfg-stat-card--selected" : ""}`}
+                            style={{ borderLeftColor: accent }}
+                        >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <span
+                                    className="ld-cfg-stat-card__icon"
+                                    style={{ background: `${accent}18`, color: accent }}
+                                >
+                                    <TagsOutlined />
+                                </span>
+                                <div className="min-w-0">
+                                    <div className="ld-cfg-stat-card__title" style={{ color: accent }}>
+                                        {item.name}
+                                    </div>
+                                    <div className="ld-cfg-stat-card__value">
+                                        {!hasLoadedStats && loading ? (
+                                            <Skeleton.Button active size="small" style={{ width: 40, height: 20, borderRadius: 4 }} />
+                                        ) : (
+                                            item.count
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="ld-cfg-stat-card__sub">Parameters</div>
+                            <svg className="ld-cfg-stat-card__wave" width="70" height="36" viewBox="0 0 70 36" fill="none">
+                                <path d="M0 36C18 18 38 30 70 4V36H0Z" fill="#ffffff" />
+                            </svg>
+                        </button>
+                    );
+                })}
+            </div>
+
+            {/* 3. Table Toolbar (Section Title + Search... (Ctrl+F) + Reset + Remove All) */}
+            <div className="ld-cfg-toolbar">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                    <h3 className="ld-font-jura text-[16px] font-bold text-[#141414] m-0">
+                        Parameters List
+                    </h3>
+                    {selectedGuidelineType && (
+                        <span className="ld-cfg-active-pill">
+                            <span>Type: {selectedGuidelineType}</span>
+                            <button
+                                type="button"
+                                onClick={() => handleCardFilter(selectedGuidelineType)}
+                                className="border-0 bg-transparent text-[#1a729d] hover:text-[#141414] cursor-pointer p-0 leading-none font-bold"
+                                aria-label="Clear guideline type filter"
+                            >
+                                ×
+                            </button>
+                        </span>
+                    )}
                 </div>
 
-                {/* Table */}
-                {loading ? (
-                    <div className="p-6">
-                        <TableSkeleton rows={8} columns={5} showHeader={false} />
-                    </div>
-                ) : (
-                    <div className="p-6 animate-fade-in">
-                        <OptimizedTable
-                            tableId="config_parameters"
-                            columns={columns}
-                            dataSource={parameters}
-                            loading={loading}
-                            total={total}
-                            current={tableParams.pagination.current}
-                            pageSize={tableParams.pagination.pageSize}
-                            onChange={handleTableChange}
-                            externalFilters={tableParams.filters}
-                            scroll={{ y: 600 }}
+                <div className="flex items-center gap-2.5 flex-wrap">
+                    <SearchInput
+                        ref={searchInputRef}
+                        onSearch={setSearchText}
+                        value={searchText}
+                        placeholder="Search... (Ctrl+F)"
+                        className="ld-cfg-search-box"
+                    />
+                    <Tooltip title="Reset all filters and search">
+                        <Button
+                            icon={<ReloadOutlined />}
+                            onClick={handleClearFilters}
                         />
-                    </div>
-                )}
-            </Card>
+                    </Tooltip>
+                    <Popconfirm
+                        title="Delete all matching parameters?"
+                        description={
+                            hasActiveFilters
+                                ? "Are you sure you want to delete ALL parameters matching the current filters across all pages?"
+                                : "Are you sure you want to delete ALL parameters for the selected investor?"
+                        }
+                        onConfirm={handleRemoveAll}
+                        okText="Yes"
+                        cancelText="No"
+                        okButtonProps={{ danger: true }}
+                    >
+                        <Button
+                            danger
+                            icon={<DeleteOutlined />}
+                            loading={removingAll}
+                            disabled={parameters.length === 0 || removingAll}
+                        >
+                            Remove All
+                        </Button>
+                    </Popconfirm>
+                </div>
+            </div>
+
+            {/* 4. RateLock-Styled Data Table */}
+            <div className={`flex-1 overflow-hidden ld-cfg-table-stage ${loading ? "ld-cfg-table-stage--loading" : ""}`}>
+                <OptimizedTable
+                    tableId="config_parameters"
+                    columns={columns}
+                    dataSource={parameters}
+                    loading={loading}
+                    total={total}
+                    current={tableParams.pagination.current}
+                    pageSize={tableParams.pagination.pageSize}
+                    onChange={handleTableChange}
+                    externalFilters={tableParams.filters}
+                    scroll={{ x: "max-content", y: "calc(100vh - 365px)" }}
+                />
+            </div>
 
             {/* Parameter Modal */}
             <Modal
                 title={
-                    <div className="flex items-center gap-2 text-gray-800 text-lg font-semibold">
-                        {editingParam ? <EditOutlined className="text-blue-500" /> : <PlusOutlined className="text-blue-500" />}
+                    <div className="flex items-center gap-2 ld-font-jura text-[16px] font-bold text-[#141414]">
+                        {editingParam ? <EditOutlined className="text-[#1a729d]" /> : <PlusOutlined className="text-[#1a729d]" />}
                         {editingParam ? "Edit Parameter" : "Add New Parameter"}
                     </div>
                 }
@@ -734,62 +901,60 @@ const ConfigParametersPage = () => {
                 destroyOnClose
                 centered
                 maskClosable={false}
-                width={650}
-                className="parameter-modal"
+                width={620}
+                className="ld-cfg-modal"
                 okButtonProps={{
-                    className: "bg-blue-600 rounded-lg font-medium shadow-sm h-10 px-6",
                     loading: activeTab === "bulk" && bulkUploading,
                     disabled: activeTab === "bulk" && !excelFile
                 }}
-                cancelButtonProps={{ className: "rounded-lg h-10 px-6" }}
             >
                 {editingParam ? (
                     <Form
                         form={form}
                         layout="vertical"
-                        className="mt-6"
+                        className="mt-4"
                         requiredMark={false}
                     >
                         <Form.Item
                             name="parameter"
-                            label={<span className="font-medium text-gray-700">Parameter Name</span>}
+                            label="Parameter Name"
                             rules={[{ required: true, message: "Please enter parameter name" }]}
                         >
-                            <Input placeholder="e.g. Credit Score Requirements" className="h-11 rounded-lg bg-gray-50 focus:bg-white hover:bg-white" />
+                            <Input placeholder="e.g. Credit Score Requirements" />
                         </Form.Item>
 
-                        <div className="grid grid-cols-2 gap-5 mt-2">
+                        <div className="grid grid-cols-2 gap-4 mt-1">
                             <Form.Item
                                 name="category"
-                                label={<span className="font-medium text-gray-700">Category</span>}
+                                label="Category"
                                 rules={[{ required: true, message: "Please enter category" }]}
                             >
-                                <Input placeholder="e.g. Credit / Housing" className="h-11 rounded-lg bg-gray-50 focus:bg-white hover:bg-white" />
+                                <Input placeholder="e.g. Credit / Housing" />
                             </Form.Item>
 
                             <Form.Item
                                 name="subcategory"
-                                label={<span className="font-medium text-gray-700">Subcategory</span>}
+                                label="Subcategory"
                                 initialValue="Feature Eligibility"
                             >
-                                <Input placeholder="Optional" className="h-11 rounded-lg bg-gray-50 focus:bg-white hover:bg-white" />
+                                <Input placeholder="Optional" />
                             </Form.Item>
                         </div>
 
                         <Form.Item
                             name="guideline_type"
-                            label={<span className="font-medium text-gray-700">Guideline Compatibility</span>}
+                            label="Guideline Compatibility"
                             rules={[{ required: true, message: "Please select at least one guideline type" }]}
-                            className="mt-2 mb-0"
+                            className="mt-1 mb-0"
                         >
                             <Checkbox.Group
                                 onChange={handleGuidelineTypeChange}
-                                className="w-full bg-gray-50 p-4 rounded-xl border border-gray-100"
+                                className="w-full bg-[#f8fafc] p-3 rounded-lg border border-[#e0e0e0]"
                             >
-                                <div className="flex gap-6 flex-wrap">
+                                <div className="flex gap-5 flex-wrap">
                                     {guidelineTypes.map(type => (
                                         <Checkbox key={type.id} value={type.name}>
-                                            <span className="text-gray-700 font-medium ml-1">{type.name}</span>
+                                            <span className="text-[#141414] text-xs font-medium">{type.name}</span>
                                         </Checkbox>
                                     ))}
                                 </div>
@@ -800,60 +965,58 @@ const ConfigParametersPage = () => {
                     <Tabs
                         activeKey={activeTab}
                         onChange={(key) => setActiveTab(key)}
-                        className="mt-2"
+                        className="mt-1"
                         items={[
                             {
                                 key: "single",
-                                label: (
-                                    <span className="font-semibold px-2">Single Parameter</span>
-                                ),
+                                label: <span className="font-semibold text-xs">Single Parameter</span>,
                                 children: (
                                     <Form
                                         form={form}
                                         layout="vertical"
-                                        className="mt-4"
+                                        className="mt-2"
                                         requiredMark={false}
                                     >
                                         <Form.Item
                                             name="parameter"
-                                            label={<span className="font-medium text-gray-700">Parameter Name</span>}
+                                            label="Parameter Name"
                                             rules={[{ required: true, message: "Please enter parameter name" }]}
                                         >
-                                            <Input placeholder="e.g. Credit Score Requirements" className="h-11 rounded-lg bg-gray-50 focus:bg-white hover:bg-white" />
+                                            <Input placeholder="e.g. Credit Score Requirements" />
                                         </Form.Item>
 
-                                        <div className="grid grid-cols-2 gap-5 mt-2">
+                                        <div className="grid grid-cols-2 gap-4 mt-1">
                                             <Form.Item
                                                 name="category"
-                                                label={<span className="font-medium text-gray-700">Category</span>}
+                                                label="Category"
                                                 rules={[{ required: true, message: "Please enter category" }]}
                                             >
-                                                <Input placeholder="e.g. Credit / Housing" className="h-11 rounded-lg bg-gray-50 focus:bg-white hover:bg-white" />
+                                                <Input placeholder="e.g. Credit / Housing" />
                                             </Form.Item>
 
                                             <Form.Item
                                                 name="subcategory"
-                                                label={<span className="font-medium text-gray-700">Subcategory</span>}
+                                                label="Subcategory"
                                                 initialValue="Feature Eligibility"
                                             >
-                                                <Input placeholder="Optional" className="h-11 rounded-lg bg-gray-50 focus:bg-white hover:bg-white" />
+                                                <Input placeholder="Optional" />
                                             </Form.Item>
                                         </div>
 
                                         <Form.Item
                                             name="guideline_type"
-                                            label={<span className="font-medium text-gray-700">Guideline Compatibility</span>}
+                                            label="Guideline Compatibility"
                                             rules={[{ required: true, message: "Please select at least one guideline type" }]}
-                                            className="mt-2 mb-0"
+                                            className="mt-1 mb-0"
                                         >
                                             <Checkbox.Group
                                                 onChange={handleGuidelineTypeChange}
-                                                className="w-full bg-gray-50 p-4 rounded-xl border border-gray-100"
+                                                className="w-full bg-[#f8fafc] p-3 rounded-lg border border-[#e0e0e0]"
                                             >
-                                                <div className="flex gap-6 flex-wrap">
+                                                <div className="flex gap-5 flex-wrap">
                                                     {guidelineTypes.map(type => (
                                                         <Checkbox key={type.id} value={type.name}>
-                                                            <span className="text-gray-700 font-medium ml-1">{type.name}</span>
+                                                            <span className="text-[#141414] text-xs font-medium">{type.name}</span>
                                                         </Checkbox>
                                                     ))}
                                                 </div>
@@ -864,21 +1027,19 @@ const ConfigParametersPage = () => {
                             },
                             {
                                 key: "bulk",
-                                label: (
-                                    <span className="font-semibold px-2">Bulk Import</span>
-                                ),
+                                label: <span className="font-semibold text-xs">Bulk Import</span>,
                                 children: (
-                                    <div className="mt-4 flex flex-col gap-5">
-                                        <div className="bg-blue-50/60 p-4 rounded-2xl border border-blue-100 text-slate-700">
-                                            <h4 className="font-bold text-blue-800 text-sm mb-2 flex items-center gap-1.5">
-                                                <FileExcelOutlined className="text-base" /> File Requirements
+                                    <div className="mt-2 flex flex-col gap-4">
+                                        <div className="bg-[#e9f6fc] p-3.5 rounded-lg border border-[#24a1dd]/30 text-[#141414]">
+                                            <h4 className="font-bold text-[#1a729d] text-xs uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                                <FileExcelOutlined /> File Requirements
                                             </h4>
-                                            <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600 font-medium">
+                                            <ul className="list-disc pl-5 space-y-1 text-xs text-[rgba(48,48,48,0.85)] mb-0">
                                                 <li>File format must be <strong>.xlsx</strong> or <strong>.xls</strong>.</li>
                                                 <li>The first 4 columns must follow this exact order:</li>
-                                                <div className="flex gap-2 my-2 flex-wrap">
+                                                <div className="flex gap-1.5 my-1.5 flex-wrap">
                                                     {["parameters", "Category", "sub-Catagories", "guideline type"].map((h, i) => (
-                                                        <Tag key={h} className="bg-white border-slate-200 px-2 py-0.5 rounded text-xs font-semibold text-slate-700">
+                                                        <Tag key={h} className="ld-cfg-tag">
                                                             Col {i + 1}: {h}
                                                         </Tag>
                                                     ))}
@@ -887,20 +1048,20 @@ const ConfigParametersPage = () => {
                                             </ul>
                                         </div>
 
-                                        <div className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-2xl p-8 bg-slate-50 hover:bg-slate-50/50 transition-all cursor-pointer relative group min-h-[180px]">
+                                        <div className="ld-cfg-dropzone">
                                             <input
                                                 type="file"
                                                 accept=".xlsx, .xls"
                                                 onChange={handleExcelFileChange}
                                                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                                             />
-                                            <div className="text-center flex flex-col items-center gap-3">
+                                            <div className="text-center flex flex-col items-center gap-2">
                                                 {excelFile ? (
                                                     <>
-                                                        <FileExcelOutlined className="text-5xl text-green-500 animate-bounce" />
+                                                        <FileExcelOutlined className="text-4xl text-[#16a34a]" />
                                                         <div className="flex flex-col items-center">
-                                                            <span className="font-bold text-slate-800 text-sm">{excelFile.name}</span>
-                                                            <span className="text-xs text-slate-400 mt-0.5">{(excelFile.size / 1024).toFixed(1)} KB</span>
+                                                            <span className="font-semibold text-[#141414] text-xs">{excelFile.name}</span>
+                                                            <span className="text-[11px] text-gray-500 mt-0.5">{(excelFile.size / 1024).toFixed(1)} KB</span>
                                                             <Button
                                                                 type="text"
                                                                 danger
@@ -909,7 +1070,7 @@ const ConfigParametersPage = () => {
                                                                     e.stopPropagation();
                                                                     setExcelFile(null);
                                                                 }}
-                                                                className="mt-3 font-semibold hover:bg-red-50 px-3 rounded-lg z-20"
+                                                                className="mt-2 z-20"
                                                             >
                                                                 Remove File
                                                             </Button>
@@ -917,10 +1078,10 @@ const ConfigParametersPage = () => {
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <InboxOutlined className="text-5xl text-slate-400 group-hover:text-blue-500 transition-colors" />
+                                                        <InboxOutlined className="text-4xl text-[#1a729d]" />
                                                         <div className="flex flex-col">
-                                                            <span className="font-bold text-slate-700 text-sm">Click or drag Excel file here</span>
-                                                            <span className="text-xs text-slate-400 mt-1 font-medium">Supports .xlsx, .xls up to 10MB</span>
+                                                            <span className="font-semibold text-[#141414] text-xs">Click or drag Excel file here</span>
+                                                            <span className="text-[11px] text-gray-500 mt-0.5">Supports .xlsx, .xls up to 10MB</span>
                                                         </div>
                                                     </>
                                                 )}
@@ -943,6 +1104,7 @@ const ConfigParametersPage = () => {
                 onSuccess={() => {
                     setIsImportModalVisible(false);
                     fetchParameters();
+                    refreshUnfilteredStats();
                 }}
                 guidelineTypes={guidelineTypes}
                 guidelineTypeColorMap={guidelineTypeColorMap}
@@ -951,17 +1113,18 @@ const ConfigParametersPage = () => {
 
             <Modal
                 title={
-                    <div className="flex items-center gap-2 text-gray-800 text-lg font-semibold">
-                        <TeamOutlined className="text-blue-500" />
+                    <div className="flex items-center gap-2 ld-font-jura text-[16px] font-bold text-[#141414]">
+                        <TeamOutlined className="text-[#1a729d]" />
                         Manage Investors & Types
                     </div>
                 }
                 open={isManageInvestorsVisible}
                 onCancel={handleManageInvestorsClose}
                 footer={null}
-                width={550}
+                width={580}
                 destroyOnClose
                 centered
+                className="ld-cfg-modal"
             >
                 <Tabs
                     defaultActiveKey="investors"
@@ -970,15 +1133,15 @@ const ConfigParametersPage = () => {
                         {
                             key: "investors",
                             label: (
-                                <span className="flex items-center gap-2">
+                                <span className="flex items-center gap-1.5 text-xs font-semibold">
                                     <TeamOutlined /> Investors
                                 </span>
                             ),
                             children: (
                                 <>
-                                    <div className="mb-6 mt-4">
-                                        <div className="bg-blue-50/50 p-5 rounded-xl border border-blue-100">
-                                            <span className="text-sm tracking-wide uppercase text-blue-600 font-bold mb-3 block">
+                                    <div className="mb-4 mt-2">
+                                        <div className="bg-[#f8fafc] p-3.5 rounded-lg border border-[#e0e0e0]">
+                                            <span className="text-[11px] tracking-wide uppercase text-[#1a729d] font-bold mb-2 block">
                                                 {editingInvestor ? "Edit Investor" : "Add New Investor"}
                                             </span>
                                             <Form
@@ -992,16 +1155,16 @@ const ConfigParametersPage = () => {
                                                     rules={[{ required: true, message: 'Name is required' }]}
                                                     className="flex-grow m-0"
                                                 >
-                                                    <Input placeholder="e.g. Rocket Mortgage" className="h-10 rounded-lg" />
+                                                    <Input placeholder="e.g. Rocket Mortgage" />
                                                 </Form.Item>
                                                 <Form.Item className="m-0">
-                                                    <Button type="primary" htmlType="submit" loading={investorSubmitting} className="h-10 px-6 rounded-lg font-medium shadow-sm">
+                                                    <Button type="primary" htmlType="submit" loading={investorSubmitting}>
                                                         {editingInvestor ? "Update" : "Add"}
                                                     </Button>
                                                 </Form.Item>
                                                 {editingInvestor && (
                                                     <Form.Item className="m-0">
-                                                        <Button onClick={handleInvestorFormCancel} className="h-10 px-4 rounded-lg">
+                                                        <Button onClick={handleInvestorFormCancel}>
                                                             Cancel
                                                         </Button>
                                                     </Form.Item>
@@ -1010,10 +1173,10 @@ const ConfigParametersPage = () => {
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between mb-3 mt-8 gap-3">
+                                    <div className="flex items-center justify-between mb-2.5 mt-4 gap-3">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-sm tracking-wide uppercase text-gray-500 font-bold">Existing Contexts</span>
-                                            <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full text-xs font-semibold">{investorModalTable.total} Total</span>
+                                            <span className="text-[11px] tracking-wide uppercase text-gray-500 font-bold">Existing Contexts</span>
+                                            <span className="ld-cfg-tag">{investorModalTable.total} Total</span>
                                         </div>
                                         <Input
                                             placeholder="Search contexts..."
@@ -1021,77 +1184,77 @@ const ConfigParametersPage = () => {
                                             value={investorModalTable.searchText}
                                             onChange={(e) => investorModalTable.setSearchText(e.target.value)}
                                             allowClear
-                                            className="w-56 rounded-lg"
+                                            className="w-52 ld-cfg-search-box"
                                         />
                                     </div>
 
-                                    <div className="border border-gray-100 rounded-xl overflow-hidden">
-                                        <Table
-                                            size="middle"
-                                            loading={investorModalTable.loading}
-                                            dataSource={investorModalTable.data}
-                                            rowKey="id"
-                                            pagination={investorModalTable.paginationConfig}
-                                            onChange={investorModalTable.handleTableChange}
-                                            className="border-0"
-                                            columns={[
-                                                {
-                                                    title: "Name",
-                                                    dataIndex: "name",
-                                                    key: "name",
-                                                    sorter: true,
-                                                    render: (text) => <span className="font-semibold text-gray-700">{text}</span>
-                                                },
-                                                {
-                                                    title: "Actions",
-                                                    key: "actions",
-                                                    width: 120,
-                                                    align: 'right',
-                                                    render: (_, record) => (
-                                                        <Space size="small">
-                                                            <Tooltip title="Edit Context">
-                                                                <Button
-                                                                    type="text"
-                                                                    icon={<EditOutlined className="text-gray-400 hover:text-blue-500" />}
-                                                                    onClick={() => handleInvestorEdit(record)}
-                                                                />
-                                                            </Tooltip>
-                                                            <Tooltip title="Delete Context">
-                                                                <Popconfirm
-                                                                    title="Delete context?"
-                                                                    description="Parameters linked to this context will also be deleted."
-                                                                    onConfirm={async () => { await handleInvestorDelete(record.id); investorModalTable.refresh(); }}
-                                                                    okText="Yes"
-                                                                    cancelText="No"
-                                                                    okButtonProps={{ danger: true }}
-                                                                >
-                                                                    <Button
-                                                                        type="text"
-                                                                        icon={<DeleteOutlined className="text-gray-400 hover:text-red-500" />}
-                                                                    />
-                                                                </Popconfirm>
-                                                            </Tooltip>
-                                                        </Space>
-                                                    ),
-                                                }
-                                            ]}
-                                        />
-                                    </div>
+                                    <Table
+                                        size="small"
+                                        loading={investorModalTable.loading}
+                                        dataSource={investorModalTable.data}
+                                        rowKey="id"
+                                        pagination={investorModalTable.paginationConfig}
+                                        onChange={investorModalTable.handleTableChange}
+                                        columns={[
+                                            {
+                                                title: "Name",
+                                                dataIndex: "name",
+                                                key: "name",
+                                                sorter: true,
+                                                render: (text) => <span className="font-semibold text-[#141414]">{text}</span>
+                                            },
+                                            {
+                                                title: "Action",
+                                                key: "actions",
+                                                width: 130,
+                                                align: 'right',
+                                                render: (_, record) => (
+                                                    <div className="flex items-center justify-end gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            className="ld-cfg-action-link"
+                                                            onClick={() => handleInvestorEdit(record)}
+                                                        >
+                                                            <EditOutlined style={{ fontSize: 12 }} />
+                                                            <span>Edit</span>
+                                                        </button>
+                                                        <span className="text-[#e0e0e0]">|</span>
+                                                        <Popconfirm
+                                                            title="Delete context?"
+                                                            description="Parameters linked to this context will also be deleted."
+                                                            onConfirm={async () => { await handleInvestorDelete(record.id); investorModalTable.refresh(); }}
+                                                            okText="Yes"
+                                                            cancelText="No"
+                                                            okButtonProps={{ danger: true }}
+                                                        >
+                                                            <button
+                                                                type="button"
+                                                                className="ld-cfg-action-link ld-cfg-action-link--danger"
+                                                            >
+                                                                <DeleteOutlined style={{ fontSize: 12 }} />
+                                                                <span>Delete</span>
+                                                            </button>
+                                                        </Popconfirm>
+                                                    </div>
+                                                ),
+                                            }
+                                        ]}
+                                    />
                                 </>
                             )
                         },
                         {
                             key: "types",
                             label: (
-                                <span className="flex items-center gap-2">
+                                <span className="flex items-center gap-1.5 text-xs font-semibold">
                                     <TagsOutlined /> Guideline Types
                                 </span>
                             ),
                             children: (
                                 <>
-                                    <div className="mb-6 mt-4">
-                                        <div className="bg-blue-50/50 p-5 rounded-xl border border-blue-100">
-                                            <span className="text-sm tracking-wide uppercase text-blue-600 font-bold mb-3 block">
+                                    <div className="mb-4 mt-2">
+                                        <div className="bg-[#f8fafc] p-3.5 rounded-lg border border-[#e0e0e0]">
+                                            <span className="text-[11px] tracking-wide uppercase text-[#1a729d] font-bold mb-2 block">
                                                 {editingGType ? "Edit Guideline Type" : "Add New Guideline Type"}
                                             </span>
                                             <Form
@@ -1105,14 +1268,14 @@ const ConfigParametersPage = () => {
                                                     rules={[{ required: true, message: 'Name is required' }]}
                                                     className="flex-grow m-0"
                                                 >
-                                                    <Input placeholder="Type Name (e.g. DSCR)" className="h-10 rounded-lg" />
+                                                    <Input placeholder="Type Name (e.g. DSCR)" />
                                                 </Form.Item>
                                                 <div className="flex gap-2">
-                                                    <Button type="primary" htmlType="submit" loading={gTypeSubmitting} className="h-10 px-6 rounded-lg font-medium shadow-sm bg-purple-600 hover:bg-purple-700 border-none">
+                                                    <Button type="primary" htmlType="submit" loading={gTypeSubmitting}>
                                                         {editingGType ? "Update" : "Add"}
                                                     </Button>
                                                     {editingGType && (
-                                                        <Button onClick={handleGTypeFormCancel} className="h-10 px-4 rounded-lg">
+                                                        <Button onClick={handleGTypeFormCancel}>
                                                             Cancel
                                                         </Button>
                                                     )}
@@ -1121,10 +1284,10 @@ const ConfigParametersPage = () => {
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between mb-3 mt-8 gap-3">
+                                    <div className="flex items-center justify-between mb-2.5 mt-4 gap-3">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-sm tracking-wide uppercase text-gray-500 font-bold">Existing Types</span>
-                                            <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full text-xs font-semibold">{gTypeModalTable.total} Total</span>
+                                            <span className="text-[11px] tracking-wide uppercase text-gray-500 font-bold">Existing Types</span>
+                                            <span className="ld-cfg-tag">{gTypeModalTable.total} Total</span>
                                         </div>
                                         <Input
                                             placeholder="Search types..."
@@ -1132,66 +1295,64 @@ const ConfigParametersPage = () => {
                                             value={gTypeModalTable.searchText}
                                             onChange={(e) => gTypeModalTable.setSearchText(e.target.value)}
                                             allowClear
-                                            className="w-56 rounded-lg"
+                                            className="w-52 ld-cfg-search-box"
                                         />
                                     </div>
 
-                                    <div className="border border-gray-100 rounded-xl overflow-hidden">
-                                        <Table
-                                            size="middle"
-                                            dataSource={gTypeModalTable.data}
-                                            rowKey="id"
-                                            pagination={gTypeModalTable.paginationConfig}
-                                            onChange={gTypeModalTable.handleTableChange}
-                                            className="border-0"
-                                            loading={gTypeModalTable.loading}
-                                            columns={[
-                                                {
-                                                    title: "Type",
-                                                    dataIndex: "name",
-                                                    key: "name",
-                                                    sorter: true,
-                                                    render: (_, record) => (
-                                                        <Space>
-                                                            <Tag color={record.color || "blue"} className="rounded-full px-3">{record.name}</Tag>
-                                                        </Space>
-                                                    )
-                                                },
-                                                {
-                                                    title: "Actions",
-                                                    key: "actions",
-                                                    width: 120,
-                                                    align: 'right',
-                                                    render: (_, record) => (
-                                                        <Space size="small">
-                                                            <Tooltip title="Edit Type">
-                                                                <Button
-                                                                    type="text"
-                                                                    icon={<EditOutlined className="text-gray-400 hover:text-blue-500" />}
-                                                                    onClick={() => handleGTypeEdit(record)}
-                                                                />
-                                                            </Tooltip>
-                                                            <Tooltip title="Delete Type">
-                                                                <Popconfirm
-                                                                    title="Delete type?"
-                                                                    description="Cannot delete if types are linked to parameters."
-                                                                    onConfirm={async () => { await handleGTypeDelete(record.id); gTypeModalTable.refresh(); }}
-                                                                    okText="Yes"
-                                                                    cancelText="No"
-                                                                    okButtonProps={{ danger: true }}
-                                                                >
-                                                                    <Button
-                                                                        type="text"
-                                                                        icon={<DeleteOutlined className="text-gray-400 hover:text-red-500" />}
-                                                                    />
-                                                                </Popconfirm>
-                                                            </Tooltip>
-                                                        </Space>
-                                                    ),
-                                                }
-                                            ]}
-                                        />
-                                    </div>
+                                    <Table
+                                        size="small"
+                                        dataSource={gTypeModalTable.data}
+                                        rowKey="id"
+                                        pagination={gTypeModalTable.paginationConfig}
+                                        onChange={gTypeModalTable.handleTableChange}
+                                        loading={gTypeModalTable.loading}
+                                        columns={[
+                                            {
+                                                title: "Type",
+                                                dataIndex: "name",
+                                                key: "name",
+                                                sorter: true,
+                                                render: (_, record) => (
+                                                    <Tag color={record.color || "blue"} className="ld-cfg-type-tag">{record.name}</Tag>
+                                                )
+                                            },
+                                            {
+                                                title: "Action",
+                                                key: "actions",
+                                                width: 130,
+                                                align: 'right',
+                                                render: (_, record) => (
+                                                    <div className="flex items-center justify-end gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            className="ld-cfg-action-link"
+                                                            onClick={() => handleGTypeEdit(record)}
+                                                        >
+                                                            <EditOutlined style={{ fontSize: 12 }} />
+                                                            <span>Edit</span>
+                                                        </button>
+                                                        <span className="text-[#e0e0e0]">|</span>
+                                                        <Popconfirm
+                                                            title="Delete type?"
+                                                            description="Cannot delete if types are linked to parameters."
+                                                            onConfirm={async () => { await handleGTypeDelete(record.id); gTypeModalTable.refresh(); }}
+                                                            okText="Yes"
+                                                            cancelText="No"
+                                                            okButtonProps={{ danger: true }}
+                                                        >
+                                                            <button
+                                                                type="button"
+                                                                className="ld-cfg-action-link ld-cfg-action-link--danger"
+                                                            >
+                                                                <DeleteOutlined style={{ fontSize: 12 }} />
+                                                                <span>Delete</span>
+                                                            </button>
+                                                        </Popconfirm>
+                                                    </div>
+                                                ),
+                                            }
+                                        ]}
+                                    />
                                 </>
                             )
                         }
@@ -1404,7 +1565,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
             key: "parameter",
             sorter: true,
             filterOptions: parameterFilters.map(f => f.value),
-            render: (text) => <span className="font-semibold text-gray-800 text-sm">{text}</span>
+            render: (text) => <span className="font-semibold text-[#141414]">{text}</span>
         },
         {
             title: "Category",
@@ -1413,7 +1574,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
             sorter: true,
             filterOptions: categoryFilters.map(f => f.value),
             render: (text) => (
-                <Tag color="processing" className="text-[11px] px-2 rounded-full border-transparent bg-blue-50 text-blue-600">
+                <Tag className="ld-cfg-tag">
                     {text}
                 </Tag>
             )
@@ -1424,7 +1585,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
             key: "subcategory",
             sorter: true,
             filterOptions: subcategoryFilters.map(f => f.value),
-            render: (text) => <span className="text-[11px] text-gray-500">{text || "—"}</span>
+            render: (text) => <span className="text-[rgba(48,48,48,0.85)]">{text || "—"}</span>
         },
         {
             title: "Guideline Type",
@@ -1439,12 +1600,12 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                     displayTypes = guidelineTypes.map(t => t.name);
                 }
                 return (
-                    <Space size={[0, 4]} wrap>
+                    <Space size={[4, 4]} wrap>
                         {displayTypes.map(t => (
                             <Tag
                                 key={t}
                                 color={guidelineTypeColorMap[t] || "default"}
-                                className="text-[10px] px-2 rounded-full border-transparent m-0"
+                                className="ld-cfg-type-tag"
                             >
                                 {t}
                             </Tag>
@@ -1458,19 +1619,15 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
     return (
         <Modal
             title={
-                <div className="relative overflow-hidden -mx-6 -mt-5 mb-4 px-6 py-5 bg-gradient-to-r from-slate-50 to-blue-50/30 border-b border-gray-100">
-                    <div className="relative z-10">
-                        <div className="flex items-center gap-3 text-slate-800 text-xl font-bold tracking-tight">
-                            <div className="flex flex-col">
-                                <span>Import from General Parameters</span>
-                                <span className="text-slate-400 text-xs font-medium uppercase tracking-widest mt-0.5">
-                                    Selected Investor: <span className="text-blue-600 font-bold">{investorName}</span>
-                                </span>
-                            </div>
+                <div className="flex items-center justify-between gap-3">
+                    <div>
+                        <div className="ld-font-jura text-[16px] font-bold text-[#141414]">
+                            Import from General Parameters
+                        </div>
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mt-0.5">
+                            Target Investor: <span className="text-[#1a729d]">{investorName}</span>
                         </div>
                     </div>
-                    {/* Decorative element */}
-                    <div className="absolute top-[-20px] right-[-20px] w-32 h-32 bg-blue-100/20 rounded-full blur-3xl"></div>
                 </div>
             }
             open={open}
@@ -1478,70 +1635,60 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
             onOk={handleImportParams}
             okText={`Import ${selectedParamIds.length} Selected`}
             okButtonProps={{
-                className: "bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl font-bold shadow-lg shadow-blue-100 h-12 px-10 border-none transition-all",
                 loading: importLoading,
                 disabled: selectedParamIds.length === 0,
-            }}
-            cancelButtonProps={{
-                className: "rounded-xl h-12 px-8 border-gray-200 font-semibold hover:border-blue-300 hover:text-blue-600 transition-all"
             }}
             centered
             destroyOnClose
             maskClosable={false}
-            width="92vw"
-            className="premium-modal"
-            style={{ maxWidth: '1600px', top: 20 }}
-            styles={{ body: { padding: '0 24px 20px 24px' } }}
+            width="90vw"
+            className="ld-cfg-modal"
+            style={{ maxWidth: '1440px', top: 20 }}
+            styles={{ body: { paddingTop: 12 } }}
         >
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-3">
                 {/* Search and Selection Control Bar */}
-                <div className="bg-white p-2 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 transition-all hover:shadow-md">
-                    <div className="flex-1 w-full md:max-w-md">
-                        <SearchInput
-                            placeholder="Find parameters to import..."
-                            onSearch={setImportSearchText}
-                            className="h-12 rounded-xl bg-slate-50 border-transparent focus:bg-white hover:bg-slate-100/50 transition-all pl-5 w-full font-medium"
-                        />
-                    </div>
+                <div className="ld-cfg-import-toolbar">
+                    <SearchInput
+                        placeholder="Find parameters to import..."
+                        onSearch={setImportSearchText}
+                        className="ld-cfg-search-box"
+                    />
 
-                    <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                         <Button
+                            type="default"
                             icon={<PlusOutlined />}
                             onClick={handleOpenAddGeneral}
-                            className="h-11 rounded-xl bg-blue-50 text-blue-600 border-blue-100 hover:bg-blue-100 font-bold px-5 transition-all"
                         >
                             General Parameter
                         </Button>
 
-                        <div className="flex items-center bg-slate-50 px-5 py-2.5 rounded-xl border border-slate-100 shadow-inner group">
+                        <div className="ld-cfg-selection-pill">
                             <Checkbox
                                 indeterminate={selectedParamIds.length > 0 && selectedParamIds.length < generalTotal}
                                 checked={generalTotal > 0 && selectedParamIds.length === generalTotal}
                                 onChange={e => handleSelectAll(e.target.checked)}
-                                className="custom-checkbox pointer-events-auto"
                                 disabled={fetchingIds}
                             >
-                                <span className="text-slate-600 font-bold ml-1 text-sm whitespace-nowrap">
-                                    {fetchingIds ? <ReloadOutlined spin className="mr-2 text-blue-500" /> : null}
+                                <span className="text-[#141414] font-semibold text-xs whitespace-nowrap">
+                                    {fetchingIds ? <ReloadOutlined spin className="mr-1.5 text-[#1a729d]" /> : null}
                                     Select All ({generalTotal})
                                 </span>
                             </Checkbox>
 
-                            <Divider type="vertical" className="mx-4 h-6 border-slate-200" />
+                            <Divider type="vertical" className="mx-1 h-4 border-[#e0e0e0]" />
 
-                            <div className="flex items-baseline gap-1.5 px-1">
-                                <span className={`text-xl font-black transition-all ${selectedParamIds.length > 0 ? 'text-blue-600 scale-110' : 'text-slate-300'}`}>
-                                    {selectedParamIds.length}
-                                </span>
-                                <span className="text-slate-400 text-[9px] uppercase font-black tracking-[0.15em]">Selected</span>
-                            </div>
+                            <span className="text-xs font-bold text-[#1a729d]">
+                                {selectedParamIds.length} selected
+                            </span>
                         </div>
 
                         {selectedParamIds.length > 0 && (
                             <Button
                                 type="text"
+                                danger
                                 onClick={() => setSelectedParamIds([])}
-                                className="text-slate-400 hover:text-red-500 hover:bg-red-50 font-bold px-4 rounded-xl transition-all h-11"
                             >
                                 Clear
                             </Button>
@@ -1550,7 +1697,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                 </div>
 
                 {/* Parameter list */}
-                <div className="relative border border-slate-100 rounded-2xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white group">
+                <div className="relative">
                     <OptimizedTable
                         tableId="config_import_parameters"
                         columns={importColumns}
@@ -1565,25 +1712,21 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                             selectedRowKeys: selectedParamIds,
                             onChange: (keys) => setSelectedParamIds(keys),
                             preserveSelectedRowKeys: true,
-                            columnWidth: 60
+                            columnWidth: 50
                         }}
-                        scroll={{ y: scrollY }}
-                        size="middle"
+                        scroll={{ x: "max-content", y: scrollY }}
                         rowClassName={(record) => {
                             const isSelected = selectedParamIds.includes(record.id);
-                            return `cursor-pointer transition-all duration-200 ${isSelected
-                                ? "bg-blue-50/80 hover:bg-blue-100/80"
-                                : "hover:bg-slate-50/80"
-                                }`;
+                            return isSelected ? "bg-[#e9f6fc]" : "";
                         }}
                     />
 
                     {/* Footer Progress Overlay (for large selections) */}
                     {fetchingIds && (
-                        <div className="absolute inset-x-0 bottom-0 top-0 bg-white/40 backdrop-blur-[1px] z-10 flex items-center justify-center">
-                            <div className="bg-white p-5 rounded-2xl shadow-xl border border-blue-50 flex items-center gap-4">
-                                <ReloadOutlined spin className="text-blue-600 text-xl" />
-                                <span className="text-slate-700 font-bold">Synchronizing selection...</span>
+                        <div className="absolute inset-0 bg-white/60 z-10 flex items-center justify-center rounded-lg">
+                            <div className="bg-white px-4 py-3 rounded-lg shadow-md border border-[#e0e0e0] flex items-center gap-3">
+                                <ReloadOutlined spin className="text-[#1a729d] text-base" />
+                                <span className="text-[#141414] text-xs font-semibold">Synchronizing selection...</span>
                             </div>
                         </div>
                     )}
@@ -1593,8 +1736,8 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
             {/* Add General Parameter Modal */}
             <Modal
                 title={
-                    <div className="flex items-center gap-2 text-gray-800 text-lg font-semibold">
-                        <PlusOutlined className="text-blue-500" />
+                    <div className="flex items-center gap-2 ld-font-jura text-[16px] font-bold text-[#141414]">
+                        <PlusOutlined className="text-[#1a729d]" />
                         Add New General Parameter
                     </div>
                 }
@@ -1609,71 +1752,67 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                 destroyOnClose
                 centered
                 maskClosable={false}
-                width={650}
-                className="parameter-modal"
+                width={620}
+                className="ld-cfg-modal"
                 okButtonProps={{
-                    className: "bg-blue-600 rounded-lg font-medium shadow-sm h-10 px-6",
                     loading: activeTab === "bulk" && bulkUploading,
                     disabled: activeTab === "bulk" && !excelFile
                 }}
-                cancelButtonProps={{ className: "rounded-lg h-10 px-6" }}
             >
                 <Tabs
                     activeKey={activeTab}
                     onChange={(key) => setActiveTab(key)}
-                    className="mt-2"
+                    className="mt-1"
                     items={[
                         {
                             key: "single",
-                            label: (
-                                <span className="font-semibold px-2">Single Parameter</span>
-                            ),
+                            label: <span className="font-semibold text-xs">Single Parameter</span>,
                             children: (
                                 <Form
                                     form={generalForm}
                                     layout="vertical"
-                                    className="mt-4"
+                                    className="mt-2"
                                     requiredMark={false}
                                 >
                                     <Form.Item
                                         name="parameter"
-                                        label={<span className="font-medium text-gray-700">Parameter Name</span>}
+                                        label="Parameter Name"
                                         rules={[{ required: true, message: "Please enter parameter name" }]}
                                     >
-                                        <Input placeholder="e.g. Credit Score Requirements" className="h-11 rounded-lg bg-gray-50 focus:bg-white hover:bg-white" />
+                                        <Input placeholder="e.g. Credit Score Requirements" />
                                     </Form.Item>
 
-                                    <div className="grid grid-cols-2 gap-5 mt-2">
+                                    <div className="grid grid-cols-2 gap-4 mt-1">
                                         <Form.Item
                                             name="category"
-                                            label={<span className="font-medium text-gray-700">Category</span>}
+                                            label="Category"
                                             rules={[{ required: true, message: "Please enter category" }]}
                                         >
-                                            <Input placeholder="e.g. Credit / Housing" className="h-11 rounded-lg bg-gray-50 focus:bg-white hover:bg-white" />
+                                            <Input placeholder="e.g. Credit / Housing" />
                                         </Form.Item>
 
                                         <Form.Item
                                             name="subcategory"
-                                            label={<span className="font-medium text-gray-700">Subcategory</span>}
+                                            label="Subcategory"
                                             initialValue="Feature Eligibility"
                                         >
-                                            <Input placeholder="Optional" className="h-11 rounded-lg bg-gray-50 focus:bg-white hover:bg-white" />
+                                            <Input placeholder="Optional" />
                                         </Form.Item>
                                     </div>
 
                                     <Form.Item
                                         name="guideline_type"
-                                        label={<span className="font-medium text-gray-700">Guideline Compatibility</span>}
+                                        label="Guideline Compatibility"
                                         rules={[{ required: true, message: "Please select at least one guideline type" }]}
-                                        className="mt-2 mb-0"
+                                        className="mt-1 mb-0"
                                     >
                                         <Checkbox.Group
-                                            className="w-full bg-gray-50 p-4 rounded-xl border border-gray-100"
+                                            className="w-full bg-[#f8fafc] p-3 rounded-lg border border-[#e0e0e0]"
                                         >
-                                            <div className="flex gap-6 flex-wrap">
+                                            <div className="flex gap-5 flex-wrap">
                                                 {guidelineTypes.map(type => (
                                                     <Checkbox key={type.id} value={type.name}>
-                                                        <span className="text-gray-700 font-medium ml-1">{type.name}</span>
+                                                        <span className="text-[#141414] text-xs font-medium">{type.name}</span>
                                                     </Checkbox>
                                                 ))}
                                             </div>
@@ -1684,21 +1823,19 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                         },
                         {
                             key: "bulk",
-                            label: (
-                                <span className="font-semibold px-2">Bulk Import</span>
-                            ),
+                            label: <span className="font-semibold text-xs">Bulk Import</span>,
                             children: (
-                                <div className="mt-4 flex flex-col gap-5">
-                                    <div className="bg-blue-50/60 p-4 rounded-2xl border border-blue-100 text-slate-700">
-                                        <h4 className="font-bold text-blue-800 text-sm mb-2 flex items-center gap-1.5">
-                                            <FileExcelOutlined className="text-base" /> File Requirements
+                                <div className="mt-2 flex flex-col gap-4">
+                                    <div className="bg-[#e9f6fc] p-3.5 rounded-lg border border-[#24a1dd]/30 text-[#141414]">
+                                        <h4 className="font-bold text-[#1a729d] text-xs uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                            <FileExcelOutlined /> File Requirements
                                         </h4>
-                                        <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600 font-medium">
+                                        <ul className="list-disc pl-5 space-y-1 text-xs text-[rgba(48,48,48,0.85)] mb-0">
                                             <li>File format must be <strong>.xlsx</strong> or <strong>.xls</strong>.</li>
                                             <li>The first 4 columns must follow this exact order:</li>
-                                            <div className="flex gap-2 my-2 flex-wrap">
+                                            <div className="flex gap-1.5 my-1.5 flex-wrap">
                                                 {["parameters", "Category", "sub-Catagories", "guideline type"].map((h, i) => (
-                                                    <Tag key={h} className="bg-white border-slate-200 px-2 py-0.5 rounded text-xs font-semibold text-slate-700">
+                                                    <Tag key={h} className="ld-cfg-tag">
                                                         Col {i + 1}: {h}
                                                     </Tag>
                                                 ))}
@@ -1707,20 +1844,20 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                                         </ul>
                                     </div>
 
-                                    <div className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-2xl p-8 bg-slate-50 hover:bg-slate-50/50 transition-all cursor-pointer relative group min-h-[180px]">
+                                    <div className="ld-cfg-dropzone">
                                         <input
                                             type="file"
                                             accept=".xlsx, .xls"
                                             onChange={handleExcelFileChange}
                                             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                                         />
-                                        <div className="text-center flex flex-col items-center gap-3">
+                                        <div className="text-center flex flex-col items-center gap-2">
                                             {excelFile ? (
                                                 <>
-                                                    <FileExcelOutlined className="text-5xl text-green-500 animate-bounce" />
+                                                    <FileExcelOutlined className="text-4xl text-[#16a34a]" />
                                                     <div className="flex flex-col items-center">
-                                                        <span className="font-bold text-slate-800 text-sm">{excelFile.name}</span>
-                                                        <span className="text-xs text-slate-400 mt-0.5">{(excelFile.size / 1024).toFixed(1)} KB</span>
+                                                        <span className="font-semibold text-[#141414] text-xs">{excelFile.name}</span>
+                                                        <span className="text-[11px] text-gray-500 mt-0.5">{(excelFile.size / 1024).toFixed(1)} KB</span>
                                                         <Button
                                                             type="text"
                                                             danger
@@ -1729,7 +1866,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                                                                 e.stopPropagation();
                                                                 setExcelFile(null);
                                                             }}
-                                                            className="mt-3 font-semibold hover:bg-red-50 px-3 rounded-lg z-20"
+                                                            className="mt-2 z-20"
                                                         >
                                                             Remove File
                                                         </Button>
@@ -1737,10 +1874,10 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
                                                 </>
                                             ) : (
                                                 <>
-                                                    <InboxOutlined className="text-5xl text-slate-400 group-hover:text-blue-500 transition-colors" />
+                                                    <InboxOutlined className="text-4xl text-[#1a729d]" />
                                                     <div className="flex flex-col">
-                                                        <span className="font-bold text-slate-700 text-sm">Click or drag Excel file here</span>
-                                                        <span className="text-xs text-slate-400 mt-1 font-medium">Supports .xlsx, .xls up to 10MB</span>
+                                                        <span className="font-semibold text-[#141414] text-xs">Click or drag Excel file here</span>
+                                                        <span className="text-[11px] text-gray-500 mt-0.5">Supports .xlsx, .xls up to 10MB</span>
                                                     </div>
                                                 </>
                                             )}
@@ -1757,7 +1894,7 @@ const ImportGeneralParamsModal = memo(({ open, onClose, investorId, investorName
 });
 
 // Sub-component to isolate search state and prevent re-rendering the whole page on every keystroke
-const SearchInput = memo(({ onSearch, value = "", placeholder = "Search parameters or categories...", className = "h-11 rounded-xl bg-gray-50 border-transparent focus:bg-white hover:bg-white transition-all duration-200 pl-4" }) => {
+const SearchInput = memo(forwardRef(({ onSearch, value = "", placeholder = "Search... (Ctrl+F)", className = "ld-cfg-search-box" }, ref) => {
     const [innerValue, setInnerValue] = useState(value);
 
     // Sync inner value with external value prop (e.g. for reset)
@@ -1773,15 +1910,16 @@ const SearchInput = memo(({ onSearch, value = "", placeholder = "Search paramete
 
     return (
         <Input
+            ref={ref}
             placeholder={placeholder}
-            prefix={<SearchOutlined className="text-gray-400 mr-2" />}
+            prefix={<SearchOutlined className="text-[rgba(48,48,48,0.55)]" />}
             value={innerValue}
             onChange={handleChange}
             allowClear
             className={className}
         />
     );
-});
+}));
 
 // Memoized Table to prevent re-renders unless data or columns actually change
 const OptimizedTable = memo(({
@@ -1791,9 +1929,9 @@ const OptimizedTable = memo(({
     columns,
     pagination,
     scroll,
-    className = "custom-table",
+    className = "responsive-table",
     rowSelection = null,
-    size = "large",
+    size,
     onChange,
     total,
     current,
@@ -1807,7 +1945,6 @@ const OptimizedTable = memo(({
         current: current,
         pageSize: pageSize,
         showSizeChanger: true,
-        className: (pagination?.className || "px-6 pb-2")
     };
 
     return (
@@ -1821,15 +1958,15 @@ const OptimizedTable = memo(({
             onChange={onChange}
             externalFilters={externalFilters}
             className={className}
-            rowClassName={rowClassName || (() => "hover:bg-blue-50/30 transition-colors cursor-pointer")}
+            rowClassName={rowClassName}
             scroll={scroll}
             rowSelection={rowSelection}
             size={size}
             locale={{
                 emptyText: (
-                    <div className="py-12 text-center">
-                        <DatabaseOutlined className="text-4xl text-gray-200 mb-3" />
-                        <p className="text-gray-400 font-medium">No records found</p>
+                    <div className="py-10 text-center">
+                        <DatabaseOutlined className="text-3xl text-gray-300 mb-2" />
+                        <p className="text-gray-400 text-xs font-medium m-0">No records found</p>
                     </div>
                 )
             }}

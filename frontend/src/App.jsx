@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import MainLayout from "./components/Layout/MainLayout";
 import { PromptProvider } from "./context/PromptContext";
@@ -22,27 +22,8 @@ const ManagementPage = lazy(() => import("./pages/Management/ManagementPage"));
 const ConfigParametersPage = lazy(() => import("./pages/Settings/ConfigParametersPage"));
 const SSOPage = lazy(() => import("./pages/Auth/SSOPage"));
 
-// Admin Route Component
-const AdminRoute = ({ children }) => {
-  const { user, loading, isAdmin } = useAuth();
-
-  if (loading) {
-    return <LoadingFallback />;
-  }
-
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (!isAdmin) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return <MainLayout>{children}</MainLayout>;
-};
-
-// Protected Route Component
-const ProtectedRoute = ({ children }) => {
+// Persistent layout for authenticated routes so MainLayout stays mounted across page transitions
+const ProtectedLayout = () => {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -53,7 +34,24 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
-  return <MainLayout>{children}</MainLayout>;
+  return (
+    <MainLayout>
+      <Suspense fallback={<LoadingFallback embedded />}>
+        <Outlet />
+      </Suspense>
+    </MainLayout>
+  );
+};
+
+// Admin guard rendered inside ProtectedLayout
+const AdminGuard = () => {
+  const { isAdmin } = useAuth();
+
+  if (!isAdmin) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <Outlet />;
 };
 
 // Public Route Component (redirect if logged in)
@@ -73,129 +71,72 @@ const PublicRoute = ({ children }) => {
 
 function AppRoutes() {
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      <Routes>
-        {/* Public Routes */}
-        <Route
-          path="/login"
-          element={
+    <Routes>
+      {/* Public Routes */}
+      <Route
+        path="/login"
+        element={
+          <Suspense fallback={<LoadingFallback />}>
             <PublicRoute>
               <LoginPage />
             </PublicRoute>
-          }
-        />
-        <Route
-          path="/register"
-          element={
+          </Suspense>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <Suspense fallback={<LoadingFallback />}>
             <PublicRoute>
               <RegisterPage />
             </PublicRoute>
-          }
-        />
-        <Route
-          path="/forgot-password"
-          element={
+          </Suspense>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <Suspense fallback={<LoadingFallback />}>
             <PublicRoute>
               <ForgotPasswordPage />
             </PublicRoute>
-          }
-        />
-        <Route
-          path="/sso"
-          element={
+          </Suspense>
+        }
+      />
+      <Route
+        path="/sso"
+        element={
+          <Suspense fallback={<LoadingFallback />}>
             <PublicRoute>
               <SSOPage />
             </PublicRoute>
-          }
-        />
+          </Suspense>
+        }
+      />
 
-        {/* Protected Routes */}
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/ingest"
-          element={
-            <ProtectedRoute>
-              <IngestPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/compare"
-          element={
-            <ProtectedRoute>
-              <ComparePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
+      {/* Protected Routes sharing persistent MainLayout */}
+      <Route element={<ProtectedLayout />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/ingest" element={<IngestPage />} />
+        <Route path="/compare" element={<ComparePage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/prompts" element={<PromptsPage />} />
+        <Route path="/ingestion-prompt" element={<IngestionPromptPage />} />
+        <Route path="/comparison-prompt" element={<ComparisonPromptPage />} />
 
-          path="/settings"
-          element={
-            <ProtectedRoute>
-              <SettingsPage />
-            </ProtectedRoute>
-          }
-        />
+        {/* Admin Routes */}
+        <Route element={<AdminGuard />}>
+          <Route path="/management" element={<ManagementPage />} />
+          <Route path="/config-parameters" element={<ConfigParametersPage />} />
+        </Route>
+      </Route>
 
-        <Route
-          path="/management"
-          element={
-            <AdminRoute>
-              <ManagementPage />
-            </AdminRoute>
-          }
-        />
+      {/* Redirect root to dashboard */}
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-        <Route
-          path="/config-parameters"
-          element={
-            <AdminRoute>
-              <ConfigParametersPage />
-            </AdminRoute>
-          }
-        />
-
-        <Route
-          path="/prompts"
-          element={
-            <ProtectedRoute>
-              <PromptsPage />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/ingestion-prompt"
-          element={
-            <ProtectedRoute>
-              <IngestionPromptPage />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/comparison-prompt"
-          element={
-            <ProtectedRoute>
-              <ComparisonPromptPage />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Redirect root to dashboard */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-
-        {/* 404 */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-    </Suspense>
+      {/* 404 */}
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
   );
 }
 

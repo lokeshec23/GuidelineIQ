@@ -16,24 +16,68 @@ import {
 } from "../common/LucideIcons";
 import "./MainLayout.css";
 
+const ROUTE_ORDER = {
+  "/dashboard": 0,
+  "/ingest": 1,
+  "/compare": 2,
+  "/config-parameters": 3,
+  "/management": 4,
+  "/prompts": 5,
+  "/ingestion-prompt": 6,
+  "/comparison-prompt": 7,
+  "/settings": 8,
+};
+
+const getRouteOrder = (pathname) => {
+  if (pathname in ROUTE_ORDER) return ROUTE_ORDER[pathname];
+  const matched = Object.keys(ROUTE_ORDER).find((key) =>
+    pathname.startsWith(`${key}/`)
+  );
+  return matched ? ROUTE_ORDER[matched] : -1;
+};
+
 const MainLayout = ({ children }) => {
   const { user, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const mainContentRef = React.useRef(null);
   const [collapsed, setCollapsed] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [routeTransition, setRouteTransition] = useState({
+    pathname: location.pathname,
+    direction: "none",
+    transitionKey: 0,
+    animating: false,
+  });
+
+  if (location.pathname !== routeTransition.pathname) {
+    const prevOrder = getRouteOrder(routeTransition.pathname);
+    const nextOrder = getRouteOrder(location.pathname);
+    let nextDirection = "right";
+    if (prevOrder !== -1 && nextOrder !== -1) {
+      nextDirection = nextOrder > prevOrder ? "right" : "left";
+    } else if (nextOrder !== -1 && prevOrder === -1) {
+      nextDirection = "left";
+    }
+    setRouteTransition({
+      pathname: location.pathname,
+      direction: nextDirection,
+      transitionKey: routeTransition.transitionKey + 1,
+      animating: true,
+    });
+  }
+
+  React.useEffect(() => {
+    if (mainContentRef.current) {
+      mainContentRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
 
   const pageTitles = {
     "/dashboard": { title: "", subtitle: "" }, // Rendered inside DashboardPage (Ratelock style)
-    "/ingest": {
-      title: "Ingest Guidelines",
-      subtitle: "Extract structured data from guideline documents",
-    },
-    "/compare": {
-      title: "Compare Guidelines",
-      subtitle: "Compare different versions or different investors guidelines",
-    },
+    "/ingest": { title: "", subtitle: "" }, // Rendered inside IngestPage (Ratelock style)
+    "/compare": { title: "", subtitle: "" }, // Rendered inside ComparePage (Ratelock style)
     "/prompts": {
       title: "Prompts",
       subtitle: "Manage system and user prompts",
@@ -46,14 +90,8 @@ const MainLayout = ({ children }) => {
       title: "Comparison Prompt",
       subtitle: "Configure comparison instructions",
     },
-    "/management": {
-      title: "User Management",
-      subtitle: "Manage system users and their permissions",
-    },
-    "/config-parameters": {
-      title: "Config Parameters",
-      subtitle: "Manage target extraction fields and validation rules",
-    },
+    "/management": { title: "", subtitle: "" }, // Rendered inside ManagementPage (Ratelock style)
+    "/config-parameters": { title: "", subtitle: "" }, // Rendered inside ConfigParametersPage (Ratelock style)
     "/settings": {
       title: "Settings",
       subtitle: "General application configuration",
@@ -313,25 +351,42 @@ const MainLayout = ({ children }) => {
 
       {/* MAIN CONTENT (Ratelock .ld-app-shell-content) */}
       <main
+        ref={mainContentRef}
         className="ld-app-shell-content"
         style={{
           marginLeft: isMobile ? 0 : sidebarWidth,
           width: isMobile ? "100vw" : `calc(100vw - ${sidebarWidth}px)`,
         }}
       >
-        {currentPage.title && (
-          <div className="mb-5">
-            <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[#141414] m-0">
-              {currentPage.title}
-            </h2>
-            {currentPage.subtitle && (
-              <p className="text-[12px] text-[rgba(48,48,48,0.75)] mt-0.5 mb-0">
-                {currentPage.subtitle}
-              </p>
-            )}
-          </div>
-        )}
-        {children}
+        <div
+          key={routeTransition.transitionKey}
+          className={`ld-page-transition ${
+            routeTransition.animating && routeTransition.direction !== "none"
+              ? `ld-page-transition--${routeTransition.direction}`
+              : ""
+          }`}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) {
+              setRouteTransition((prev) =>
+                prev.animating ? { ...prev, animating: false } : prev
+              );
+            }
+          }}
+        >
+          {currentPage.title && (
+            <div className="mb-5">
+              <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[#141414] m-0">
+                {currentPage.title}
+              </h2>
+              {currentPage.subtitle && (
+                <p className="text-[12px] text-[rgba(48,48,48,0.75)] mt-0.5 mb-0">
+                  {currentPage.subtitle}
+                </p>
+              )}
+            </div>
+          )}
+          {children}
+        </div>
       </main>
     </div>
   );

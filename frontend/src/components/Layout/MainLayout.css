@@ -150,3 +150,49 @@
   padding: 20px 24px;
   transition: margin-left 0.25s cubic-bezier(0.2, 0, 0, 1), width 0.25s cubic-bezier(0.2, 0, 0, 1);
 }
+
+/* Ratelock-style directional page transition */
+.ld-page-transition {
+  width: 100%;
+  min-height: 100%;
+}
+
+.ld-page-transition--right {
+  animation: ldPageSlideFromRight 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+  will-change: transform, opacity;
+}
+
+.ld-page-transition--left {
+  animation: ldPageSlideFromLeft 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes ldPageSlideFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(24%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ldPageSlideFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-page-transition--right,
+  .ld-page-transition--left {
+    animation: none;
+    will-change: auto;
+  }
+}

@@ -1,0 +1,292 @@
+/* ===== RateLock-Inspired Layout for User Management ===== */
+.ld-management-page {
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  gap: 14px;
+  width: 100%;
+  font-family: "Creato Display", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* RateLock Top Page Header Row */
+.ld-mgmt-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ld-mgmt-access-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f3f4f6;
+  color: rgba(48, 48, 48, 0.85);
+  border: 1px solid #e0e0e0;
+}
+
+.ld-mgmt-access-badge--super {
+  background: #e9f6fc;
+  color: #1a729d;
+  border-color: rgba(36, 161, 221, 0.4);
+}
+
+/* RateLock KPI Stat Cards Row */
+.ld-mgmt-stat-cards-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.ld-mgmt-stat-card {
+  position: relative;
+  min-width: 185px;
+  flex: 1 1 185px;
+  max-width: 240px;
+  height: 64px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-left-width: 4px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  text-align: left;
+}
+
+.ld-mgmt-stat-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.ld-mgmt-stat-card:active {
+  transform: scale(0.985);
+}
+
+.ld-mgmt-stat-card--selected {
+  background: #1a729d !important;
+  border-color: #1a729d !important;
+  border-left-color: #24a1dd !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(26, 114, 157, 0.22);
+}
+
+.ld-mgmt-stat-card__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.ld-mgmt-stat-card--selected .ld-mgmt-stat-card__icon {
+  background: #e9f6fc !important;
+  color: #1a729d !important;
+}
+
+.ld-mgmt-stat-card__title {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.ld-mgmt-stat-card__value {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+  color: #141414;
+}
+
+.ld-mgmt-stat-card--selected .ld-mgmt-stat-card__title,
+.ld-mgmt-stat-card--selected .ld-mgmt-stat-card__value,
+.ld-mgmt-stat-card--selected .ld-mgmt-stat-card__sub {
+  color: #ffffff !important;
+}
+
+.ld-mgmt-stat-card__sub {
+  font-size: 10px;
+  color: rgba(48, 48, 48, 0.7);
+  white-space: nowrap;
+}
+
+.ld-mgmt-stat-card__wave {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* RateLock Filter Pills */
+.ld-mgmt-filter-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ld-mgmt-stat-pill {
+  height: 28px;
+  border-radius: 9999px;
+  padding: 3px 4px 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Creato Display", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  background: #ffffff;
+  color: #141414;
+  border: 1px solid #e0e0e0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ld-mgmt-stat-pill:hover {
+  background: #f9fafb;
+}
+
+.ld-mgmt-stat-pill--active {
+  background: #e9f6fc !important;
+  color: #1a729d !important;
+  border-color: #1a729d !important;
+  font-weight: 600;
+}
+
+.ld-mgmt-stat-pill__badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* RateLock Table Toolbar */
+.ld-mgmt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.ld-mgmt-active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  background: #e9f6fc;
+  border: 1px solid rgba(36, 161, 221, 0.4);
+  color: #1a729d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ld-mgmt-search-box {
+  width: 240px !important;
+  height: 32px !important;
+  border-radius: 5px !important;
+  border: 1px solid #e0e0e0 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  font-size: 12px !important;
+  background: #ffffff !important;
+}
+
+.ld-mgmt-search-box:hover,
+.ld-mgmt-search-box:focus-within {
+  border-color: #24a1dd !important;
+}
+
+/* Compact RateLock User Avatar & Role Controls */
+.ld-mgmt-user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #e9f6fc;
+  color: #1a729d;
+  border: 1px solid rgba(36, 161, 221, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.ld-mgmt-role-tag {
+  border-radius: 4px !important;
+  font-family: "Creato Display", sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  line-height: 16px !important;
+  padding: 1px 8px !important;
+  text-transform: uppercase;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.ld-mgmt-role-tag--admin {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  border: 1px solid rgba(22, 163, 74, 0.35) !important;
+}
+
+.ld-mgmt-role-tag--user {
+  background: #e9f6fc !important;
+  color: #1a729d !important;
+  border: 1px solid rgba(36, 161, 221, 0.35) !important;
+}
+
+.ld-mgmt-role-select {
+  width: 118px;
+  height: 26px !important;
+}
+
+.ld-mgmt-role-select .ant-select-selector {
+  height: 26px !important;
+  border-radius: 4px !important;
+  border-color: #e0e0e0 !important;
+  background: #ffffff !important;
+  padding: 0 8px !important;
+  font-family: "Creato Display", sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.ld-mgmt-role-select:hover .ant-select-selector,
+.ld-mgmt-role-select.ant-select-focused .ant-select-selector {
+  border-color: #24a1dd !important;
+}

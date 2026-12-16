@@ -1,8 +1,8 @@
 import { Spin, Skeleton } from 'antd';
 
-const LoadingFallback = () => {
+const LoadingFallback = ({ embedded = false }) => {
     return (
-        <div className="min-h-screen p-8 flex flex-col gap-8">
+        <div className={`${embedded ? 'min-h-[60vh] p-4' : 'min-h-screen p-8'} flex flex-col gap-8`}>
             <div className="flex justify-between items-center">
                 <Skeleton.Input active size="large" style={{ width: 200 }} />
                 <div className="flex gap-4">

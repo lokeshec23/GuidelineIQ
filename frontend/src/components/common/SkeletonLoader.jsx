@@ -89,15 +89,34 @@ export const DashboardSkeleton = () => {
 
 export const IngestSkeleton = () => {
     return (
-        <div className="p-8 max-w-[1200px] mx-auto space-y-10">
-            <Skeleton.Input active size="large" style={{ width: 300, marginBottom: 20 }} />
-            <div className="space-y-8">
-                <FormSkeleton items={6} />
-                <div className="border-2 border-dashed border-gray-100 rounded-lg p-12 flex flex-col items-center gap-4">
-                    <Skeleton.Avatar active size={64} shape="square" />
-                    <Skeleton.Input active size="large" style={{ width: 200 }} />
-                    <Skeleton.Input active size="small" style={{ width: 150 }} />
+        <div className="space-y-4">
+            <div className="flex justify-between items-center">
+                <Skeleton.Input active size="large" style={{ width: 240 }} />
+                <Skeleton.Button active style={{ width: 120 }} />
+            </div>
+            <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-4">
+                <Skeleton.Input active size="small" style={{ width: 160 }} />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Skeleton.Input active size="default" block />
+                    <Skeleton.Input active size="default" block />
+                    <Skeleton.Input active size="default" block />
+                    <Skeleton.Input active size="default" block />
+                    <Skeleton.Input active size="default" block />
+                    <Skeleton.Input active size="default" block />
                 </div>
+            </div>
+            <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-3">
+                <Skeleton.Input active size="small" style={{ width: 180 }} />
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <Skeleton.Button active block />
+                    <Skeleton.Button active block />
+                    <Skeleton.Button active block />
+                    <Skeleton.Button active block />
+                </div>
+            </div>
+            <div className="border-2 border-dashed border-[#e0e0e0] rounded-lg p-10 flex flex-col items-center justify-center gap-3 bg-white">
+                <Skeleton.Avatar active size={48} shape="square" />
+                <Skeleton.Input active size="default" style={{ width: 220 }} />
             </div>
         </div>
     );
@@ -105,30 +124,18 @@ export const IngestSkeleton = () => {
 
 export const CompareSkeleton = () => {
     return (
-        <div className="p-8 max-w-[1400px] mx-auto space-y-10">
-            <Skeleton.Input active size="large" style={{ width: 250, marginBottom: 20 }} />
-            <div className="space-y-8">
-                <FormSkeleton items={2} />
-                <div className="space-y-4">
-                    <div className="flex justify-between">
-                        <Skeleton.Input active size="small" style={{ width: 200 }} />
-                        <Skeleton.Input active size="large" style={{ width: 300 }} />
-                    </div>
-                    <TableSkeleton rows={3} columns={5} />
-                </div>
-                <div className="relative py-8">
-                    <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-gray-100"></div>
-                    </div>
-                    <div className="relative flex justify-center">
-                        <Skeleton.Button active size="small" style={{ width: 60 }} />
-                    </div>
-                </div>
-                <div className="border-2 border-dashed border-gray-100 rounded-lg p-12 flex flex-col items-center gap-4">
-                    <Skeleton.Avatar active size={64} shape="square" />
-                    <Skeleton.Input active size="large" style={{ width: 200 }} />
+        <div className="space-y-4">
+            <div className="flex justify-between items-center">
+                <Skeleton.Input active size="large" style={{ width: 240 }} />
+                <div className="flex gap-2">
+                    <Skeleton.Button active style={{ width: 100 }} />
+                    <Skeleton.Button active style={{ width: 170 }} />
                 </div>
             </div>
+            <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-4">
+                <FormSkeleton items={2} />
+            </div>
+            <TableSkeleton rows={6} columns={6} />
         </div>
     );
 };

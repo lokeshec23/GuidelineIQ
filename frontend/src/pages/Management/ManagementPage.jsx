@@ -1,221 +1,639 @@
-import React, { memo, useMemo } from "react";
-import { Table, Card, Tag, Typography, Select, Input, Row, Col, Statistic } from "antd";
-import { SearchOutlined, UserOutlined, TeamOutlined, SafetyCertificateOutlined } from "@ant-design/icons";
+import React, { memo, useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { Button, Tag, Select, Input, Tooltip, Skeleton } from "antd";
+import {
+    SafetyCertificateOutlined,
+    UserOutlined,
+    ReloadOutlined,
+} from "@ant-design/icons";
+import { Search, Users } from "../../components/common/LucideIcons";
 import { authAPI } from "../../services/api";
 import { showToast } from "../../utils/toast";
+import { useAuth } from "../../context/AuthContext";
 import dayjs from "dayjs";
-import { TableSkeleton } from "../../components/common/SkeletonLoader";
+import { DashboardSkeleton } from "../../components/common/SkeletonLoader";
 import { useServerTable } from "../../hooks/useServerTable";
 import RateLockTable from "../../components/RateLockTable/RateLockTable";
-
-const { Title } = Typography;
+import "./ManagementPage.css";
 
 const ManagementPage = () => {
+    const { user: authUser } = useAuth();
+    const searchInputRef = useRef(null);
+
+    const [selectedRole, setSelectedRole] = useState(null);
+    const [hasLoaded, setHasLoaded] = useState(false);
+    const [statsLoading, setStatsLoading] = useState(true);
+    const [roleStats, setRoleStats] = useState({ total: 0, admin: 0, user: 0 });
+
+    const currentUser = useMemo(() => {
+        if (authUser) return authUser;
+        try {
+            const userStr = sessionStorage.getItem("user") || localStorage.getItem("user");
+            return userStr ? JSON.parse(userStr) : null;
+        } catch {
+            return null;
+        }
+    }, [authUser]);
+
+    const canEditRoles = currentUser?.role === "admin" || Boolean(currentUser?.is_admin);
+
+    const fetchUsers = useCallback(
+        async (queryParams) => {
+            if (!selectedRole) {
+                return authAPI.getAllUsers(queryParams);
+            }
+            const existingFilters = queryParams.filters ? JSON.parse(queryParams.filters) : {};
+            const mergedFilters = {
+                ...existingFilters,
+                role: [selectedRole],
+            };
+            return authAPI.getAllUsers({
+                ...queryParams,
+                filters: JSON.stringify(mergedFilters),
+            });
+        },
+        [selectedRole]
+    );
+
     const {
         data: users,
         setData: setUsers,
         total,
         loading,
         searchText,
+        debouncedSearchText,
         setSearchText,
         tableParams,
+        setTableParams,
         handleTableChange,
+        resetTable,
+        refresh: refreshUsers,
         paginationConfig,
     } = useServerTable({
-        fetchFn: authAPI.getAllUsers,
-        defaultPageSize: 12,
-        pageSizeOptions: ["10", "12", "20", "50"],
+        fetchFn: fetchUsers,
+        defaultPageSize: 10,
+        pageSizeOptions: ["10", "20", "50", "100", "All"],
+        deps: [selectedRole],
+        onDataLoaded: (payload) => {
+            setHasLoaded(true);
+            if (!selectedRole && !debouncedSearchText && !tableParams.filters) {
+                setRoleStats((prev) => ({
+                    ...prev,
+                    total: payload?.total ?? prev.total,
+                }));
+            }
+        },
     });
 
-    const userStr = sessionStorage.getItem("user") || localStorage.getItem("user");
-    const currentUser = userStr ? JSON.parse(userStr) : null;
-    const isSuperAdmin = currentUser?.email === "admin@admin.com";
-
-    const handleRoleChange = async (userId, newRole) => {
+    const fetchRoleStats = useCallback(async () => {
         try {
-            await authAPI.updateUserRole(userId, { role: newRole });
-            showToast.success("User role updated successfully");
-            // Optimistically update the local state to avoid a full fetch
-            setUsers(users.map(user =>
-                user.id === userId ? { ...user, role: newRole } : user
-            ));
-        } catch (error) {
-            console.error("Failed to update user role:", error);
-            const errorMessage = error.response?.data?.detail || "Failed to update user role";
-            showToast.error(errorMessage);
+            setStatsLoading(true);
+            const [allRes, adminRes, userRes] = await Promise.all([
+                authAPI.getAllUsers({ page: 1, pageSize: 1 }),
+                authAPI.getAllUsers({
+                    page: 1,
+                    pageSize: 1,
+                    filters: JSON.stringify({ role: ["admin"] }),
+                }),
+                authAPI.getAllUsers({
+                    page: 1,
+                    pageSize: 1,
+                    filters: JSON.stringify({ role: ["user"] }),
+                }),
+            ]);
+            setRoleStats({
+                total: allRes?.data?.total ?? 0,
+                admin: adminRes?.data?.total ?? 0,
+                user: userRes?.data?.total ?? 0,
+            });
+        } catch {
+            // Ignore stats background fetch error
+        } finally {
+            setStatsLoading(false);
         }
-    };
+    }, []);
 
-    const columnsMemo = useMemo(() => [
-        {
-            title: "S.No",
-            key: "index",
-            width: 80,
-            render: (text, record, index) => {
-                const { current, pageSize } = tableParams.pagination;
-                return <span className="text-gray-500 font-medium">{(current - 1) * pageSize + index + 1}</span>;
+    useEffect(() => {
+        fetchRoleStats();
+    }, [fetchRoleStats]);
+
+    // Ctrl+F shortcut to focus search box (Ratelock behavior)
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+                e.preventDefault();
+                searchInputRef.current?.focus();
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, []);
+
+    const handleRoleFilter = useCallback(
+        (role) => {
+            setSelectedRole((prev) => {
+                const next = role === null ? null : prev === role ? null : role;
+                return next;
+            });
+            setTableParams((prev) =>
+                prev.pagination.current === 1
+                    ? prev
+                    : {
+                          ...prev,
+                          pagination: { ...prev.pagination, current: 1 },
+                      }
+            );
+        },
+        [setTableParams]
+    );
+
+    const handleClearFilters = useCallback(() => {
+        setSelectedRole(null);
+        resetTable();
+    }, [resetTable]);
+
+    const handleRefresh = useCallback(() => {
+        refreshUsers();
+        fetchRoleStats();
+    }, [refreshUsers, fetchRoleStats]);
+
+    const handleRoleChange = useCallback(
+        async (userId, newRole) => {
+            try {
+                await authAPI.updateUserRole(userId, { role: newRole });
+                showToast.success("User role updated successfully");
+                setUsers((prev) =>
+                    prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
+                );
+                fetchRoleStats();
+            } catch (error) {
+                console.error("Failed to update user role:", error);
+                const errorMessage =
+                    error.response?.data?.detail || "Failed to update user role";
+                showToast.error(errorMessage);
+            }
+        },
+        [setUsers, fetchRoleStats]
+    );
+
+    const columnsMemo = useMemo(
+        () => [
+            {
+                title: "S.No",
+                key: "index",
+                width: 80,
+                render: (text, record, index) => {
+                    const { current, pageSize } = tableParams.pagination;
+                    return (
+                        <span className="text-[rgba(48,48,48,0.7)] font-medium">
+                            {(current - 1) * pageSize + index + 1}
+                        </span>
+                    );
+                },
             },
-        },
-        {
-            title: "Username",
-            dataIndex: "username",
-            key: "username",
-            sorter: true,
-            render: (text) => (
-                <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs uppercase border border-blue-100">
-                        {text.charAt(0)}
+            {
+                title: "Username",
+                dataIndex: "username",
+                key: "username",
+                width: 220,
+                sorter: true,
+                render: (text) => (
+                    <div className="flex items-center gap-2.5">
+                        <span className="ld-mgmt-user-avatar">
+                            {(text || "U").charAt(0)}
+                        </span>
+                        <span className="font-semibold text-[#141414]">
+                            {text || "—"}
+                        </span>
                     </div>
-                    <span className="font-semibold text-gray-800">{text}</span>
-                </div>
-            ),
-        },
-        {
-            title: "Email",
-            dataIndex: "email",
-            key: "email",
-            sorter: true,
-            render: (text) => <span className="text-gray-600">{text}</span>,
-        },
-        {
-            title: "Role",
-            dataIndex: "role",
-            key: "role",
-            sorter: true,
-            filterOptions: ["admin", "user"],
-            render: (role, record) => (
-                isSuperAdmin ? (
-                    <Select
-                        value={role || "user"}
-                        style={{ width: 130 }}
-                        bordered={false}
-                        className="bg-gray-50 rounded-lg admin-role-select"
-                        onChange={(value) => handleRoleChange(record.id, value)}
-                        onClick={(e) => e.stopPropagation()}
-                        options={[
-                            { value: 'admin', label: <span className="font-medium text-emerald-600">ADMIN</span> },
-                            { value: 'user', label: <span className="font-medium text-blue-600">USER</span> }
-                        ]}
-                    />
-                ) : (
-                    <Tag className={`px-3 py-1 rounded-full font-medium uppercase text-xs border-transparent ${role === 'admin' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'}`}>
-                        {role || "user"}
-                    </Tag>
-                )
-            ),
-        },
-        {
-            title: "Registered On",
-            dataIndex: "created_at",
-            key: "created_at",
-            sorter: true,
-            render: (date) => (
-                <span className="text-gray-500 text-sm">
-                    {date ? dayjs(date).format("MMM D, YYYY h:mm A") : "N/A"}
-                </span>
-            ),
-        },
-    ], [isSuperAdmin, users, tableParams.pagination]);
+                ),
+            },
+            {
+                title: "Email",
+                dataIndex: "email",
+                key: "email",
+                width: 260,
+                sorter: true,
+                render: (text) => (
+                    <span className="text-[rgba(48,48,48,0.85)]">{text}</span>
+                ),
+            },
+            {
+                title: "Role",
+                dataIndex: "role",
+                key: "role",
+                width: 160,
+                sorter: true,
+                filterOptions: ["admin", "user"],
+                render: (role, record) => {
+                    const normalizedRole = role || "user";
+                    const isSelf =
+                        (currentUser?.id && record.id === currentUser.id) ||
+                        (currentUser?.email && record.email === currentUser.email);
+                    if (canEditRoles) {
+                        const selectEl = (
+                            <Select
+                                size="small"
+                                value={normalizedRole}
+                                disabled={isSelf}
+                                className="ld-mgmt-role-select"
+                                onChange={(value) => handleRoleChange(record.id, value)}
+                                onClick={(e) => e.stopPropagation()}
+                                options={[
+                                    {
+                                        value: "admin",
+                                        label: (
+                                            <span className="font-semibold text-[#15803d]">
+                                                ADMIN
+                                            </span>
+                                        ),
+                                    },
+                                    {
+                                        value: "user",
+                                        label: (
+                                            <span className="font-semibold text-[#1a729d]">
+                                                USER
+                                            </span>
+                                        ),
+                                    },
+                                ]}
+                            />
+                        );
+                        return isSelf ? (
+                            <Tooltip title="You cannot change your own role">
+                                <span>{selectEl}</span>
+                            </Tooltip>
+                        ) : (
+                            selectEl
+                        );
+                    }
+                    return (
+                        <Tag
+                            className={`ld-mgmt-role-tag ${
+                                normalizedRole === "admin"
+                                    ? "ld-mgmt-role-tag--admin"
+                                    : "ld-mgmt-role-tag--user"
+                            }`}
+                        >
+                            {normalizedRole}
+                        </Tag>
+                    );
+                },
+            },
+            {
+                title: "Registered On",
+                dataIndex: "created_at",
+                key: "created_at",
+                width: 200,
+                sorter: true,
+                render: (date) => (
+                    <span className="text-[rgba(48,48,48,0.75)]">
+                        {date ? dayjs(date).format("MMM D, YYYY h:mm A") : "—"}
+                    </span>
+                ),
+            },
+        ],
+        [canEditRoles, currentUser?.id, currentUser?.email, tableParams.pagination, handleRoleChange]
+    );
 
-    const totalUsers = total;
-    // Note: adminCount and userCount will now represent current page counts unless we return global counts from API.
-    // For now, let's keep them as global if the API returns them, or just use current page.
-    // Given the current API response only has items and total, we'll just show current page counts or skip them.
-    const adminCount = users.filter(u => u.role === 'admin').length;
-    const userCount = users.length - adminCount;
+    if (!hasLoaded && loading) {
+        return <DashboardSkeleton />;
+    }
+
+    const activePill = selectedRole || "all";
 
     return (
-        <div className="max-w-7xl mx-auto pb-10">
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8">
+        <div className="ld-management-page">
+            {/* 1. Page Header Row (Ratelock h2 + Access Badge & Refresh CTA) */}
+            <div className="ld-mgmt-header-row">
                 <div>
-                    {/* <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-600/10 text-blue-600 mb-3">
-                        <TeamOutlined className="text-xl" />
-                    </div> */}
-                    {/* <Title level={2} className="!mb-1 tracking-tight">User Management</Title> */}
-                    {/* <p className="text-gray-500 text-base">View, manage, and assign roles to registered users.</p> */}
+                    <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[#141414] m-0">
+                        User Management
+                    </h2>
+                    <p className="text-[12px] text-[rgba(48,48,48,0.75)] mt-0.5 mb-0">
+                        Manage system users, roles, and access permissions
+                    </p>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                    <span
+                        className={`ld-mgmt-access-badge ${
+                            canEditRoles ? "ld-mgmt-access-badge--super" : ""
+                        }`}
+                    >
+                        <SafetyCertificateOutlined />
+                        <span>
+                            {canEditRoles
+                                ? "Admin · Role Editing Enabled"
+                                : "View Only · Read-Only Roles"}
+                        </span>
+                    </span>
+                    <Button
+                        type="default"
+                        icon={<ReloadOutlined />}
+                        onClick={handleRefresh}
+                        loading={loading}
+                    >
+                        Refresh
+                    </Button>
                 </div>
             </div>
 
-            {/* Stats Overview */}
-            <Row gutter={[24, 24]} className="mb-8">
-                <Col xs={24} sm={8}>
-                    <Card className="shadow-sm border-gray-100 rounded-2xl hover:shadow-md transition-shadow h-full">
-                        <Statistic
-                            title={<span className="text-gray-500 font-medium flex items-center gap-2"><TeamOutlined /> Total Users</span>}
-                            value={totalUsers}
-                            valueStyle={{ color: '#1e293b', fontWeight: 600, fontSize: '28px' }}
-                        />
-                    </Card>
-                </Col>
-                <Col xs={24} sm={8}>
-                    <Card className="shadow-sm border-gray-100 rounded-2xl hover:shadow-md transition-shadow h-full">
-                        <Statistic
-                            title={<span className="text-emerald-500 font-medium flex items-center gap-2"><SafetyCertificateOutlined /> Admins</span>}
-                            value={adminCount}
-                            valueStyle={{ color: '#10b981', fontWeight: 600, fontSize: '28px' }}
-                        />
-                    </Card>
-                </Col>
-                <Col xs={24} sm={8}>
-                    <Card className="shadow-sm border-gray-100 rounded-2xl hover:shadow-md transition-shadow h-full">
-                        <Statistic
-                            title={<span className="text-blue-500 font-medium flex items-center gap-2"><UserOutlined /> Regular Users</span>}
-                            value={userCount}
-                            valueStyle={{ color: '#3b82f6', fontWeight: 600, fontSize: '28px' }}
-                        />
-                    </Card>
-                </Col>
-            </Row>
-
-            {loading && users.length === 0 && !searchText && !tableParams.filters ? (
-                <TableSkeleton rows={10} columns={5} />
-            ) : (
-                <Card className="shadow-sm border-gray-200 rounded-2xl overflow-hidden" bordered={false} bodyStyle={{ padding: 0 }}>
-                    {/* Table Header Controls */}
-                    <div className="p-5 border-b border-gray-100 bg-white flex justify-between items-center">
-                        <Input
-                            placeholder="Search by username or email..."
-                            prefix={<SearchOutlined className="text-gray-400" />}
-                            value={searchText}
-                            onChange={(e) => setSearchText(e.target.value)}
-                            className="max-w-md h-10 rounded-lg bg-gray-50 border-transparent focus:bg-white hover:bg-white transition-colors"
-                            allowClear
-                        />
+            {/* 2. KPI Stat Cards Row (Ratelock .ld-stat-card) */}
+            <div className="ld-mgmt-stat-cards-row">
+                <button
+                    type="button"
+                    onClick={() => handleRoleFilter(null)}
+                    className={`ld-mgmt-stat-card ${
+                        !selectedRole ? "ld-mgmt-stat-card--selected" : ""
+                    }`}
+                    style={{ borderLeftColor: "#24a1dd" }}
+                >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                            className="ld-mgmt-stat-card__icon"
+                            style={{ background: "#e9f6fc", color: "#1a729d" }}
+                        >
+                            <Users size={15} />
+                        </span>
+                        <div className="min-w-0">
+                            <div
+                                className="ld-mgmt-stat-card__title"
+                                style={{ color: "#1a729d" }}
+                            >
+                                Total Users
+                            </div>
+                            <div className="ld-mgmt-stat-card__value">
+                                {statsLoading && !hasLoaded ? (
+                                    <Skeleton.Button
+                                        active
+                                        size="small"
+                                        style={{ width: 40, height: 20, borderRadius: 4 }}
+                                    />
+                                ) : (
+                                    roleStats.total
+                                )}
+                            </div>
+                        </div>
                     </div>
+                    <div className="ld-mgmt-stat-card__sub">All Accounts</div>
+                    {!selectedRole && (
+                        <svg
+                            className="ld-mgmt-stat-card__wave"
+                            width="70"
+                            height="36"
+                            viewBox="0 0 70 36"
+                            fill="none"
+                        >
+                            <path
+                                d="M0 36C18 18 38 30 70 4V36H0Z"
+                                fill="#ffffff"
+                            />
+                        </svg>
+                    )}
+                </button>
 
-                    {/* Users Table */}
-                    <div className="p-6">
-                        <OptimizedTable
-                            columns={columnsMemo}
-                            dataSource={users}
-                            loading={loading}
-                            paginationConfig={paginationConfig}
-                            onChange={handleTableChange}
-                        />
+                <button
+                    type="button"
+                    onClick={() => handleRoleFilter("admin")}
+                    className={`ld-mgmt-stat-card ${
+                        selectedRole === "admin" ? "ld-mgmt-stat-card--selected" : ""
+                    }`}
+                    style={{ borderLeftColor: "#16a34a" }}
+                >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                            className="ld-mgmt-stat-card__icon"
+                            style={{ background: "#dcfce7", color: "#16a34a" }}
+                        >
+                            <SafetyCertificateOutlined />
+                        </span>
+                        <div className="min-w-0">
+                            <div
+                                className="ld-mgmt-stat-card__title"
+                                style={{ color: "#16a34a" }}
+                            >
+                                Admins
+                            </div>
+                            <div className="ld-mgmt-stat-card__value">
+                                {statsLoading && !hasLoaded ? (
+                                    <Skeleton.Button
+                                        active
+                                        size="small"
+                                        style={{ width: 40, height: 20, borderRadius: 4 }}
+                                    />
+                                ) : (
+                                    roleStats.admin
+                                )}
+                            </div>
+                        </div>
                     </div>
-                </Card>
-            )}
+                    <div className="ld-mgmt-stat-card__sub">Admin Role</div>
+                    {selectedRole === "admin" && (
+                        <svg
+                            className="ld-mgmt-stat-card__wave"
+                            width="70"
+                            height="36"
+                            viewBox="0 0 70 36"
+                            fill="none"
+                        >
+                            <path
+                                d="M0 36C18 18 38 30 70 4V36H0Z"
+                                fill="#ffffff"
+                            />
+                        </svg>
+                    )}
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => handleRoleFilter("user")}
+                    className={`ld-mgmt-stat-card ${
+                        selectedRole === "user" ? "ld-mgmt-stat-card--selected" : ""
+                    }`}
+                    style={{ borderLeftColor: "#2563eb" }}
+                >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                            className="ld-mgmt-stat-card__icon"
+                            style={{ background: "#dbeafe", color: "#2563eb" }}
+                        >
+                            <UserOutlined />
+                        </span>
+                        <div className="min-w-0">
+                            <div
+                                className="ld-mgmt-stat-card__title"
+                                style={{ color: "#2563eb" }}
+                            >
+                                Regular Users
+                            </div>
+                            <div className="ld-mgmt-stat-card__value">
+                                {statsLoading && !hasLoaded ? (
+                                    <Skeleton.Button
+                                        active
+                                        size="small"
+                                        style={{ width: 40, height: 20, borderRadius: 4 }}
+                                    />
+                                ) : (
+                                    roleStats.user
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="ld-mgmt-stat-card__sub">Standard Role</div>
+                    {selectedRole === "user" && (
+                        <svg
+                            className="ld-mgmt-stat-card__wave"
+                            width="70"
+                            height="36"
+                            viewBox="0 0 70 36"
+                            fill="none"
+                        >
+                            <path
+                                d="M0 36C18 18 38 30 70 4V36H0Z"
+                                fill="#ffffff"
+                            />
+                        </svg>
+                    )}
+                </button>
+            </div>
+
+            {/* 3. Filter Pill Bar (Ratelock .ld-stat-pill) */}
+            <div className="ld-mgmt-filter-pills-row">
+                <button
+                    type="button"
+                    onClick={() => handleRoleFilter(null)}
+                    className={`ld-mgmt-stat-pill ${
+                        activePill === "all" ? "ld-mgmt-stat-pill--active" : ""
+                    }`}
+                    style={{
+                        borderColor: activePill === "all" ? "#1a729d" : "#24a1dd",
+                    }}
+                >
+                    <span>All Users</span>
+                    <span
+                        className="ld-mgmt-stat-pill__badge"
+                        style={{
+                            background: activePill === "all" ? "#1a729d" : "#24a1dd",
+                        }}
+                    >
+                        {roleStats.total}
+                    </span>
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => handleRoleFilter("admin")}
+                    className={`ld-mgmt-stat-pill ${
+                        activePill === "admin" ? "ld-mgmt-stat-pill--active" : ""
+                    }`}
+                    style={{ borderColor: "#16a34a" }}
+                >
+                    <span>Admins</span>
+                    <span
+                        className="ld-mgmt-stat-pill__badge"
+                        style={{ background: "#16a34a" }}
+                    >
+                        {roleStats.admin}
+                    </span>
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => handleRoleFilter("user")}
+                    className={`ld-mgmt-stat-pill ${
+                        activePill === "user" ? "ld-mgmt-stat-pill--active" : ""
+                    }`}
+                    style={{ borderColor: "#2563eb" }}
+                >
+                    <span>Regular Users</span>
+                    <span
+                        className="ld-mgmt-stat-pill__badge"
+                        style={{ background: "#2563eb" }}
+                    >
+                        {roleStats.user}
+                    </span>
+                </button>
+            </div>
+
+            {/* 4. Table Toolbar (Section Title + Active Filter Pill + Search... (Ctrl+F) + Reset) */}
+            <div className="ld-mgmt-toolbar">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                    <h3 className="ld-font-jura text-[16px] font-bold text-[#141414] m-0">
+                        Registered Users
+                    </h3>
+                    {(selectedRole || debouncedSearchText || tableParams.filters) && (
+                        <span className="ld-mgmt-active-pill">
+                            <span>Showing {total} matching</span>
+                            {selectedRole && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleRoleFilter(null)}
+                                    className="border-0 bg-transparent text-[#1a729d] hover:text-[#141414] cursor-pointer p-0 leading-none font-bold"
+                                    aria-label="Clear role filter"
+                                >
+                                    ×
+                                </button>
+                            )}
+                        </span>
+                    )}
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                    <Input
+                        ref={searchInputRef}
+                        placeholder="Search... (Ctrl+F)"
+                        prefix={
+                            <Search
+                                size={14}
+                                className="text-[rgba(48,48,48,0.55)]"
+                            />
+                        }
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
+                        allowClear
+                        className="ld-mgmt-search-box"
+                    />
+                    <Tooltip title="Reset all filters and search">
+                        <Button
+                            icon={<ReloadOutlined />}
+                            onClick={handleClearFilters}
+                        />
+                    </Tooltip>
+                </div>
+            </div>
+
+            {/* 5. Ratelock-Styled Data Table */}
+            <div className="flex-1 overflow-hidden">
+                <OptimizedTable
+                    columns={columnsMemo}
+                    dataSource={users}
+                    loading={loading}
+                    paginationConfig={paginationConfig}
+                    onChange={handleTableChange}
+                    externalFilters={tableParams.filters}
+                />
+            </div>
         </div>
     );
 };
 
 // Memoized Table to prevent re-renders unless data or columns actually change
-const OptimizedTable = memo(({ loading, dataSource, columns, paginationConfig, onChange }) => {
-    return (
-        <RateLockTable
-            tableId="management_users"
-            columns={columns}
-            dataSource={dataSource}
-            rowKey="id"
-            loading={loading}
-            pagination={paginationConfig}
-            onChange={onChange}
-            className="custom-table"
-            rowClassName={() => "hover:bg-blue-50/30 transition-colors"}
-            scroll={{ x: 'max-content', y: 500 }}
-        />
-    );
-});
+const OptimizedTable = memo(
+    ({ loading, dataSource, columns, paginationConfig, onChange, externalFilters }) => {
+        return (
+            <RateLockTable
+                tableId="management_users"
+                columns={columns}
+                dataSource={dataSource}
+                rowKey="id"
+                loading={loading}
+                pagination={paginationConfig}
+                onChange={onChange}
+                externalFilters={externalFilters}
+                scroll={{ x: "max-content", y: "calc(100vh - 420px)" }}
+            />
+        );
+    }
+);
 
 export default ManagementPage;
