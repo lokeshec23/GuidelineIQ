@@ -31,6 +31,8 @@ import { useServerTable, paginateLocalData } from "../hooks/useServerTable";
 import RateLockTable from "./RateLockTable/RateLockTable";
 import "./ExcelPreviewModal.css";
 
+const EMPTY_FILTERS = {};
+
 export const ExcelPreviewContent = ({
     visible = true,
     onClose,
@@ -187,7 +189,7 @@ export const ExcelPreviewContent = ({
     const totalRowCount = useServerMode ? serverTable.total : localFilteredTotalResult.total;
     const effectivePage = useServerMode ? serverTable.tableParams.pagination.current : currentPage;
     const effectivePageSize = useServerMode ? serverTable.tableParams.pagination.pageSize : currentPageSize;
-    const effectiveFilters = useServerMode ? (serverTable.tableParams.filters || {}) : filteredInfo;
+    const effectiveFilters = useServerMode ? (serverTable.tableParams.filters || EMPTY_FILTERS) : filteredInfo;
     const effectiveSortField = useServerMode ? serverTable.tableParams.sortField : (sortedInfo?.columnKey || sortedInfo?.field);
     const effectiveSortOrder = useServerMode ? serverTable.tableParams.sortOrder : sortedInfo?.order;
 

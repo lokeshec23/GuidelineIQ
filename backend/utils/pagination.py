@@ -2,7 +2,7 @@
 # backend/utils/pagination.py
 from typing import Generic, List, TypeVar, Optional, Any, Dict, Union
 from pydantic import BaseModel, Field
-from sqlalchemy import select, func, or_, and_, not_, cast, String, JSON, Integer, Float, Numeric
+from sqlalchemy import select, func, or_, and_, not_, cast, String, Unicode, JSON, Integer, Float, Numeric
 from sqlalchemy.ext.asyncio import AsyncSession
 import json
 
@@ -142,16 +142,16 @@ def _apply_value_list_to_query(query, model: Any, field: Any, field_name: str, v
     clauses = []
 
     if include_blank:
-        clauses.append(or_(field.is_(None), func.ltrim(func.rtrim(cast(field, String))) == ""))
+        clauses.append(or_(field.is_(None), func.ltrim(func.rtrim(cast(field, Unicode(500)))) == ""))
 
     if non_blank:
         if field_name == "guideline_type":
-            type_filters = [cast(field, String).ilike(f"%{v}%") for v in non_blank]
+            type_filters = [cast(field, Unicode(500)).ilike(f"%{v}%") for v in non_blank]
             if hasattr(model, "parameter"):
-                type_filters.append(cast(field, String).ilike("%All%"))
+                type_filters.append(cast(field, Unicode(500)).ilike("%All%"))
             clauses.append(or_(*type_filters))
         else:
-            normalized_expr = func.lower(func.ltrim(func.rtrim(cast(field, String))))
+            normalized_expr = func.lower(func.ltrim(func.rtrim(cast(field, Unicode(500)))))
             clauses.append(normalized_expr.in_([v.lower() for v in non_blank]))
 
     if clauses:
@@ -175,9 +175,9 @@ def _apply_condition_to_query(
     num_val2 = _parse_numeric_filter_val(value2)
 
     if op == "isEmpty":
-        return query.where(or_(field.is_(None), func.ltrim(func.rtrim(cast(field, String))) == ""))
+        return query.where(or_(field.is_(None), func.ltrim(func.rtrim(cast(field, Unicode(500)))) == ""))
     if op == "isNotEmpty":
-        return query.where(and_(field.is_not(None), func.ltrim(func.rtrim(cast(field, String))) != ""))
+        return query.where(and_(field.is_not(None), func.ltrim(func.rtrim(cast(field, Unicode(500)))) != ""))
 
     if is_numeric_col and num_val is not None:
         if op == "equals":
@@ -198,7 +198,7 @@ def _apply_condition_to_query(
                 return query.where(and_(field >= lo, field <= hi))
             return query.where(field >= num_val)
 
-    str_expr = cast(field, String)
+    str_expr = cast(field, Unicode(500))
     if op == "contains":
         return query.where(str_expr.ilike(f"%{val_str}%"))
     if op == "notContains":
@@ -368,7 +368,7 @@ async def _extract_query_filter_options(
     )
 
     try:
-        cols_expr = [func.ltrim(func.rtrim(cast(getattr(model, db_col), String))) for _, db_col in target_pairs]
+        cols_expr = [func.ltrim(func.rtrim(cast(getattr(model, db_col), Unicode(500)))) for _, db_col in target_pairs]
         opt_query = searched_base.with_only_columns(*cols_expr).limit(2000)
         rows = (await db.execute(opt_query)).all()
 

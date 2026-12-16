@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   Table,
-  Popover,
   Select,
   Input,
   Button,
@@ -299,10 +299,10 @@ const ResizableHeaderCell = ({ onResize, colKey, width, children, className, sty
   );
 };
 
-/* Column Filter Popover Content matching True-Data-QC ColumnFilterModal:
+/* Column Filter Modal matching True-Data-QC ColumnFilterModal (Portal + fixed positioning):
    - Numeric columns: Condition tab (=, !=, >, >=, <, <=, between, Quick Shortcuts) + Values tab
    - Text/Categorical columns: Multi-select Values with Search, Select All, pagination ("Show more"), Clear Filter */
-const ColumnFilterPopover = ({
+const ColumnFilterModal = ({
   col,
   columnKey,
   options = [],
@@ -312,11 +312,14 @@ const ColumnFilterPopover = ({
   onReset,
   onClose,
   isOpen,
+  triggerEl,
 }) => {
   const [modalSearch, setModalSearch] = useState("");
   const [visibleLimit, setVisibleLimit] = useState(FILTER_OPTIONS_PAGE_SIZE);
   const [remoteOptions, setRemoteOptions] = useState(null);
   const [loadingOptions, setLoadingOptions] = useState(false);
+  const modalRef = useRef(null);
+  const [coords, setCoords] = useState(null);
 
   const isExplicitNumeric =
     col?.filterType === "number" || col?.dataType === "number" || col?.isNumeric === true;
@@ -422,6 +425,29 @@ const ColumnFilterPopover = ({
     };
   }, [isOpen, columnKey, modalSearch, onFetchFilterOptions, col?.filterOptions]);
 
+  // Close when clicking outside both the portal modal and the header trigger button
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (e) => {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(e.target) &&
+        (!triggerEl || !triggerEl.contains(e.target))
+      ) {
+        onClose();
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen, onClose, triggerEl]);
+
   const effectiveOptions = useMemo(() => {
     const base = remoteOptions !== null ? remoteOptions : options;
     if (!selectedValues || selectedValues.length === 0) return base;
@@ -452,6 +478,64 @@ const ColumnFilterPopover = ({
     [filteredOptions, visibleLimit]
   );
   const hasMoreOptions = filteredOptions.length > visibleLimit;
+
+  // Calculate fixed portal coordinates synchronously before paint using actual modal dimensions
+  useLayoutEffect(() => {
+    if (!isOpen || !triggerEl) {
+      setCoords(null);
+      return;
+    }
+
+    const updatePosition = () => {
+      if (!triggerEl || typeof triggerEl.getBoundingClientRect !== "function") return;
+      const rect = triggerEl.getBoundingClientRect();
+      const measuredWidth = modalRef.current?.offsetWidth || (isNumericCol ? 280 : 256);
+      const measuredHeight = modalRef.current?.offsetHeight || 240;
+
+      const modalWidth = Math.min(measuredWidth, window.innerWidth - 24);
+      let left = rect.right - modalWidth;
+      if (left < 12) {
+        left = rect.left;
+      }
+      if (left + modalWidth > window.innerWidth - 12) {
+        left = window.innerWidth - modalWidth - 12;
+      }
+      if (left < 12) {
+        left = 12;
+      }
+
+      const gap = 6;
+      const spaceBelow = window.innerHeight - rect.bottom - 12;
+      const spaceAbove = rect.top - 12;
+
+      let top;
+      if (measuredHeight <= spaceBelow || spaceBelow >= spaceAbove) {
+        // Open directly below the header filter button
+        top = Math.min(rect.bottom + gap, Math.max(12, window.innerHeight - measuredHeight - 12));
+      } else {
+        // Flip directly above the header cell when more room exists above
+        top = Math.max(12, rect.top - measuredHeight - gap);
+      }
+
+      setCoords((prev) => {
+        const nextTop = Math.round(top);
+        const nextLeft = Math.round(left);
+        if (prev && prev.top === nextTop && prev.left === nextLeft) return prev;
+        return { top: nextTop, left: nextLeft };
+      });
+    };
+
+    updatePosition();
+    // Re-run on next animation frame in case inner layout/fonts settle
+    const rafId = requestAnimationFrame(updatePosition);
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [isOpen, triggerEl, isNumericCol, filterMode, numOperator, visibleOptions.length]);
 
   const titleLabel =
     typeof col?.filterLabel === "string"
@@ -524,9 +608,18 @@ const ColumnFilterPopover = ({
     onClose();
   };
 
-  return (
+  if (!isOpen || !coords) return null;
+
+  return createPortal(
     <div
-      className={`rl-filter-popover ${isNumericCol ? "rl-filter-popover--numeric" : ""}`}
+      ref={modalRef}
+      style={{
+        position: "fixed",
+        top: `${coords.top}px`,
+        left: `${coords.left}px`,
+        zIndex: 9999,
+      }}
+      className={`rl-filter-popover rl-filter-popover--portal ${isNumericCol ? "rl-filter-popover--numeric" : ""}`}
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >
@@ -756,7 +849,8 @@ const ColumnFilterPopover = ({
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -817,6 +911,7 @@ const RateLockTable = ({
   const customFiltersRef = useRef({});
   customFiltersRef.current = customFilters;
   const [openFilterKey, setOpenFilterKey] = useState(null);
+  const filterBtnRefs = useRef({});
 
   // Track last sorter from Ant Design Table onChange so applying filters preserves sorting
   const lastSorterRef = useRef({});
@@ -851,9 +946,14 @@ const RateLockTable = ({
     return map;
   }, [columns]);
 
-  // Sync external filter state (including Clear Filters button and initial/pill filters)
+  // Sync external filter state only when serialized externalFilters actually changes
+  const prevExternalJsonRef = useRef(undefined);
   useEffect(() => {
     if (externalFilters === undefined) return;
+    const serialized = JSON.stringify(externalFilters || {});
+    if (prevExternalJsonRef.current === serialized) return;
+    prevExternalJsonRef.current = serialized;
+
     if (!externalFilters || Object.keys(externalFilters).length === 0) {
       setCustomFilters((prev) => (Object.keys(prev).length === 0 ? prev : {}));
       return;
@@ -1078,50 +1178,30 @@ const RateLockTable = ({
         enhancedCol.title = (
           <div className="rl-header-cell-inner">
             <span className="rl-header-title-wrap">{originalTitle}</span>
-            <span className="rl-header-actions" onClick={(e) => e.stopPropagation()}>
-              <Popover
-                trigger="click"
-                placement="bottomRight"
-                zIndex={1050}
-                open={openFilterKey === key}
-                onOpenChange={(visible) => setOpenFilterKey(visible ? key : null)}
-                content={
-                  <ColumnFilterPopover
-                    col={col}
-                    columnKey={key}
-                    options={openFilterKey === key ? openColumnOptions : []}
-                    activeFilter={currentFilterVal}
-                    onFetchFilterOptions={isServerPaginated ? onFetchFilterOptions : null}
-                    isOpen={openFilterKey === key}
-                    onApply={(filterObj) =>
-                      applyFilterState((prev) => ({ ...prev, [key]: filterObj }))
-                    }
-                    onReset={() =>
-                      applyFilterState((prev) => {
-                        const next = { ...prev };
-                        delete next[key];
-                        return next;
-                      })
-                    }
-                    onClose={() => setOpenFilterKey(null)}
-                  />
-                }
+            <span
+              className="rl-header-actions"
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              <button
+                ref={(el) => {
+                  if (el) filterBtnRefs.current[key] = el;
+                }}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpenFilterKey((prev) => (prev === key ? null : key));
+                }}
+                onMouseDown={(e) => e.stopPropagation()}
+                className={`rl-filter-trigger ${isFilterActive ? "rl-filter-trigger--active" : ""}`}
+                title={filterTooltip}
+                aria-label={`Filter ${titleText}`}
               >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                  }}
-                  className={`rl-filter-trigger ${isFilterActive ? "rl-filter-trigger--active" : ""}`}
-                  title={filterTooltip}
-                  aria-label={`Filter ${titleText}`}
-                >
-                  <FunnelLinesIcon />
-                  {isFilterActive && badgeText !== null && (
-                    <span className="rl-filter-badge">{badgeText}</span>
-                  )}
-                </button>
-              </Popover>
+                <FunnelLinesIcon />
+                {isFilterActive && badgeText !== null && (
+                  <span className="rl-filter-badge">{badgeText}</span>
+                )}
+              </button>
             </span>
           </div>
         );
@@ -1136,12 +1216,7 @@ const RateLockTable = ({
     colPins,
     colWidths,
     customFilters,
-    openFilterKey,
-    openColumnOptions,
-    isServerPaginated,
-    onFetchFilterOptions,
     handleResize,
-    applyFilterState,
   ]);
 
   const effectiveTotal = isServerPaginated ? pagination.total : filteredData.length;
@@ -1336,6 +1411,30 @@ const RateLockTable = ({
             onChange={(page) => handlePageOrSizeChange(page, currentPageSize)}
           />
         </div>
+      )}
+
+      {/* Portal Filter Modal (True-Data-QC pattern, decoupled from Table header re-renders) */}
+      {openFilterKey && colMap[openFilterKey] && (
+        <ColumnFilterModal
+          col={colMap[openFilterKey]}
+          columnKey={openFilterKey}
+          options={openColumnOptions}
+          activeFilter={customFilters[openFilterKey]}
+          onFetchFilterOptions={isServerPaginated ? onFetchFilterOptions : null}
+          isOpen={true}
+          triggerEl={filterBtnRefs.current[openFilterKey]}
+          onApply={(filterObj) =>
+            applyFilterState((prev) => ({ ...prev, [openFilterKey]: filterObj }))
+          }
+          onReset={() =>
+            applyFilterState((prev) => {
+              const next = { ...prev };
+              delete next[openFilterKey];
+              return next;
+            })
+          }
+          onClose={() => setOpenFilterKey(null)}
+        />
       )}
 
       {/* Table Settings Drawer */}
