@@ -233,13 +233,13 @@ const MainLayout = ({ children }) => {
             onClick={() => navigate("/dashboard")}
           >
             <img
-              src="/gc_logo.svg"
-              alt="GuidelineIQ"
-              className="h-8 object-contain"
+              src="/loandna_logo.png"
+              alt="LoanDNA Logo"
+              className="h-7 sm:h-8 w-auto object-contain object-left"
             />
             <span className="hidden sm:inline-block h-5 w-[1px] bg-[#e0e0e0]" />
-            <span className="hidden sm:inline-flex items-center gap-1.5 ld-font-jura text-[13px] font-bold tracking-wide text-[#1a729d]">
-              GuidelineIQ
+            <span className="hidden sm:inline-flex items-center gap-1.5 ld-font-jura text-[15px] sm:text-[16px] font-semibold tracking-wide text-[#1a729d]">
+              Guideline IQ
             </span>
           </div>
         </div>
@@ -282,9 +282,8 @@ const MainLayout = ({ children }) => {
       >
         {/* Collapse Toggle Row */}
         <div
-          className={`flex items-center h-10 px-3 mt-1 ${
-            collapsed && !isMobile ? "justify-center" : "justify-between"
-          }`}
+          className={`flex items-center h-10 px-3 mt-1 ${collapsed && !isMobile ? "justify-center" : "justify-between"
+            }`}
         >
           {(!collapsed || isMobile) && (
             <span className="text-[11px] font-medium uppercase tracking-wider text-[rgba(48,48,48,0.65)]">
@@ -321,9 +320,8 @@ const MainLayout = ({ children }) => {
                   navigate(item.key);
                   if (isMobile) setMobileDrawerOpen(false);
                 }}
-                className={`ld-side-menu-btn ${
-                  collapsed && !isMobile ? "ld-side-menu-btn--collapsed" : ""
-                } ${isActive ? "ld-side-menu-btn--selected" : ""}`}
+                className={`ld-side-menu-btn ${collapsed && !isMobile ? "ld-side-menu-btn--collapsed" : ""
+                  } ${isActive ? "ld-side-menu-btn--selected" : ""}`}
               >
                 <span className="ld-side-menu-icon">{item.icon}</span>
                 {(!collapsed || isMobile) && (
@@ -363,11 +361,10 @@ const MainLayout = ({ children }) => {
       >
         <div
           key={routeTransition.transitionKey}
-          className={`ld-page-transition ${
-            routeTransition.animating && routeTransition.direction !== "none"
+          className={`ld-page-transition ${routeTransition.animating && routeTransition.direction !== "none"
               ? `ld-page-transition--${routeTransition.direction}`
               : ""
-          }`}
+            }`}
           onAnimationEnd={(e) => {
             if (e.target === e.currentTarget) {
               setRouteTransition((prev) =>
