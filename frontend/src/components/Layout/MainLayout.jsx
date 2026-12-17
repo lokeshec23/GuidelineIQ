@@ -1,8 +1,10 @@
 import React, { useState } from "react";
-import { Dropdown, Avatar, Button, Tooltip } from "antd";
+import { Dropdown, Avatar, Tooltip } from "antd";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import { prefetchTabData } from "../../utils/tabDataCache";
+import UserSettingsDrawer from "../Settings/UserSettingsDrawer";
 import {
   LayoutDashboard,
   FileSearch,
@@ -11,9 +13,17 @@ import {
   Users,
   PanelLeftOpen,
   PanelLeftClose,
-  BellRing,
   LogOut,
-  Lock,
+  Settings,
+  User,
+  Sun,
+  Moon,
+  Monitor,
+  ChevronDown,
+  ChevronRight,
+  Check,
+  Shield,
+  Palette,
 } from "../common/LucideIcons";
 import "./MainLayout.css";
 
@@ -35,6 +45,7 @@ const ROUTE_ORDER = {
   "/ingestion-prompt": 6,
   "/comparison-prompt": 7,
   "/settings": 8,
+  "/account-settings": 9,
 };
 
 const getRouteOrder = (pathname) => {
@@ -47,12 +58,17 @@ const getRouteOrder = (pathname) => {
 
 const MainLayout = ({ children }) => {
   const { user, logout, isAdmin } = useAuth();
+  const { themeMode, setThemeMode } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const mainContentRef = React.useRef(null);
   const [collapsed, setCollapsed] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [appearanceExpanded, setAppearanceExpanded] = useState(false);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [settingsModalTab, setSettingsModalTab] = useState("profile");
   const [routeTransition, setRouteTransition] = useState({
     pathname: location.pathname,
     direction: "none",
@@ -126,6 +142,7 @@ const MainLayout = ({ children }) => {
       title: "Settings",
       subtitle: "General application configuration",
     },
+    "/account-settings": { title: "", subtitle: "" },
   };
 
   const currentPage = pageTitles[location.pathname] || { title: "", subtitle: "" };
@@ -145,65 +162,182 @@ const MainLayout = ({ children }) => {
   }, []);
 
   const handleLogout = React.useCallback(() => {
+    setUserMenuOpen(false);
     logout();
     navigate("/login");
   }, [logout, navigate]);
 
-  const userInitial = user?.username?.[0]?.toUpperCase() || "U";
+  const openSettingsModal = React.useCallback((tab = "profile") => {
+    setUserMenuOpen(false);
+    setSettingsModalTab(tab);
+    setSettingsModalOpen(true);
+  }, []);
+
+  const displayName = user?.displayName || user?.username || "User";
+  const userInitial =
+    (displayName || user?.email || "U")[0]?.toUpperCase() || "U";
+
+  const activeThemeIcon =
+    themeMode === "dark" ? (
+      <Moon size={14} />
+    ) : themeMode === "light" ? (
+      <Sun size={14} />
+    ) : (
+      <Monitor size={14} />
+    );
 
   const userProfileCard = React.useMemo(
     () => (
-      <div className="bg-white rounded-xl shadow-lg w-64 overflow-hidden border border-[#e0e0e0] mt-2">
-        <div
-          className="h-16 relative overflow-hidden"
-          style={{
-            background: "linear-gradient(120deg, #e9f6fc 0%, #d4eefb 100%)",
-          }}
-        >
-          <div className="absolute -top-2 -right-2 w-14 h-14 bg-[#24a1dd]/15 rounded-full" />
-          <div className="absolute top-3 right-8 w-4 h-4 bg-[#1a729d]/15 rounded-full" />
-        </div>
-        <div className="px-5 pb-4">
-          <div className="relative -mt-8 mb-2.5 flex justify-center">
-            <div className="p-0.5 bg-white rounded-full shadow-sm">
-              <Avatar
-                size={56}
-                src={user?.avatarUrl}
-                style={{
-                  background: "linear-gradient(120deg, #24a1dd 0.68%, #1a729d 99.94%)",
-                  color: "#ffffff",
-                  fontSize: "22px",
-                  fontWeight: 600,
-                }}
-              >
-                {userInitial}
-              </Avatar>
+      <div className="ld-user-popover w-[300px] rounded-2xl shadow-xl overflow-hidden border border-[var(--ld-gray-border)] bg-[var(--ld-surface)] mt-2">
+        {/* Chrome-style Top Profile Section */}
+        <div className="relative pt-4 pb-3.5 px-4 flex flex-col items-center text-center border-b border-[var(--ld-gray-border)] bg-[var(--ld-surface-elevated)]">
+          {user?.email && (
+            <div className="text-[11px] font-medium text-[var(--ld-gray-muted)] mb-3 truncate max-w-full">
+              {user.email}
             </div>
-          </div>
-          <div className="text-center mb-4">
-            <h3 className="ld-font-jura font-bold text-base text-[#141414] m-0">
-              {user?.username || "User"}
-            </h3>
-            <div className="flex items-center justify-center gap-1.5 text-xs text-[rgba(48,48,48,0.85)] mt-1">
-              <Lock size={12} />
-              <span>{isAdmin ? "Admin" : "User"}</span>
-            </div>
-          </div>
-          <div className="pt-2 border-t border-[#e0e0e0]">
-            <Button
-              type="text"
-              danger
-              onClick={handleLogout}
-              className="w-full flex items-center justify-start gap-2 px-2 hover:bg-red-50 font-medium"
+          )}
+
+          <div className="p-0.5 rounded-full bg-[var(--ld-surface)] shadow-sm mb-2.5">
+            <Avatar
+              size={58}
+              src={user?.avatarUrl}
+              style={{
+                background:
+                  "linear-gradient(120deg, #24a1dd 0.68%, #1a729d 99.94%)",
+                color: "#ffffff",
+                fontSize: "22px",
+                fontWeight: 700,
+              }}
             >
-              <LogOut size={14} />
-              <span>Logout</span>
-            </Button>
+              {userInitial}
+            </Avatar>
           </div>
+
+          <h3 className="ld-font-jura font-bold text-[16px] text-[var(--ld-gray-dark)] m-0 leading-tight">
+            Hi, {displayName}!
+          </h3>
+
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ld-gray-muted)] mt-1">
+            <Shield size={11} className="text-[#24a1dd]" />
+            <span>{isAdmin ? "Admin Account" : "User Account"}</span>
+          </div>
+        </div>
+
+        {/* Chrome-style Accordion & Menu Actions */}
+        <div className="p-1.5 space-y-0.5">
+          {/* Appearance Accordion */}
+          <div className="rounded-xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setAppearanceExpanded((prev) => !prev)}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl border-0 bg-transparent text-[13px] font-medium text-[var(--ld-gray-dark)] hover:bg-[var(--ld-gray-bg)] transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5">
+                <span className="text-[var(--ld-gray-muted)] flex items-center">
+                  <Palette size={15} />
+                </span>
+                <span>Appearance</span>
+              </span>
+              <span className="flex items-center gap-1.5 text-[11px] text-[var(--ld-gray-muted)] capitalize">
+                {activeThemeIcon}
+                <span>{themeMode}</span>
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform duration-200 ${
+                    appearanceExpanded ? "rotate-180" : ""
+                  }`}
+                />
+              </span>
+            </button>
+
+            {appearanceExpanded && (
+              <div className="mx-2 mb-1.5 mt-0.5 p-1 rounded-xl bg-[var(--ld-gray-bg)] border border-[var(--ld-gray-border)] space-y-0.5">
+                {[
+                  { id: "light", label: "Light", icon: Sun },
+                  { id: "dark", label: "Dark", icon: Moon },
+                  { id: "system", label: "System", icon: Monitor },
+                ].map((opt) => {
+                  const Icon = opt.icon;
+                  const active = themeMode === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setThemeMode(opt.id)}
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border-0 text-[12px] cursor-pointer transition-colors ${
+                        active
+                          ? "bg-[var(--ld-primary-subtle)] text-[var(--ld-primary)] font-semibold"
+                          : "bg-transparent text-[var(--ld-gray)] hover:bg-[var(--ld-surface)]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Icon size={13} />
+                        <span>{opt.label}</span>
+                      </span>
+                      {active && <Check size={13} />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Profile Item */}
+          <button
+            type="button"
+            onClick={() => openSettingsModal("profile")}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-xl border-0 bg-transparent text-[13px] font-medium text-[var(--ld-gray-dark)] hover:bg-[var(--ld-gray-bg)] transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="text-[var(--ld-gray-muted)] flex items-center">
+                <User size={15} />
+              </span>
+              <span>Profile</span>
+            </span>
+            <ChevronRight size={14} className="text-[var(--ld-gray-muted)]" />
+          </button>
+
+          {/* Settings Item */}
+          <button
+            type="button"
+            onClick={() => openSettingsModal("appearance")}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-xl border-0 bg-transparent text-[13px] font-medium text-[var(--ld-gray-dark)] hover:bg-[var(--ld-gray-bg)] transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="text-[var(--ld-gray-muted)] flex items-center">
+                <Settings size={15} />
+              </span>
+              <span>Settings</span>
+            </span>
+            <ChevronRight size={14} className="text-[var(--ld-gray-muted)]" />
+          </button>
+        </div>
+
+        {/* Sign Out */}
+        <div className="p-1.5 border-t border-[var(--ld-gray-border)]">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl border-0 bg-transparent text-[13px] font-medium text-[var(--ld-red)] hover:bg-red-500/10 transition-colors cursor-pointer"
+          >
+            <LogOut size={15} />
+            <span>Sign out</span>
+          </button>
         </div>
       </div>
     ),
-    [user, userInitial, isAdmin, handleLogout]
+    [
+      user,
+      displayName,
+      userInitial,
+      isAdmin,
+      themeMode,
+      activeThemeIcon,
+      appearanceExpanded,
+      setThemeMode,
+      openSettingsModal,
+      handleLogout,
+    ]
   );
 
   const navItems = React.useMemo(() => {
@@ -243,7 +377,7 @@ const MainLayout = ({ children }) => {
   const sidebarWidth = collapsed ? 54 : 210;
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-white">
+    <div className="h-screen w-screen overflow-hidden bg-[var(--ld-body-bg)]">
       {/* TOP HEADER (Ratelock .ld-top-nav) */}
       <header className="ld-top-nav">
         <div className="flex items-center gap-3">
@@ -266,8 +400,8 @@ const MainLayout = ({ children }) => {
               alt="LoanDNA Logo"
               className="h-7 sm:h-8 w-auto object-contain object-left"
             />
-            <span className="hidden sm:inline-block h-5 w-[1px] bg-[#e0e0e0]" />
-            <span className="hidden sm:inline-flex items-center gap-1.5 ld-font-jura text-[15px] sm:text-[16px] font-semibold tracking-wide text-[#1a729d]">
+            <span className="hidden sm:inline-block h-5 w-[1px] bg-[var(--ld-gray-border)]" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 ld-font-jura text-[15px] sm:text-[16px] font-semibold tracking-wide text-[#24a1dd]">
               Guideline IQ
             </span>
           </div>
@@ -286,6 +420,11 @@ const MainLayout = ({ children }) => {
           </Tooltip> */}
 
           <Dropdown
+            open={userMenuOpen}
+            onOpenChange={(nextOpen) => {
+              setUserMenuOpen(nextOpen);
+              if (!nextOpen) setAppearanceExpanded(false);
+            }}
             popupRender={() => userProfileCard}
             placement="bottomRight"
             trigger={["click"]}
@@ -293,7 +432,7 @@ const MainLayout = ({ children }) => {
             <button
               type="button"
               className="ld-avatar-trigger"
-              title={user?.username || "Profile"}
+              title={displayName || "Profile"}
             >
               {userInitial}
             </button>
@@ -406,11 +545,11 @@ const MainLayout = ({ children }) => {
         >
           {currentPage.title && (
             <div className="mb-5">
-              <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[#141414] m-0">
+              <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[var(--ld-gray-dark)] m-0">
                 {currentPage.title}
               </h2>
               {currentPage.subtitle && (
-                <p className="text-[12px] text-[rgba(48,48,48,0.75)] mt-0.5 mb-0">
+                <p className="text-[12px] text-[var(--ld-gray-muted)] mt-0.5 mb-0">
                   {currentPage.subtitle}
                 </p>
               )}
@@ -419,6 +558,12 @@ const MainLayout = ({ children }) => {
           {children}
         </div>
       </main>
+
+      <UserSettingsDrawer
+        open={settingsModalOpen}
+        initialTab={settingsModalTab}
+        onClose={() => setSettingsModalOpen(false)}
+      />
     </div>
   );
 };

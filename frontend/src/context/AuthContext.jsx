@@ -158,6 +158,20 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateProfile = React.useCallback((updates) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const nextUser = { ...prev, ...updates };
+      if (sessionStorage.getItem("user")) {
+        sessionStorage.setItem("user", JSON.stringify(nextUser));
+      }
+      if (localStorage.getItem("user")) {
+        localStorage.setItem("user", JSON.stringify(nextUser));
+      }
+      return nextUser;
+    });
+  }, []);
+
   const value = React.useMemo(() => ({
     user,
     loading,
@@ -165,8 +179,9 @@ export const AuthProvider = ({ children }) => {
     register,
     logout,
     isAdmin,
-    ssoLogin
-  }), [user, loading, isAdmin]);
+    ssoLogin,
+    updateProfile
+  }), [user, loading, isAdmin, updateProfile]);
 
   return (
     <AuthContext.Provider value={value}>

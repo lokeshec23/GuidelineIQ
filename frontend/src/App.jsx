@@ -1,9 +1,10 @@
 import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import MainLayout from "./components/Layout/MainLayout";
 import { PromptProvider } from "./context/PromptContext";
-import { Spin, ConfigProvider } from "antd";
+import { ConfigProvider, theme as antdTheme } from "antd";
 import { Toaster } from 'react-hot-toast';
 import LoadingFallback from "./components/common/LoadingFallback";
 
@@ -16,6 +17,7 @@ const DashboardPreviewPage = lazy(() => import("./pages/Dashboard/DashboardPrevi
 const IngestPage = lazy(() => import("./pages/Ingest/IngestPage"));
 const ComparePage = lazy(() => import("./pages/Compare/ComparePage"));
 const SettingsPage = lazy(() => import("./pages/Settings/SettingsPage"));
+const AccountSettingsPage = lazy(() => import("./pages/Settings/AccountSettingsPage"));
 const PromptsPage = lazy(() => import("./pages/Prompts/PromptsPage"));
 const IngestionPromptPage = lazy(() => import("./pages/Prompts/IngestionPromptPage"));
 const ComparisonPromptPage = lazy(() => import("./pages/Prompts/ComparisonPromptPage"));
@@ -123,6 +125,7 @@ function AppRoutes() {
         <Route path="/ingest" element={<IngestPage />} />
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/account-settings" element={<AccountSettingsPage />} />
         <Route path="/prompts" element={<PromptsPage />} />
         <Route path="/ingestion-prompt" element={<IngestionPromptPage />} />
         <Route path="/comparison-prompt" element={<ComparisonPromptPage />} />
@@ -143,31 +146,65 @@ function AppRoutes() {
   );
 }
 
-function App() {
+function AppContent() {
+  const { isDark } = useTheme();
+
   return (
     <ConfigProvider
       theme={{
-        token: {
-          colorPrimary: "#24a1dd",
-          colorLink: "#24a1dd",
-          colorLinkHover: "#1a729d",
-          borderRadius: 5,
-          fontFamily: '"Creato Display", sans-serif',
-          colorBorder: "#e0e0e0",
-          colorText: "#141414",
-        },
+        algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+        token: isDark
+          ? {
+              colorPrimary: "#24a1dd",
+              colorLink: "#38b6f2",
+              colorLinkHover: "#24a1dd",
+              borderRadius: 5,
+              fontFamily: '"Creato Display", sans-serif',
+              colorBgBase: "#0f1419",
+              colorBgContainer: "#161d24",
+              colorBgElevated: "#1e2732",
+              colorBgLayout: "#0f1419",
+              colorBorder: "#2a3441",
+              colorBorderSecondary: "#232c37",
+              colorText: "#f1f5f9",
+              colorTextSecondary: "#cbd5e1",
+              colorTextTertiary: "#94a3b8",
+            }
+          : {
+              colorPrimary: "#24a1dd",
+              colorLink: "#24a1dd",
+              colorLinkHover: "#1a729d",
+              borderRadius: 5,
+              fontFamily: '"Creato Display", sans-serif',
+              colorBorder: "#e0e0e0",
+              colorText: "#141414",
+            },
         components: {
-          Table: {
-            headerBg: "#1a729d",
-            headerColor: "#ffffff",
-            headerSortActiveBg: "#166287",
-            headerSortHoverBg: "#186a92",
-            borderColor: "#e0e0e0",
-            rowHoverBg: "#e9f6fc",
-          },
+          Table: isDark
+            ? {
+                headerBg: "#1a729d",
+                headerColor: "#ffffff",
+                headerSortActiveBg: "#166287",
+                headerSortHoverBg: "#186a92",
+                borderColor: "#2a3441",
+                rowHoverBg: "rgba(36, 161, 221, 0.14)",
+                colorBgContainer: "#161d24",
+              }
+            : {
+                headerBg: "#1a729d",
+                headerColor: "#ffffff",
+                headerSortActiveBg: "#166287",
+                headerSortHoverBg: "#186a92",
+                borderColor: "#e0e0e0",
+                rowHoverBg: "#e9f6fc",
+              },
           Pagination: {
-            itemActiveBg: "#ffffff",
+            itemActiveBg: isDark ? "#1e2732" : "#ffffff",
             colorPrimary: "#24a1dd",
+          },
+          Modal: {
+            contentBg: isDark ? "#161d24" : "#ffffff",
+            headerBg: isDark ? "#161d24" : "#ffffff",
           },
         },
       }}
@@ -176,47 +213,53 @@ function App() {
         <AuthProvider>
           <PromptProvider>
             <AppRoutes />
-          <Toaster
-            position="bottom-right"
-            reverseOrder={false}
-            gutter={8}
-            containerStyle={{
-              bottom: 20,
-              right: 20,
-            }}
-            toastOptions={{
-              // Default options for all toasts
-              duration: 3000,
-              style: {
-                borderRadius: '8px',
-                background: '#333',
-                color: '#fff',
-                padding: '12px 16px',
-                fontSize: '14px',
-                maxWidth: '500px',
-              },
-              // Specific options for success toasts
-              success: {
+            <Toaster
+              position="bottom-right"
+              reverseOrder={false}
+              gutter={8}
+              containerStyle={{
+                bottom: 20,
+                right: 20,
+              }}
+              toastOptions={{
                 duration: 3000,
-                iconTheme: {
-                  primary: '#10b981',
-                  secondary: '#fff',
+                style: {
+                  borderRadius: '8px',
+                  background: isDark ? '#1e2732' : '#333',
+                  color: '#fff',
+                  border: isDark ? '1px solid #2a3441' : 'none',
+                  padding: '12px 16px',
+                  fontSize: '14px',
+                  maxWidth: '500px',
                 },
-              },
-              // Specific options for error toasts
-              error: {
-                duration: 4000,
-                iconTheme: {
-                  primary: '#ef4444',
-                  secondary: '#fff',
+                success: {
+                  duration: 3000,
+                  iconTheme: {
+                    primary: '#10b981',
+                    secondary: '#fff',
+                  },
                 },
-              },
-            }}
-          />
-        </PromptProvider>
-      </AuthProvider>
-    </BrowserRouter>
+                error: {
+                  duration: 4000,
+                  iconTheme: {
+                    primary: '#ef4444',
+                    secondary: '#fff',
+                  },
+                },
+              }}
+            />
+          </PromptProvider>
+        </AuthProvider>
+      </BrowserRouter>
     </ConfigProvider>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }
 
