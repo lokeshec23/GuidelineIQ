@@ -65,7 +65,9 @@ const MainLayout = ({ children }) => {
     const nextOrder = getRouteOrder(location.pathname);
     let nextDirection = "fade";
     if (prevOrder !== -1 && nextOrder !== -1 && prevOrder !== nextOrder) {
-      nextDirection = nextOrder > prevOrder ? "down" : "up";
+      nextDirection = nextOrder > prevOrder ? "right" : "left";
+    } else if (nextOrder !== -1 && prevOrder === -1) {
+      nextDirection = "left";
     }
     setRouteTransition({
       pathname: location.pathname,
@@ -89,7 +91,7 @@ const MainLayout = ({ children }) => {
     (routeKey) => {
       const preload = ROUTE_PRELOADERS[routeKey];
       if (preload) {
-        preload().catch(() => {});
+        preload().catch(() => { });
       }
       prefetchTabData(routeKey, user);
     },
@@ -272,7 +274,7 @@ const MainLayout = ({ children }) => {
         </div>
 
         <div className="flex items-center gap-3">
-          <Tooltip title="Notifications">
+          {/* <Tooltip title="Notifications">
             <button
               type="button"
               className="ld-bell-btn"
@@ -281,7 +283,7 @@ const MainLayout = ({ children }) => {
             >
               <BellRing size={18} />
             </button>
-          </Tooltip>
+          </Tooltip> */}
 
           <Dropdown
             popupRender={() => userProfileCard}
@@ -391,8 +393,8 @@ const MainLayout = ({ children }) => {
         <div
           key={routeTransition.transitionKey}
           className={`ld-page-transition ${routeTransition.animating && routeTransition.direction !== "none"
-              ? `ld-page-transition--${routeTransition.direction}`
-              : ""
+            ? `ld-page-transition--${routeTransition.direction}`
+            : ""
             }`}
           onAnimationEnd={(e) => {
             if (e.target === e.currentTarget) {

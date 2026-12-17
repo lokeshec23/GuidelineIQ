@@ -167,33 +167,33 @@
   transition: margin-left 0.25s cubic-bezier(0.2, 0, 0, 1), width 0.25s cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Production-grade vertical-directional page transition */
+/* Production-grade horizontal directional page transition */
 .ld-page-transition {
   width: 100%;
   min-height: 100%;
-  transform-origin: center top;
+  transform-origin: center center;
   backface-visibility: hidden;
 }
 
-.ld-page-transition--down {
-  animation: ldPageEnterDown 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+.ld-page-transition--right {
+  animation: ldPageEnterFromRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
 
-.ld-page-transition--up {
-  animation: ldPageEnterUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+.ld-page-transition--left {
+  animation: ldPageEnterFromLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
 
 .ld-page-transition--fade {
-  animation: ldPageEnterFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: ldPageEnterFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
 
-@keyframes ldPageEnterDown {
+@keyframes ldPageEnterFromRight {
   0% {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.996);
+    transform: translate3d(28px, 0, 0) scale(0.996);
   }
   100% {
     opacity: 1;
@@ -201,10 +201,10 @@
   }
 }
 
-@keyframes ldPageEnterUp {
+@keyframes ldPageEnterFromLeft {
   0% {
     opacity: 0;
-    transform: translate3d(0, -10px, 0) scale(0.996);
+    transform: translate3d(-28px, 0, 0) scale(0.996);
   }
   100% {
     opacity: 1;
@@ -215,11 +215,11 @@
 @keyframes ldPageEnterFade {
   0% {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.997);
+    transform: scale(0.997);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: scale(1);
   }
 }
 
@@ -229,8 +229,8 @@
     transition: none;
   }
 
-  .ld-page-transition--down,
-  .ld-page-transition--up,
+  .ld-page-transition--right,
+  .ld-page-transition--left,
   .ld-page-transition--fade {
     animation: none;
     will-change: auto;

@@ -1,200 +1,209 @@
-import React from 'react';
-import { Skeleton, Space, Card } from 'antd';
+import React from "react";
+import "./SkeletonLoader.css";
 
-export const TableSkeleton = ({ rows = 5, columns = 5, showHeader = true }) => {
-    return (
-        <div className="w-full space-y-4">
-            {showHeader && (
-                <div className="flex justify-between items-center mb-4">
-                    <Skeleton.Input active size="large" style={{ width: 200 }} />
-                    <Skeleton.Button active size="large" />
-                </div>
-            )}
-            <div className="border border-gray-100 rounded-xl overflow-hidden bg-white shadow-sm">
-                <table className="w-full border-collapse">
-                    <thead>
-                        <tr className="bg-gray-50/50">
-                            {[...Array(columns)].map((_, i) => (
-                                <th key={i} className="p-4 border-b border-gray-100 text-left">
-                                    <Skeleton.Input active size="small" style={{ width: '80%' }} />
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {[...Array(rows)].map((_, i) => (
-                            <tr key={i} className="border-b border-gray-50 last:border-0">
-                                {[...Array(columns)].map((_, j) => (
-                                    <td key={j} className="p-4">
-                                        <Skeleton.Input active size="small" block />
-                                    </td>
-                                ))}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+const ShimmerBlock = ({ className = "", style }) => (
+  <div className={`ld-skel ${className}`} style={style} aria-hidden="true" />
+);
+
+export const TableSkeleton = ({ rows = 6, columns = 6, showHeader = false }) => {
+  return (
+    <div className="w-full space-y-3 ld-skel-container">
+      {showHeader && (
+        <div className="flex justify-between items-center">
+          <ShimmerBlock style={{ width: 200, height: 32 }} />
+          <ShimmerBlock style={{ width: 130, height: 32 }} />
         </div>
-    );
+      )}
+      <div className="border border-[#e0e0e0] rounded-lg overflow-hidden bg-white">
+        <div className="bg-[#1a729d] px-4 py-3 grid gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+          {[...Array(columns)].map((_, i) => (
+            <div
+              key={i}
+              className="h-3 rounded bg-white/25"
+              style={{ width: i === 0 ? "70%" : "60%" }}
+            />
+          ))}
+        </div>
+        <div className="divide-y divide-[#f0f0f0]">
+          {[...Array(rows)].map((_, rowIdx) => (
+            <div
+              key={rowIdx}
+              className="px-4 py-3.5 grid gap-4 items-center"
+              style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+            >
+              {[...Array(columns)].map((_, colIdx) => (
+                <ShimmerBlock
+                  key={colIdx}
+                  style={{
+                    height: 12,
+                    width: colIdx === columns - 1 ? "55%" : `${68 + ((rowIdx + colIdx) % 3) * 10}%`,
+                  }}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export const FormSkeleton = ({ items = 4 }) => {
-    return (
-        <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {[...Array(items)].map((_, i) => (
-                    <div key={i} className="space-y-2">
-                        <Skeleton.Input active size="small" style={{ width: 100 }} />
-                        <Skeleton.Input active size="large" block />
-                    </div>
-                ))}
-            </div>
-            <div className="flex justify-end gap-4 mt-8">
-                <Skeleton.Button active size="large" style={{ width: 120 }} />
-                <Skeleton.Button active size="large" style={{ width: 150 }} />
-            </div>
-        </div>
-    );
+  return (
+    <div className="space-y-5 ld-skel-container">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {[...Array(items)].map((_, i) => (
+          <div key={i} className="space-y-2">
+            <ShimmerBlock style={{ width: 96, height: 11 }} />
+            <ShimmerBlock style={{ width: "100%", height: 34 }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 };
 
 export const CardSkeleton = ({ count = 3 }) => {
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(count)].map((_, i) => (
-                <Card key={i} className="shadow-sm border-gray-100">
-                    <Skeleton active avatar paragraph={{ rows: 3 }} />
-                </Card>
-            ))}
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ld-skel-container">
+      {[...Array(count)].map((_, i) => (
+        <div key={i} className="border border-[#e0e0e0] rounded-lg bg-white p-4 space-y-3">
+          <div className="flex items-center gap-3">
+            <ShimmerBlock className="ld-skel--circle shrink-0" style={{ width: 32, height: 32 }} />
+            <ShimmerBlock style={{ width: "55%", height: 14 }} />
+          </div>
+          <ShimmerBlock style={{ width: "100%", height: 11 }} />
+          <ShimmerBlock style={{ width: "80%", height: 11 }} />
         </div>
-    );
+      ))}
+    </div>
+  );
 };
 
 export const DashboardSkeleton = () => {
-    return (
-        <div className="p-6 space-y-8 h-full overflow-hidden">
-            <div className="flex justify-between items-center">
-                <Skeleton.Input active size="large" style={{ width: 250 }} />
-                <Skeleton.Button active size="large" style={{ width: 120 }} />
-            </div>
-            <div className="space-y-4">
-                <div className="flex gap-4 border-b border-gray-100 pb-2">
-                    <Skeleton.Button active size="small" style={{ width: 100 }} />
-                    <Skeleton.Button active size="small" style={{ width: 100 }} />
-                </div>
-                <TableSkeleton rows={8} columns={6} />
-            </div>
+  return (
+    <div className="space-y-5 ld-skel-container">
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <ShimmerBlock style={{ width: 220, height: 28 }} />
+        <div className="flex items-center gap-2.5">
+          <ShimmerBlock style={{ width: 148, height: 32 }} />
+          <ShimmerBlock style={{ width: 160, height: 32 }} />
         </div>
-    );
+      </div>
+
+      <div className="flex items-center justify-between gap-4 border-b border-[#e0e0e0] pb-2.5">
+        <div className="flex gap-2">
+          <ShimmerBlock className="ld-skel--pill" style={{ width: 112, height: 30 }} />
+          <ShimmerBlock className="ld-skel--pill" style={{ width: 120, height: 30 }} />
+        </div>
+        <ShimmerBlock style={{ width: 220, height: 32 }} />
+      </div>
+
+      <TableSkeleton rows={7} columns={6} />
+    </div>
+  );
 };
 
 export const IngestSkeleton = () => {
-    return (
-        <div className="space-y-4">
-            <div className="flex justify-between items-center">
-                <Skeleton.Input active size="large" style={{ width: 240 }} />
-                <Skeleton.Button active style={{ width: 120 }} />
+  return (
+    <div className="space-y-4 ld-skel-container">
+      <div className="flex justify-between items-center gap-3">
+        <ShimmerBlock style={{ width: 210, height: 28 }} />
+        <ShimmerBlock style={{ width: 132, height: 32 }} />
+      </div>
+
+      <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-4">
+        <ShimmerBlock style={{ width: 150, height: 14 }} />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="space-y-1.5">
+              <ShimmerBlock style={{ width: 88, height: 10 }} />
+              <ShimmerBlock style={{ width: "100%", height: 34 }} />
             </div>
-            <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-4">
-                <Skeleton.Input active size="small" style={{ width: 160 }} />
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Skeleton.Input active size="default" block />
-                    <Skeleton.Input active size="default" block />
-                    <Skeleton.Input active size="default" block />
-                    <Skeleton.Input active size="default" block />
-                    <Skeleton.Input active size="default" block />
-                    <Skeleton.Input active size="default" block />
-                </div>
-            </div>
-            <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-3">
-                <Skeleton.Input active size="small" style={{ width: 180 }} />
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <Skeleton.Button active block />
-                    <Skeleton.Button active block />
-                    <Skeleton.Button active block />
-                    <Skeleton.Button active block />
-                </div>
-            </div>
-            <div className="border-2 border-dashed border-[#e0e0e0] rounded-lg p-10 flex flex-col items-center justify-center gap-3 bg-white">
-                <Skeleton.Avatar active size={48} shape="square" />
-                <Skeleton.Input active size="default" style={{ width: 220 }} />
-            </div>
+          ))}
         </div>
-    );
+      </div>
+
+      <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-3">
+        <ShimmerBlock style={{ width: 170, height: 14 }} />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[...Array(4)].map((_, i) => (
+            <ShimmerBlock key={i} style={{ width: "100%", height: 36 }} />
+          ))}
+        </div>
+      </div>
+
+      <div className="border-2 border-dashed border-[#e0e0e0] rounded-lg p-10 flex flex-col items-center justify-center gap-3 bg-white">
+        <ShimmerBlock className="ld-skel--circle" style={{ width: 42, height: 42 }} />
+        <ShimmerBlock style={{ width: 210, height: 14 }} />
+        <ShimmerBlock style={{ width: 140, height: 11 }} />
+      </div>
+    </div>
+  );
 };
 
 export const CompareSkeleton = () => {
-    return (
-        <div className="space-y-4">
-            <div className="flex justify-between items-center">
-                <Skeleton.Input active size="large" style={{ width: 240 }} />
-                <div className="flex gap-2">
-                    <Skeleton.Button active style={{ width: 100 }} />
-                    <Skeleton.Button active style={{ width: 170 }} />
-                </div>
-            </div>
-            <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-4">
-                <FormSkeleton items={2} />
-            </div>
-            <TableSkeleton rows={6} columns={6} />
+  return (
+    <div className="space-y-4 ld-skel-container">
+      <div className="flex justify-between items-center gap-3">
+        <ShimmerBlock style={{ width: 220, height: 28 }} />
+        <div className="flex gap-2">
+          <ShimmerBlock style={{ width: 110, height: 32 }} />
+          <ShimmerBlock style={{ width: 165, height: 32 }} />
         </div>
-    );
+      </div>
+
+      <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white">
+        <FormSkeleton items={2} />
+      </div>
+
+      <TableSkeleton rows={6} columns={6} />
+    </div>
+  );
 };
 
 export const PromptsSkeleton = () => {
-    return (
-        <div className="px-8 py-6 space-y-6">
-            <div className="space-y-2">
-                <Skeleton.Input active size="large" style={{ width: 250 }} />
-                <Skeleton.Input active size="small" style={{ width: 400 }} />
-            </div>
-
-            <Card className="shadow-sm border-gray-200 p-6">
-                <div className="space-y-8">
-                    <div className="flex gap-4 border-b border-gray-100 pb-2">
-                        <Skeleton.Button active size="small" style={{ width: 120 }} />
-                        <Skeleton.Button active size="small" style={{ width: 120 }} />
-                    </div>
-
-                    <div className="space-y-6">
-                        <div className="space-y-2">
-                            <Skeleton.Input active size="small" style={{ width: 120 }} />
-                            <Skeleton.Input active block style={{ height: 150 }} />
-                        </div>
-                        <div className="space-y-2">
-                            <Skeleton.Input active size="small" style={{ width: 120 }} />
-                            <Skeleton.Input active block style={{ height: 250 }} />
-                        </div>
-                    </div>
-
-                    <div className="flex justify-end gap-3 mt-6">
-                        <Skeleton.Button active size="large" style={{ width: 150 }} />
-                        <Skeleton.Button active size="large" style={{ width: 130 }} />
-                    </div>
-                </div>
-            </Card>
+  return (
+    <div className="space-y-5 ld-skel-container">
+      <div className="border border-[#e0e0e0] rounded-lg bg-white p-5 space-y-6">
+        <div className="flex gap-3 border-b border-[#e0e0e0] pb-3">
+          <ShimmerBlock style={{ width: 120, height: 28 }} />
+          <ShimmerBlock style={{ width: 120, height: 28 }} />
         </div>
-    );
+
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <ShimmerBlock style={{ width: 115, height: 12 }} />
+            <ShimmerBlock style={{ width: "100%", height: 140 }} />
+          </div>
+          <div className="space-y-2">
+            <ShimmerBlock style={{ width: 115, height: 12 }} />
+            <ShimmerBlock style={{ width: "100%", height: 220 }} />
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2.5 pt-2">
+          <ShimmerBlock style={{ width: 140, height: 32 }} />
+          <ShimmerBlock style={{ width: 128, height: 32 }} />
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export const SettingsSkeleton = () => {
-    return (
-        <div className="max-w-screen-2xl mx-auto px-4 md:px-8 space-y-10">
-            <div className="space-y-6">
-                {[...Array(3)].map((_, i) => (
-                    <Card key={i} className="shadow-sm">
-                        <div className="flex flex-col gap-6">
-                            <Skeleton.Input active size="large" style={{ width: 300, marginBottom: 20 }} />
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <FormSkeleton items={2} />
-                            </div>
-                        </div>
-                    </Card>
-                ))}
-            </div>
-            <div className="flex justify-end gap-3">
-                <Skeleton.Button active size="large" style={{ width: 100 }} />
-                <Skeleton.Button active size="large" style={{ width: 150 }} />
-            </div>
+  return (
+    <div className="max-w-screen-2xl mx-auto space-y-6 ld-skel-container">
+      {[...Array(3)].map((_, i) => (
+        <div key={i} className="border border-[#e0e0e0] rounded-lg bg-white p-5 space-y-5">
+          <ShimmerBlock style={{ width: 240, height: 20 }} />
+          <FormSkeleton items={2} />
         </div>
-    );
+      ))}
+      <div className="flex justify-end gap-2.5">
+        <ShimmerBlock style={{ width: 100, height: 32 }} />
+        <ShimmerBlock style={{ width: 148, height: 32 }} />
+      </div>
+    </div>
+  );
 };

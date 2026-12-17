@@ -1,0 +1,143 @@
+/* ===== LoanDNA Unified Shimmer & Loader System ===== */
+.ld-skel {
+  position: relative;
+  overflow: hidden;
+  background-color: #eef1f5;
+  border-radius: 5px;
+}
+
+.ld-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 45%,
+    rgba(233, 246, 252, 0.85) 55%,
+    transparent 100%
+  );
+  animation: ldSkelSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ld-skel--circle {
+  border-radius: 9999px;
+}
+
+.ld-skel--pill {
+  border-radius: 9999px;
+}
+
+.ld-skel--header {
+  background-color: rgba(26, 114, 157, 0.14);
+}
+
+.ld-skel-container {
+  animation: ldSkelFadeIn 0.16s ease-out both;
+}
+
+@keyframes ldSkelSweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ldSkelFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ===== Unified Route / Suspense Fallback Loader ===== */
+.ld-route-loader {
+  position: relative;
+  width: 100%;
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0;
+  animation: ldLoaderReveal 0.2s ease-out 0.12s forwards;
+}
+
+.ld-route-loader--fullscreen {
+  min-height: 100vh;
+  background: #ffffff;
+  animation-delay: 0s;
+}
+
+.ld-route-loader__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #e9f6fc;
+  overflow: hidden;
+  border-radius: 9999px;
+}
+
+.ld-route-loader__bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, #24a1dd 0%, #1a729d 100%);
+  border-radius: 9999px;
+  animation: ldProgressSlide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ld-route-loader__spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2.5px solid #e9f6fc;
+  border-top-color: #24a1dd;
+  border-right-color: #1a729d;
+  animation: ldSpin 0.75s linear infinite;
+}
+
+.ld-route-loader__label {
+  font-family: "Creato Display", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(48, 48, 48, 0.65);
+  letter-spacing: 0.01em;
+}
+
+@keyframes ldLoaderReveal {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ldProgressSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes ldSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-skel::after,
+  .ld-route-loader__bar::after,
+  .ld-route-loader__spinner {
+    animation: none;
+  }
+}
