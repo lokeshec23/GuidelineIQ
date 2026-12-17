@@ -40,14 +40,33 @@ class GuidelineTypePaginatedResponse(BaseModel):
 # --- Routes ---
 
 from utils.pagination import paginate_query, PaginationParams
+from utils.cache import get_cached, set_cached, invalidate_namespace
 
 @router.get("", response_model=GuidelineTypePaginatedResponse)
 async def list_guideline_types(
     params: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db)
 ):
+    cache_key = (
+        params.page,
+        params.pageSize,
+        params.search,
+        params.sortField,
+        params.sortOrder,
+        params.filters,
+    )
+    cached = get_cached("guideline_types", cache_key)
+    if cached is not None:
+        return cached
+
     query = select(GuidelineType)
-    return await paginate_query(db, query, GuidelineType, params, search_fields=["name", "description"])
+    result = await paginate_query(db, query, GuidelineType, params, search_fields=["name", "description"])
+    serialized = {
+        **result,
+        "items": [GuidelineTypeResponse.model_validate(item).model_dump() for item in result["items"]],
+    }
+    set_cached("guideline_types", cache_key, serialized)
+    return serialized
 
 @router.post("", response_model=GuidelineTypeResponse)
 async def create_guideline_type(
@@ -68,6 +87,7 @@ async def create_guideline_type(
     db.add(new_type)
     await db.commit()
     await db.refresh(new_type)
+    invalidate_namespace("guideline_types")
     return new_type
 
 @router.put("/{type_id}", response_model=GuidelineTypeResponse)
@@ -93,6 +113,7 @@ async def update_guideline_type(
     db_type.color = g_type.color
     await db.commit()
     await db.refresh(db_type)
+    invalidate_namespace("guideline_types")
     return db_type
 
 @router.delete("/{type_id}")
@@ -121,4 +142,5 @@ async def delete_guideline_type(
 
     await db.delete(db_type)
     await db.commit()
+    invalidate_namespace("guideline_types")
     return {"message": "Guideline type deleted successfully"}

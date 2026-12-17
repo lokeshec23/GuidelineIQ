@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import { authAPI } from "../services/api";
 import { showToast } from "../utils/toast";
+import { clearTabDataCaches } from "../utils/tabDataCache";
 
 const AuthContext = createContext();
 
@@ -43,6 +44,7 @@ export const AuthProvider = ({ children }) => {
 
       const storage = rememberMe ? localStorage : sessionStorage;
 
+      clearTabDataCaches();
       storage.setItem("access_token", access_token);
       storage.setItem("refresh_token", refresh_token);
       storage.setItem("user", JSON.stringify(user));
@@ -128,6 +130,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     localStorage.removeItem("user");
+    clearTabDataCaches();
     setUser(null);
     setIsAdmin(false);
     showToast.info("Logged out successfully");
@@ -137,6 +140,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const { access_token, refresh_token, ...userData } = ssoData;
       
+      clearTabDataCaches();
       // Store in session storage by default for SSO
       sessionStorage.setItem("access_token", access_token);
       sessionStorage.setItem("refresh_token", refresh_token);

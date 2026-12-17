@@ -19,6 +19,13 @@ import { encodeRecordId } from "../../utils/routeCipher";
 import { DashboardSkeleton } from "../../components/common/SkeletonLoader";
 import { useServerTable } from "../../hooks/useServerTable";
 import RateLockTable from "../../components/RateLockTable/RateLockTable";
+import {
+    getUserCacheKey,
+    getDashboardCompareTotalCache,
+    setDashboardCompareTotalCache,
+    invalidateDashboardCaches,
+    dedupeRequest,
+} from "../../utils/tabDataCache";
 
 const renderFileNames = (text) => {
     if (!text) return "-";
@@ -37,12 +44,15 @@ const renderFileNames = (text) => {
 
 const DashboardPage = () => {
     const { user } = useAuth();
+    const cacheUserKey = getUserCacheKey(user);
     const navigate = useNavigate();
     const location = useLocation();
     const searchInputRef = useRef(null);
     const [activeTab, setActiveTab] = useState(location.state?.activeTab || "ingest");
     const [activePill, setActivePill] = useState("all");
-    const [initialCompareTotal, setInitialCompareTotal] = useState(0);
+    const [initialCompareTotal, setInitialCompareTotal] = useState(
+        () => getDashboardCompareTotalCache(cacheUserKey) ?? 0
+    );
 
     const {
         data: ingestHistory,
@@ -59,6 +69,8 @@ const DashboardPage = () => {
         fetchFn: historyAPI.getIngestHistory,
         defaultPageSize: 10,
         enabled: activeTab === "ingest",
+        cacheName: "dashboard_ingest",
+        cacheUserKey,
     });
 
     const {
@@ -76,6 +88,8 @@ const DashboardPage = () => {
         fetchFn: historyAPI.getCompareHistory,
         defaultPageSize: 10,
         enabled: activeTab === "compare",
+        cacheName: "dashboard_compare",
+        cacheUserKey,
     });
 
     const loading = activeTab === "ingest" ? ingestLoading : compareLoading;
@@ -92,12 +106,22 @@ const DashboardPage = () => {
 
     // Fetch initial count for the inactive tab too so KPI cards show accurate totals
     useEffect(() => {
-        if (compareTotalCount === 0 && initialCompareTotal === 0) {
-            historyAPI.getCompareHistory({ page: 1, pageSize: 1 }).then((res) => {
-                setInitialCompareTotal(res.data?.total || 0);
-            }).catch(() => {});
+        if (compareTotalCount > 0) {
+            setDashboardCompareTotalCache(cacheUserKey, compareTotalCount);
+            return;
         }
-    }, [compareTotalCount, initialCompareTotal]);
+        if (initialCompareTotal === 0) {
+            dedupeRequest(`dashboard_compare_count:${cacheUserKey}`, () =>
+                historyAPI.getCompareHistory({ page: 1, pageSize: 1 })
+            )
+                .then((res) => {
+                    const totalVal = res.data?.total || 0;
+                    setInitialCompareTotal(totalVal);
+                    setDashboardCompareTotalCache(cacheUserKey, totalVal);
+                })
+                .catch(() => {});
+        }
+    }, [compareTotalCount, initialCompareTotal, cacheUserKey]);
 
     const compareTotal = compareTotalCount || initialCompareTotal;
 
@@ -138,6 +162,7 @@ const DashboardPage = () => {
             }
 
             showToast.success("Record deleted successfully");
+            invalidateDashboardCaches();
 
             // Refresh appropriate list
             if (isIngest) {
@@ -184,6 +209,7 @@ const DashboardPage = () => {
             }
 
             showToast.success(`All ${isIngest ? "ingest" : "compare"} history deleted successfully`);
+            invalidateDashboardCaches();
 
             // Refresh appropriate list
             if (isIngest) {

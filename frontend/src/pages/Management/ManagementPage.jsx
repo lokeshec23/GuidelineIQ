@@ -13,16 +13,18 @@ import dayjs from "dayjs";
 import { DashboardSkeleton } from "../../components/common/SkeletonLoader";
 import { useServerTable } from "../../hooks/useServerTable";
 import RateLockTable from "../../components/RateLockTable/RateLockTable";
+import {
+    getUserCacheKey,
+    getManagementStatsCache,
+    setManagementStatsCache,
+    invalidateManagementCaches,
+    dedupeRequest,
+} from "../../utils/tabDataCache";
 import "./ManagementPage.css";
 
 const ManagementPage = () => {
     const { user: authUser } = useAuth();
     const searchInputRef = useRef(null);
-
-    const [selectedRole, setSelectedRole] = useState(null);
-    const [hasLoaded, setHasLoaded] = useState(false);
-    const [statsLoading, setStatsLoading] = useState(true);
-    const [roleStats, setRoleStats] = useState({ total: 0, admin: 0, user: 0 });
 
     const currentUser = useMemo(() => {
         if (authUser) return authUser;
@@ -33,6 +35,14 @@ const ManagementPage = () => {
             return null;
         }
     }, [authUser]);
+
+    const cacheUserKey = getUserCacheKey(currentUser);
+    const cachedStats = getManagementStatsCache(cacheUserKey);
+
+    const [selectedRole, setSelectedRole] = useState(null);
+    const [hasLoaded, setHasLoaded] = useState(false);
+    const [statsLoading, setStatsLoading] = useState(() => !cachedStats);
+    const [roleStats, setRoleStats] = useState(() => cachedStats || { total: 0, admin: 0, user: 0 });
 
     const canEditRoles = currentUser?.role === "admin" || Boolean(currentUser?.is_admin);
 
@@ -74,6 +84,8 @@ const ManagementPage = () => {
         defaultPageSize: 10,
         pageSizeOptions: ["10", "20", "50", "100", "All"],
         deps: [selectedRole],
+        cacheName: selectedRole ? null : "management_users",
+        cacheUserKey,
         onDataLoaded: (payload) => {
             setHasLoaded(true);
             if (!selectedRole && !debouncedSearchText && !tableParams.filters) {
@@ -87,31 +99,37 @@ const ManagementPage = () => {
 
     const fetchRoleStats = useCallback(async () => {
         try {
-            setStatsLoading(true);
-            const [allRes, adminRes, userRes] = await Promise.all([
-                authAPI.getAllUsers({ page: 1, pageSize: 1 }),
-                authAPI.getAllUsers({
-                    page: 1,
-                    pageSize: 1,
-                    filters: JSON.stringify({ role: ["admin"] }),
-                }),
-                authAPI.getAllUsers({
-                    page: 1,
-                    pageSize: 1,
-                    filters: JSON.stringify({ role: ["user"] }),
-                }),
-            ]);
-            setRoleStats({
-                total: allRes?.data?.total ?? 0,
-                admin: adminRes?.data?.total ?? 0,
-                user: userRes?.data?.total ?? 0,
+            if (!getManagementStatsCache(cacheUserKey)) {
+                setStatsLoading(true);
+            }
+            const nextStats = await dedupeRequest(`management_stats:${cacheUserKey}`, async () => {
+                const [allRes, adminRes, userRes] = await Promise.all([
+                    authAPI.getAllUsers({ page: 1, pageSize: 1 }),
+                    authAPI.getAllUsers({
+                        page: 1,
+                        pageSize: 1,
+                        filters: JSON.stringify({ role: ["admin"] }),
+                    }),
+                    authAPI.getAllUsers({
+                        page: 1,
+                        pageSize: 1,
+                        filters: JSON.stringify({ role: ["user"] }),
+                    }),
+                ]);
+                return {
+                    total: allRes?.data?.total ?? 0,
+                    admin: adminRes?.data?.total ?? 0,
+                    user: userRes?.data?.total ?? 0,
+                };
             });
+            setRoleStats(nextStats);
+            setManagementStatsCache(cacheUserKey, nextStats);
         } catch {
             // Ignore stats background fetch error
         } finally {
             setStatsLoading(false);
         }
-    }, []);
+    }, [cacheUserKey]);
 
     useEffect(() => {
         fetchRoleStats();
@@ -153,6 +171,7 @@ const ManagementPage = () => {
     }, [resetTable]);
 
     const handleRefresh = useCallback(() => {
+        invalidateManagementCaches();
         refreshUsers();
         fetchRoleStats();
     }, [refreshUsers, fetchRoleStats]);
@@ -162,6 +181,7 @@ const ManagementPage = () => {
             try {
                 await authAPI.updateUserRole(userId, { role: newRole });
                 showToast.success("User role updated successfully");
+                invalidateManagementCaches();
                 setUsers((prev) =>
                     prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
                 );

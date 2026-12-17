@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Dropdown, Avatar, Button, Tooltip } from "antd";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
+import { prefetchTabData } from "../../utils/tabDataCache";
 import {
   LayoutDashboard,
   FileSearch,
@@ -314,6 +315,8 @@ const MainLayout = ({ children }) => {
               <button
                 key={item.key}
                 type="button"
+                onMouseEnter={() => prefetchTabData(item.key, user)}
+                onFocus={() => prefetchTabData(item.key, user)}
                 onClick={() => {
                   navigate(item.key);
                   if (isMobile) setMobileDrawerOpen(false);

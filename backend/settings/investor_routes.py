@@ -38,14 +38,33 @@ class InvestorPaginatedResponse(BaseModel):
 # --- Routes ---
 
 from utils.pagination import paginate_query, PaginationParams
+from utils.cache import get_cached, set_cached, invalidate_namespace
 
 @router.get("", response_model=InvestorPaginatedResponse)
 async def list_investors(
     params: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db)
 ):
+    cache_key = (
+        params.page,
+        params.pageSize,
+        params.search,
+        params.sortField,
+        params.sortOrder,
+        params.filters,
+    )
+    cached = get_cached("investors", cache_key)
+    if cached is not None:
+        return cached
+
     query = select(Investor)
-    return await paginate_query(db, query, Investor, params, search_fields=["name"])
+    result = await paginate_query(db, query, Investor, params, search_fields=["name"])
+    serialized = {
+        **result,
+        "items": [InvestorResponse.model_validate(item).model_dump() for item in result["items"]],
+    }
+    set_cached("investors", cache_key, serialized)
+    return serialized
 
 @router.post("", response_model=InvestorResponse)
 async def create_investor(
@@ -62,6 +81,7 @@ async def create_investor(
     db.add(new_investor)
     await db.commit()
     await db.refresh(new_investor)
+    invalidate_namespace("investors")
     return new_investor
 
 @router.put("/{investor_id}", response_model=InvestorResponse)
@@ -85,6 +105,7 @@ async def update_investor(
     db_investor.name = investor.name
     await db.commit()
     await db.refresh(db_investor)
+    invalidate_namespace("investors")
     return db_investor
 
 @router.delete("/{investor_id}")
@@ -100,4 +121,5 @@ async def delete_investor(
     
     await db.delete(db_investor)
     await db.commit()
+    invalidate_namespace("investors")
     return {"message": "Investor deleted successfully"}

@@ -21,6 +21,7 @@ import json
 from auth.middleware import require_admin
 from utils.pagination import paginate_query, apply_query_filters, PaginationParams
 from utils.logger import setup_logger
+from utils.cache import get_cached, set_cached, invalidate_namespace
 
 logger = setup_logger(__name__)
 
@@ -122,6 +123,11 @@ async def get_unique_values(
     if field not in ["parameter", "category", "subcategory"]:
         raise HTTPException(status_code=400, detail="Invalid field")
     
+    cache_key = ("unique_values", field, investor_id, guideline_type)
+    cached = get_cached("dscr_params", cache_key)
+    if cached is not None:
+        return cached
+
     query = select(getattr(DSCRParameter, field)).distinct()
     
     if investor_id == "null" or investor_id is None:
@@ -140,7 +146,9 @@ async def get_unique_values(
     result = await db.execute(query)
     values = result.scalars().all()
     
-    return sorted([v for v in values if v])
+    sorted_vals = sorted([v for v in values if v])
+    set_cached("dscr_params", cache_key, sorted_vals)
+    return sorted_vals
 
 @router.get("/guideline-types")
 async def get_guideline_types():
@@ -156,6 +164,7 @@ async def create_parameter(
     db.add(new_param)
     await db.commit()
     await db.refresh(new_param)
+    invalidate_namespace("dscr_params")
     return new_param
 
 @router.post("/bulk", response_model=List[DSCRParameterResponse])
@@ -169,6 +178,7 @@ async def bulk_create_parameters(
     await db.commit()
     for p in new_params:
         await db.refresh(p)
+    invalidate_namespace("dscr_params")
     return new_params
 
 @router.post("/import-from-general", response_model=List[DSCRParameterResponse])
@@ -209,6 +219,7 @@ async def import_from_general(
         await db.commit()
         for p in new_params:
             await db.refresh(p)
+        invalidate_namespace("dscr_params")
     
     return new_params
 
@@ -230,6 +241,7 @@ async def update_parameter(
     
     await db.commit()
     await db.refresh(db_param)
+    invalidate_namespace("dscr_params")
     return db_param
 
 @router.delete("/{param_id}")
@@ -245,6 +257,7 @@ async def delete_parameter(
     
     await db.delete(db_param)
     await db.commit()
+    invalidate_namespace("dscr_params")
     return {"message": "Parameter deleted successfully"}
 
 @router.delete("")
@@ -265,6 +278,7 @@ async def delete_all_parameters(
     
     await db.execute(query)
     await db.commit()
+    invalidate_namespace("dscr_params")
     return {"message": "Parameters deleted successfully"}
 
 @router.post("/sync-general")
@@ -275,6 +289,7 @@ async def sync_general_parameters(
     try:
         from scripts.seed_parameters import seed_parameters
         await seed_parameters(force=True)
+        invalidate_namespace("dscr_params")
         return {"message": "General parameters synced successfully"}
     except Exception as e:
         logger.error(f"Failed to sync general parameters: {e}")
@@ -432,6 +447,7 @@ async def bulk_upload_excel(
         db.add_all(new_params)
         
     await db.commit()
+    invalidate_namespace("dscr_params")
     
     return {
         "message": f"Successfully processed Excel file. Added {added_count}, updated {updated_count}, skipped {skipped_count}.",

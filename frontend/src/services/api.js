@@ -1,5 +1,6 @@
 import axios from "axios";
 import { showToast, getErrorMessage } from "../utils/toast";
+import { clearTabDataCaches } from "../utils/tabDataCache";
 
 
 // Use environment variable with fallback for development
@@ -69,6 +70,7 @@ api.interceptors.response.use(
         localStorage.removeItem("access_token");
         localStorage.removeItem("refresh_token");
         localStorage.removeItem("user");
+        clearTabDataCaches();
 
         showToast.error("Session expired. Please login again.");
         window.location.href = "/login";

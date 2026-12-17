@@ -1,4 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import {
+    getTableCache,
+    setTableCache,
+    dedupeRequest,
+} from "../utils/tabDataCache";
 
 export function isNumericFilterActive(val) {
     return Boolean(
@@ -265,13 +270,18 @@ export function useServerTable({
     deps = [],
     onDataLoaded = null,
     pageSizeOptions = ["10", "20", "50", "100"],
+    cacheName = null,
+    cacheUserKey = "default",
 }) {
-    const [data, setData] = useState([]);
-    const [total, setTotal] = useState(0);
+    const initialCached = cacheName ? getTableCache(cacheName, cacheUserKey) : undefined;
+    const [data, setData] = useState(() => initialCached?.items || []);
+    const [total, setTotal] = useState(() => initialCached?.total ?? 0);
     const [loading, setLoading] = useState(false);
     const [searchText, setSearchTextState] = useState("");
     const [debouncedSearchText, setDebouncedSearchText] = useState("");
-    const [serverFilterOptions, setServerFilterOptions] = useState({});
+    const [serverFilterOptions, setServerFilterOptions] = useState(
+        () => initialCached?.filter_options || {}
+    );
     const requestIdRef = useRef(0);
 
     const [tableParams, setTableParams] = useState({
@@ -313,7 +323,10 @@ export function useServerTable({
     const fetchData = useCallback(async () => {
         if (!enabled || !fetchFnRef.current) return;
         const reqId = ++requestIdRef.current;
-        setLoading(true);
+        const hasCached = Boolean(cacheName && getTableCache(cacheName, cacheUserKey));
+        if (!hasCached) {
+            setLoading(true);
+        }
         try {
             const activeFilters = normalizeTableFilters(tableParams.filters);
             const queryParams = {
@@ -325,7 +338,13 @@ export function useServerTable({
                 filters: activeFilters ? JSON.stringify(activeFilters) : undefined,
             };
 
-            const res = await fetchFnRef.current(queryParams);
+            const execFetch = () => fetchFnRef.current(queryParams);
+            const res = cacheName
+                ? await dedupeRequest(
+                      `${cacheName}:${cacheUserKey}:${JSON.stringify(queryParams)}`,
+                      execFetch
+                  )
+                : await execFetch();
             if (reqId !== requestIdRef.current) return;
             const payload = res?.data !== undefined ? res.data : res;
             const items = payload?.items || [];
@@ -335,6 +354,15 @@ export function useServerTable({
             setTotal(totalCount);
             if (payload?.filter_options && typeof payload.filter_options === "object") {
                 setServerFilterOptions(payload.filter_options);
+            }
+
+            if (cacheName) {
+                setTableCache(cacheName, cacheUserKey, {
+                    items,
+                    total: totalCount,
+                    filter_options: payload?.filter_options || {},
+                    queryKey: JSON.stringify(queryParams),
+                });
             }
 
             if (onDataLoadedRef.current) {
@@ -352,6 +380,8 @@ export function useServerTable({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         enabled,
+        cacheName,
+        cacheUserKey,
         tableParams.pagination.current,
         tableParams.pagination.pageSize,
         tableParams.filters,

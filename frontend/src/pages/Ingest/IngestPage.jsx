@@ -37,35 +37,47 @@ const ExcelPreviewModal = React.lazy(() => import("../../components/ExcelPreview
 import { showToast, getErrorMessage } from "../../utils/toast";
 import { IngestSkeleton } from "../../components/common/SkeletonLoader";
 import { useNavigate } from "react-router-dom";
+import {
+  getUserCacheKey,
+  getIngestMetaCache,
+  setIngestMetaCache,
+  invalidateDashboardCaches,
+  dedupeRequest,
+} from "../../utils/tabDataCache";
 
 const { Dragger } = Upload;
 const { Option } = Select;
 
 const IngestPage = () => {
-  const { isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
+  const cacheUserKey = getUserCacheKey(user);
+  const initialMeta = getIngestMetaCache(cacheUserKey);
   const [form] = Form.useForm();
   const navigate = useNavigate();
 
   // --- STATE ---
   const [files, setFiles] = useState([]);
-  const [guidelineTypes, setGuidelineTypes] = useState([]);
-  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [guidelineTypes, setGuidelineTypes] = useState(() => initialMeta?.guidelineTypes || []);
+  const [selectedCategories, setSelectedCategories] = useState(() =>
+    initialMeta?.guidelineTypes ? initialMeta.guidelineTypes.map((t) => t.name) : []
+  );
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [progressMessage, setProgressMessage] = useState("");
   const [previewData] = useState(null);
   const [sessionId, setSessionId] = useState(null);
-  const [, setSupportedModels] = useState({
-    openai: [],
-    gemini: [],
-  });
-  const [selectedProvider, setSelectedProvider] = useState("openai");
-  const [investors, setInvestors] = useState([]);
+  const [, setSupportedModels] = useState(
+    () => initialMeta?.supportedModels || { openai: [], gemini: [] }
+  );
+  const [selectedProvider, setSelectedProvider] = useState(
+    () => initialMeta?.settings?.default_model_provider || "openai"
+  );
+  const [investors, setInvestors] = useState(() => initialMeta?.investors || []);
   const [processingModalVisible, setProcessingModalVisible] = useState(false);
   const [previewModalVisible, setPreviewModalVisible] = useState(false);
   const [currentInvestor, setCurrentInvestor] = useState("");
   const [currentVersion, setCurrentVersion] = useState("");
-  const [pageLoading, setPageLoading] = useState(true);
+  const [pageLoading, setPageLoading] = useState(() => !initialMeta?.supportedModels);
 
   // --- CATEGORY INFO MODAL STATE ---
   const [infoModalVisible, setInfoModalVisible] = useState(false);
@@ -84,9 +96,12 @@ const IngestPage = () => {
 
   const fetchGuidelineTypes = async () => {
     try {
-      const response = await guidelineTypeAPI.listTypes({ pageSize: 100 });
+      const response = await dedupeRequest(`ingest_gtypes:${cacheUserKey}`, () =>
+        guidelineTypeAPI.listTypes({ pageSize: 100 })
+      );
       const types = response.data?.items || [];
       setGuidelineTypes(types);
+      setIngestMetaCache(cacheUserKey, { guidelineTypes: types });
       const typeNames = types.map((t) => t.name);
       setSelectedCategories(typeNames);
       form.setFieldsValue({ guideline_type: typeNames });
@@ -97,8 +112,12 @@ const IngestPage = () => {
 
   const fetchInvestors = async () => {
     try {
-      const response = await investorAPI.listInvestors({ pageSize: 100 });
-      setInvestors(response.data?.items || []);
+      const response = await dedupeRequest(`ingest_investors:${cacheUserKey}`, () =>
+        investorAPI.listInvestors({ pageSize: 100 })
+      );
+      const items = response.data?.items || [];
+      setInvestors(items);
+      setIngestMetaCache(cacheUserKey, { investors: items });
     } catch (error) {
       console.error("Failed to fetch investors:", error);
     }
@@ -106,14 +125,30 @@ const IngestPage = () => {
 
   const fetchModelsAndSettings = async () => {
     try {
-      setPageLoading(true);
-      const modelsRes = await settingsAPI.getSupportedModels();
+      const cachedMeta = getIngestMetaCache(cacheUserKey);
+      if (!cachedMeta?.supportedModels) {
+        setPageLoading(true);
+      } else if (cachedMeta.settings?.default_model_provider && cachedMeta.settings?.default_model_name) {
+        form.setFieldsValue({
+          model_provider: cachedMeta.settings.default_model_provider,
+          model_name: cachedMeta.settings.default_model_name,
+        });
+        setSelectedProvider(cachedMeta.settings.default_model_provider);
+      }
+
+      const modelsRes = await dedupeRequest(`ingest_models:${cacheUserKey}`, () =>
+        settingsAPI.getSupportedModels()
+      );
       setSupportedModels(modelsRes.data);
+      setIngestMetaCache(cacheUserKey, { supportedModels: modelsRes.data });
 
       if (isAdmin) {
         try {
-          const settingsRes = await settingsAPI.getSettings();
+          const settingsRes = await dedupeRequest(`ingest_settings:${cacheUserKey}`, () =>
+            settingsAPI.getSettings()
+          );
           const settings = settingsRes.data;
+          setIngestMetaCache(cacheUserKey, { settings });
 
           if (settings.default_model_provider && settings.default_model_name) {
             form.setFieldsValue({
@@ -285,6 +320,7 @@ const IngestPage = () => {
 
           if (data.status === "completed" || data.progress >= 100) {
             es.close();
+            invalidateDashboardCaches();
             setProcessing(false);
             setProcessingModalVisible(false);
 

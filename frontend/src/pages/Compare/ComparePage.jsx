@@ -34,6 +34,13 @@ import { CompareSkeleton } from "../../components/common/SkeletonLoader";
 import { useServerTable } from "../../hooks/useServerTable";
 import RateLockTable from "../../components/RateLockTable/RateLockTable";
 import { useNavigate } from "react-router-dom";
+import {
+  getUserCacheKey,
+  getIngestMetaCache,
+  setIngestMetaCache,
+  invalidateDashboardCaches,
+  dedupeRequest,
+} from "../../utils/tabDataCache";
 
 const { Dragger } = Upload;
 
@@ -59,7 +66,9 @@ const renderFileNames = (text) => {
 };
 
 const ComparePage = () => {
-  const { isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
+  const cacheUserKey = getUserCacheKey(user);
+  const initialMeta = getIngestMetaCache(cacheUserKey);
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
@@ -75,11 +84,12 @@ const ComparePage = () => {
   const [progressMessage, setProgressMessage] = useState("");
   const [previewData, setPreviewData] = useState(null);
   const [sessionId, setSessionId] = useState(null);
-  const [, setSupportedModels] = useState({
-    openai: [],
-    gemini: [],
-  });
-  const [selectedProvider, setSelectedProvider] = useState("openai");
+  const [, setSupportedModels] = useState(
+    () => initialMeta?.supportedModels || { openai: [], gemini: [] }
+  );
+  const [selectedProvider, setSelectedProvider] = useState(
+    () => initialMeta?.settings?.default_model_provider || "openai"
+  );
   const [processingModalVisible, setProcessingModalVisible] = useState(false);
   const [previewModalVisible, setPreviewModalVisible] = useState(false);
   const [isComparePreview, setIsComparePreview] = useState(false);
@@ -88,7 +98,7 @@ const ComparePage = () => {
 
   // DB Selection State
   const [selectedDbRecords, setSelectedDbRecords] = useState([]);
-  const [pageLoading, setPageLoading] = useState(true);
+  const [pageLoading, setPageLoading] = useState(() => !initialMeta?.supportedModels);
 
   const {
     data: historyData,
@@ -104,6 +114,8 @@ const ComparePage = () => {
   } = useServerTable({
     fetchFn: historyAPI.getIngestHistory,
     defaultPageSize: 10,
+    cacheName: "compare_ingest",
+    cacheUserKey,
   });
 
   useEffect(() => {
@@ -125,13 +137,28 @@ const ComparePage = () => {
 
   const fetchModelsAndSettings = async () => {
     try {
-      const modelsRes = await settingsAPI.getSupportedModels();
+      const cachedMeta = getIngestMetaCache(cacheUserKey);
+      if (cachedMeta?.settings?.default_model_provider && cachedMeta?.settings?.default_model_name) {
+        form.setFieldsValue({
+          model_provider: cachedMeta.settings.default_model_provider,
+          model_name: cachedMeta.settings.default_model_name,
+        });
+        setSelectedProvider(cachedMeta.settings.default_model_provider);
+      }
+
+      const modelsRes = await dedupeRequest(`ingest_models:${cacheUserKey}`, () =>
+        settingsAPI.getSupportedModels()
+      );
       setSupportedModels(modelsRes.data);
+      setIngestMetaCache(cacheUserKey, { supportedModels: modelsRes.data });
 
       if (isAdmin) {
         try {
-          const settingsRes = await settingsAPI.getSettings();
+          const settingsRes = await dedupeRequest(`ingest_settings:${cacheUserKey}`, () =>
+            settingsAPI.getSettings()
+          );
           const settings = settingsRes.data;
+          setIngestMetaCache(cacheUserKey, { settings });
 
           if (settings.default_model_provider && settings.default_model_name) {
             form.setFieldsValue({
@@ -318,6 +345,7 @@ const ComparePage = () => {
 
           if (data.status === "completed" || data.progress >= 100) {
             es.close();
+            invalidateDashboardCaches();
             setProcessing(false);
             setProcessingModalVisible(false);
 

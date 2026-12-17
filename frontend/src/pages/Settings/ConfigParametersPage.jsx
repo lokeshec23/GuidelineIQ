@@ -6,6 +6,15 @@ import { showToast } from "../../utils/toast";
 import { useAuth } from "../../context/AuthContext";
 import { useServerTable } from "../../hooks/useServerTable";
 import RateLockTable from "../../components/RateLockTable/RateLockTable";
+import {
+    getUserCacheKey,
+    getConfigParamsMetaCache,
+    setConfigParamsMetaCache,
+    getUniqueValuesCache,
+    setUniqueValuesCache,
+    invalidateConfigParamsCaches,
+    dedupeRequest,
+} from "../../utils/tabDataCache";
 import "./ConfigParametersPage.css";
 
 const RATELOCK_COLOR_MAP = {
@@ -33,9 +42,11 @@ const getRateLockAccentColor = (name = "", color = "") => {
 const ConfigParametersPage = () => {
     const { user } = useAuth();
     const isAdmin = user?.role === "admin";
+    const cacheUserKey = getUserCacheKey(user);
+    const initialMeta = getConfigParamsMetaCache(cacheUserKey);
 
     // Guideline Type State
-    const [guidelineTypes, setGuidelineTypes] = useState([]);
+    const [guidelineTypes, setGuidelineTypes] = useState(() => initialMeta?.guidelineTypes || []);
     // Parameter State
     const [serverBreakdown, setServerBreakdown] = useState({});
     const [unfilteredStats, setUnfilteredStats] = useState({ total: 0, breakdown: {} });
@@ -59,8 +70,10 @@ const ConfigParametersPage = () => {
     const [bulkUploading, setBulkUploading] = useState(false);
 
     // Investor State
-    const [investors, setInvestors] = useState([]);
-    const [selectedInvestorId, setSelectedInvestorId] = useState(null);
+    const [investors, setInvestors] = useState(() => initialMeta?.investors || []);
+    const [selectedInvestorId, setSelectedInvestorId] = useState(
+        () => initialMeta?.investors?.[0]?.id || null
+    );
 
     // Manage Investors Modal State
     const [isManageInvestorsVisible, setIsManageInvestorsVisible] = useState(false);
@@ -110,6 +123,8 @@ const ConfigParametersPage = () => {
         pageSizeOptions: ["10", "12", "20", "50", "100"],
         enabled: Boolean(selectedInvestorId),
         deps: [selectedInvestorId, selectedGuidelineType],
+        cacheName: selectedInvestorId && !selectedGuidelineType ? `config_params_${selectedInvestorId}` : null,
+        cacheUserKey,
         onDataLoaded: (payload) => {
             const nextBreakdown = payload?.breakdown || {};
             setServerBreakdown(nextBreakdown);
@@ -177,18 +192,26 @@ const ConfigParametersPage = () => {
     // Fetch full unique filter options when investor changes
     useEffect(() => {
         if (!selectedInvestorId) return;
+        const cachedUnique = getUniqueValuesCache(selectedInvestorId);
+        if (cachedUnique) {
+            setUniqueFilterOptions(cachedUnique);
+        }
         let cancelled = false;
-        Promise.all([
-            dscrAPI.getUniqueValues("parameter", selectedInvestorId),
-            dscrAPI.getUniqueValues("category", selectedInvestorId),
-            dscrAPI.getUniqueValues("subcategory", selectedInvestorId),
-        ]).then(([pRes, cRes, sRes]) => {
+        dedupeRequest(`unique_values:${selectedInvestorId}`, () =>
+            Promise.all([
+                dscrAPI.getUniqueValues("parameter", selectedInvestorId),
+                dscrAPI.getUniqueValues("category", selectedInvestorId),
+                dscrAPI.getUniqueValues("subcategory", selectedInvestorId),
+            ])
+        ).then(([pRes, cRes, sRes]) => {
+            const nextUnique = {
+                parameter: pRes.data || [],
+                category: cRes.data || [],
+                subcategory: sRes.data || [],
+            };
+            setUniqueValuesCache(selectedInvestorId, nextUnique);
             if (!cancelled) {
-                setUniqueFilterOptions({
-                    parameter: pRes.data || [],
-                    category: cRes.data || [],
-                    subcategory: sRes.data || [],
-                });
+                setUniqueFilterOptions(nextUnique);
             }
         }).catch(() => {});
         return () => { cancelled = true; };
@@ -197,8 +220,12 @@ const ConfigParametersPage = () => {
     const fetchGuidelineTypes = async () => {
         try {
             // Fetch with large pageSize to ensure all types are available for filters/dropdowns
-            const response = await guidelineTypeAPI.listTypes({ pageSize: 100 });
-            setGuidelineTypes(response.data.items || []);
+            const response = await dedupeRequest(`config_gtypes_list:${cacheUserKey}`, () =>
+                guidelineTypeAPI.listTypes({ pageSize: 100 })
+            );
+            const items = response.data.items || [];
+            setGuidelineTypes(items);
+            setConfigParamsMetaCache(cacheUserKey, { guidelineTypes: items });
         } catch (error) {
             console.error("Failed to fetch guideline types:", error);
             showToast.error("Failed to load guideline types");
@@ -208,9 +235,12 @@ const ConfigParametersPage = () => {
     const fetchInvestors = async () => {
         try {
             // Fetch with large pageSize to ensure all investors are available in the dropdown
-            const response = await investorAPI.listInvestors({ pageSize: 100 });
+            const response = await dedupeRequest(`config_investors_list:${cacheUserKey}`, () =>
+                investorAPI.listInvestors({ pageSize: 100 })
+            );
             const data = response.data.items || [];
             setInvestors(data);
+            setConfigParamsMetaCache(cacheUserKey, { investors: data });
             if (data.length > 0 && !selectedInvestorId) {
                 setSelectedInvestorId(data[0].id);
             }
@@ -264,6 +294,7 @@ const ConfigParametersPage = () => {
         try {
             await dscrAPI.deleteParameter(record.id);
             showToast.success("Parameter deleted successfully");
+            invalidateConfigParamsCaches();
             fetchParameters();
             refreshUnfilteredStats();
         } catch (error) {
