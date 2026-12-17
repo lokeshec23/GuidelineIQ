@@ -49,7 +49,6 @@ const DashboardPage = () => {
     const location = useLocation();
     const searchInputRef = useRef(null);
     const [activeTab, setActiveTab] = useState(location.state?.activeTab || "ingest");
-    const [activePill, setActivePill] = useState("all");
     const [initialCompareTotal, setInitialCompareTotal] = useState(
         () => getDashboardCompareTotalCache(cacheUserKey) ?? 0
     );
@@ -119,7 +118,7 @@ const DashboardPage = () => {
                     setInitialCompareTotal(totalVal);
                     setDashboardCompareTotalCache(cacheUserKey, totalVal);
                 })
-                .catch(() => {});
+                .catch(() => { });
         }
     }, [compareTotalCount, initialCompareTotal, cacheUserKey]);
 
@@ -488,16 +487,14 @@ const DashboardPage = () => {
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, []);
 
-    const handlePillFilter = (pillKey, targetTab, searchQuery = "") => {
-        setActivePill(pillKey);
-        const tabToUse = targetTab || activeTab;
-        if (targetTab && targetTab !== activeTab) {
+    const handleTabSelect = (targetTab) => {
+        if (targetTab !== activeTab) {
             setActiveTab(targetTab);
         }
-        if (tabToUse === "ingest") {
-            setIngestSearchText(searchQuery);
+        if (targetTab === "ingest") {
+            setIngestSearchText("");
         } else {
-            setCompareSearchText(searchQuery);
+            setCompareSearchText("");
         }
     };
 
@@ -530,161 +527,74 @@ const DashboardPage = () => {
                 </div>
             </div>
 
-            {/* 2. KPI Stat Cards Row (Ratelock .ld-stat-card) */}
-            <div className="ld-stat-cards-row">
-                <button
-                    type="button"
-                    onClick={() => handlePillFilter("ingest", "ingest", "")}
-                    className={`ld-stat-card ${activeTab === "ingest" ? "ld-stat-card--selected" : ""}`}
-                    style={{ borderLeftColor: "#24a1dd" }}
-                >
-                    <div className="flex items-center gap-2.5">
-                        <span
-                            className="ld-stat-card__icon"
-                            style={{ background: "#e9f6fc", color: "#1a729d" }}
-                        >
-                            <FileSearch size={15} />
-                        </span>
-                        <div>
-                            <div className="ld-stat-card__title" style={{ color: "#1a729d" }}>
-                                Ingested Guidelines
-                            </div>
-                            <div className="ld-stat-card__value">{ingestTotal}</div>
-                        </div>
-                    </div>
-                    <div className="ld-stat-card__sub">Total Extractions</div>
-                    {activeTab === "ingest" && (
-                        <svg className="ld-stat-card__wave" width="70" height="36" viewBox="0 0 70 36" fill="none">
-                            <path d="M0 36C18 18 38 30 70 4V36H0Z" fill="#ffffff" />
-                        </svg>
-                    )}
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() => handlePillFilter("compare", "compare", "")}
-                    className={`ld-stat-card ${activeTab === "compare" ? "ld-stat-card--selected" : ""}`}
-                    style={{ borderLeftColor: "#6d28d9" }}
-                >
-                    <div className="flex items-center gap-2.5">
-                        <span
-                            className="ld-stat-card__icon"
-                            style={{ background: "#ede9fe", color: "#6d28d9" }}
-                        >
-                            <GitCompare size={15} />
-                        </span>
-                        <div>
-                            <div className="ld-stat-card__title" style={{ color: "#6d28d9" }}>
-                                Compared Guidelines
-                            </div>
-                            <div className="ld-stat-card__value">{compareTotal}</div>
-                        </div>
-                    </div>
-                    <div className="ld-stat-card__sub">Total Comparisons</div>
-                    {activeTab === "compare" && (
-                        <svg className="ld-stat-card__wave" width="70" height="36" viewBox="0 0 70 36" fill="none">
-                            <path d="M0 36C18 18 38 30 70 4V36H0Z" fill="#ffffff" />
-                        </svg>
-                    )}
-                </button>
-            </div>
-
-            {/* 3. Filter Pill Bar (Ratelock .ld-stat-pill) */}
-            <div className="ld-filter-pills-row">
-                <button
-                    type="button"
-                    onClick={() => handlePillFilter("all", activeTab, "")}
-                    className={`ld-stat-pill ${activePill === "all" ? "ld-stat-pill--active" : ""}`}
-                    style={{ borderColor: activePill === "all" ? "#1a729d" : "#24a1dd" }}
-                >
-                    <span>All</span>
-                    <span
-                        className="ld-stat-pill__badge"
-                        style={{ background: activePill === "all" ? "#1a729d" : "#24a1dd" }}
+            {/* 2. KPI Stat Cards & Table Toolbar Row */}
+            <div className="ld-stat-cards-toolbar-row">
+                <div className="ld-stat-cards-row">
+                    <button
+                        type="button"
+                        onClick={() => handleTabSelect("ingest")}
+                        className={`ld-stat-card ${activeTab === "ingest" ? "ld-stat-card--selected" : ""}`}
+                        style={{ borderLeftColor: "#24a1dd" }}
                     >
-                        {activeTab === "ingest" ? ingestTotal : compareTotal}
-                    </span>
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() => handlePillFilter("ingest", "ingest", "")}
-                    className={`ld-stat-pill ${activeTab === "ingest" && activePill === "ingest" ? "ld-stat-pill--active" : ""}`}
-                    style={{ borderColor: "#16a34a" }}
-                >
-                    <span>Ingest Guidelines</span>
-                    <span className="ld-stat-pill__badge" style={{ background: "#16a34a" }}>
-                        {ingestTotal}
-                    </span>
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() => handlePillFilter("compare", "compare", "")}
-                    className={`ld-stat-pill ${activeTab === "compare" && activePill === "compare" ? "ld-stat-pill--active" : ""}`}
-                    style={{ borderColor: "#6d28d9" }}
-                >
-                    <span>Compare Guidelines</span>
-                    <span className="ld-stat-pill__badge" style={{ background: "#6d28d9" }}>
-                        {compareTotal}
-                    </span>
-                </button>
-
-                {activeTab === "ingest" && (
-                    <>
-                        <button
-                            type="button"
-                            onClick={() => handlePillFilter("fulldoc", "ingest", "fulldoc")}
-                            className={`ld-stat-pill ${activePill === "fulldoc" ? "ld-stat-pill--active" : ""}`}
-                            style={{ borderColor: "#0f766e" }}
-                        >
-                            <span>Full Doc</span>
-                            <span className="ld-stat-pill__badge" style={{ background: "#0f766e" }}>
-                                Filter
+                        <div className="flex items-center gap-2.5">
+                            <span
+                                className="ld-stat-card__icon"
+                                style={{ background: "#e9f6fc", color: "#1a729d" }}
+                            >
+                                <FileSearch size={15} />
                             </span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => handlePillFilter("dscr", "ingest", "dscr")}
-                            className={`ld-stat-pill ${activePill === "dscr" ? "ld-stat-pill--active" : ""}`}
-                            style={{ borderColor: "#2563eb" }}
-                        >
-                            <span>DSCR</span>
-                            <span className="ld-stat-pill__badge" style={{ background: "#2563eb" }}>
-                                Filter
-                            </span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => handlePillFilter("altdoc", "ingest", "altdoc")}
-                            className={`ld-stat-pill ${activePill === "altdoc" ? "ld-stat-pill--active" : ""}`}
-                            style={{ borderColor: "#ca8a04" }}
-                        >
-                            <span>Alt Doc</span>
-                            <span className="ld-stat-pill__badge" style={{ background: "#ca8a04" }}>
-                                Filter
-                            </span>
-                        </button>
-                    </>
-                )}
-            </div>
+                            <div>
+                                <div className="ld-stat-card__title" style={{ color: "#1a729d" }}>
+                                    Ingested Guidelines
+                                </div>
+                                <div className="ld-stat-card__value">{ingestTotal}</div>
+                            </div>
+                        </div>
+                        <div className="ld-stat-card__sub">Total Extractions</div>
+                        {activeTab === "ingest" && (
+                            <svg className="ld-stat-card__wave" width="70" height="36" viewBox="0 0 70 36" fill="none">
+                                <path d="M0 36C18 18 38 30 70 4V36H0Z" fill="#ffffff" />
+                            </svg>
+                        )}
+                    </button>
 
-            {/* 4. Table Toolbar (Section Title + Search... (Ctrl+F) + Delete All) */}
-            <div className="ld-table-toolbar">
-                <h3 className="ld-font-jura text-[16px] font-bold text-[#141414] m-0">
-                    {activeTab === "ingest" ? "Ingest Guidelines History" : "Compare Guidelines History"}
-                </h3>
+                    <button
+                        type="button"
+                        onClick={() => handleTabSelect("compare")}
+                        className={`ld-stat-card ${activeTab === "compare" ? "ld-stat-card--selected" : ""}`}
+                        style={{ borderLeftColor: "#6d28d9" }}
+                    >
+                        <div className="flex items-center gap-2.5">
+                            <span
+                                className="ld-stat-card__icon"
+                                style={{ background: "#ede9fe", color: "#6d28d9" }}
+                            >
+                                <GitCompare size={15} />
+                            </span>
+                            <div>
+                                <div className="ld-stat-card__title" style={{ color: "#6d28d9" }}>
+                                    Compared Guidelines
+                                </div>
+                                <div className="ld-stat-card__value">{compareTotal}</div>
+                            </div>
+                        </div>
+                        <div className="ld-stat-card__sub">Total Comparisons</div>
+                        {activeTab === "compare" && (
+                            <svg className="ld-stat-card__wave" width="70" height="36" viewBox="0 0 70 36" fill="none">
+                                <path d="M0 36C18 18 38 30 70 4V36H0Z" fill="#ffffff" />
+                            </svg>
+                        )}
+                    </button>
+                </div>
 
-                <div className="flex items-center gap-2.5">
+                {/* Search... (Ctrl+F) + Delete All */}
+                <div className="ld-table-toolbar">
                     <Input
                         ref={searchInputRef}
                         placeholder="Search... (Ctrl+F)"
                         prefix={<Search size={14} className="text-[rgba(48,48,48,0.55)]" />}
                         value={searchText}
-                        onChange={(e) => {
-                            setSearchText(e.target.value);
-                            if (!e.target.value) setActivePill("all");
-                        }}
+                        onChange={(e) => setSearchText(e.target.value)}
                         allowClear
                         className="ld-search-box"
                     />

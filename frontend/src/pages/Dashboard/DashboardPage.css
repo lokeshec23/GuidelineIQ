@@ -15,7 +15,15 @@
   gap: 12px;
 }
 
-/* Ratelock KPI Stat Cards Row */
+/* Ratelock KPI Stat Cards & Toolbar Row */
+.ld-stat-cards-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .ld-stat-cards-row {
   display: flex;
   align-items: stretch;
@@ -26,9 +34,9 @@
 
 .ld-stat-card {
   position: relative;
-  min-width: 185px;
-  flex: 1 1 185px;
-  max-width: 240px;
+  min-width: 270px;
+  flex: 1 1 270px;
+  max-width: 300px;
   height: 64px;
   border-radius: 8px;
   padding: 10px 12px;
@@ -98,6 +106,7 @@
   font-size: 10px;
   color: rgba(48, 48, 48, 0.7);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ld-stat-card__wave {
@@ -162,10 +171,10 @@
 .ld-table-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 2px;
+  gap: 10px;
+  margin-left: auto;
 }
 
 .ld-search-box {

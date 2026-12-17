@@ -490,9 +490,9 @@ const IngestPage = () => {
                 <FileTextOutlined />
                 <span>Document Parameters</span>
               </h3>
-              <span className={`ld-rl-badge ${isReadyToExtract ? "ld-rl-badge--ready" : ""}`}>
+              {/* <span className={`ld-rl-badge ${isReadyToExtract ? "ld-rl-badge--ready" : ""}`}>
                 {isReadyToExtract ? "Ready" : "Setup"}
-              </span>
+              </span> */}
             </div>
 
             <div className="ld-rl-panel__body">
