@@ -54,15 +54,24 @@
   line-height: 18px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition:
+    background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.18s ease,
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
   text-align: left;
   white-space: nowrap;
   width: calc(100% - 12px);
 }
 
 .ld-side-menu-btn:hover {
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.78);
   color: #1a729d;
+}
+
+.ld-side-menu-btn:active {
+  transform: scale(0.985);
 }
 
 .ld-side-menu-btn--collapsed {
@@ -80,7 +89,7 @@
   margin-left: 6px !important;
   margin-right: 0 !important;
   width: calc(100% - 6px) !important;
-  box-shadow: rgba(0, 0, 0, 0.12) -4px 1px 8px 0px;
+  box-shadow: rgba(0, 0, 0, 0.1) -4px 1px 10px 0px;
 }
 
 .ld-side-menu-icon {
@@ -92,7 +101,14 @@
   border-radius: 9999px;
   flex-shrink: 0;
   color: rgba(48, 48, 48, 0.85);
-  transition: all 0.16s ease;
+  transition:
+    background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ld-side-menu-btn:hover:not(.ld-side-menu-btn--selected) .ld-side-menu-icon {
+  transform: scale(1.06);
 }
 
 .ld-side-menu-btn--selected .ld-side-menu-icon {
@@ -151,47 +167,71 @@
   transition: margin-left 0.25s cubic-bezier(0.2, 0, 0, 1), width 0.25s cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Ratelock-style directional page transition */
+/* Production-grade vertical-directional page transition */
 .ld-page-transition {
   width: 100%;
   min-height: 100%;
+  transform-origin: center top;
+  backface-visibility: hidden;
 }
 
-.ld-page-transition--right {
-  animation: ldPageSlideFromRight 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+.ld-page-transition--down {
+  animation: ldPageEnterDown 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
 
-.ld-page-transition--left {
-  animation: ldPageSlideFromLeft 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+.ld-page-transition--up {
+  animation: ldPageEnterUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
 
-@keyframes ldPageSlideFromRight {
+.ld-page-transition--fade {
+  animation: ldPageEnterFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes ldPageEnterDown {
   0% {
     opacity: 0;
-    transform: translate3d(24%, 0, 0);
+    transform: translate3d(0, 10px, 0) scale(0.996);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes ldPageSlideFromLeft {
+@keyframes ldPageEnterUp {
   0% {
     opacity: 0;
-    transform: translate3d(-24%, 0, 0);
+    transform: translate3d(0, -10px, 0) scale(0.996);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ldPageEnterFade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.997);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ld-page-transition--right,
-  .ld-page-transition--left {
+  .ld-side-menu-btn,
+  .ld-side-menu-icon {
+    transition: none;
+  }
+
+  .ld-page-transition--down,
+  .ld-page-transition--up,
+  .ld-page-transition--fade {
     animation: none;
     will-change: auto;
   }

@@ -17,6 +17,14 @@ import {
 } from "../common/LucideIcons";
 import "./MainLayout.css";
 
+const ROUTE_PRELOADERS = {
+  "/dashboard": () => import("../../pages/Dashboard/DashboardPage"),
+  "/ingest": () => import("../../pages/Ingest/IngestPage"),
+  "/compare": () => import("../../pages/Compare/ComparePage"),
+  "/config-parameters": () => import("../../pages/Settings/ConfigParametersPage"),
+  "/management": () => import("../../pages/Management/ManagementPage"),
+};
+
 const ROUTE_ORDER = {
   "/dashboard": 0,
   "/ingest": 1,
@@ -55,11 +63,9 @@ const MainLayout = ({ children }) => {
   if (location.pathname !== routeTransition.pathname) {
     const prevOrder = getRouteOrder(routeTransition.pathname);
     const nextOrder = getRouteOrder(location.pathname);
-    let nextDirection = "right";
-    if (prevOrder !== -1 && nextOrder !== -1) {
-      nextDirection = nextOrder > prevOrder ? "right" : "left";
-    } else if (nextOrder !== -1 && prevOrder === -1) {
-      nextDirection = "left";
+    let nextDirection = "fade";
+    if (prevOrder !== -1 && nextOrder !== -1 && prevOrder !== nextOrder) {
+      nextDirection = nextOrder > prevOrder ? "down" : "up";
     }
     setRouteTransition({
       pathname: location.pathname,
@@ -68,6 +74,27 @@ const MainLayout = ({ children }) => {
       animating: true,
     });
   }
+
+  const navigateSmoothly = React.useCallback(
+    (targetPath) => {
+      if (location.pathname === targetPath) return;
+      React.startTransition(() => {
+        navigate(targetPath);
+      });
+    },
+    [location.pathname, navigate]
+  );
+
+  const handlePrefetchRoute = React.useCallback(
+    (routeKey) => {
+      const preload = ROUTE_PRELOADERS[routeKey];
+      if (preload) {
+        preload().catch(() => {});
+      }
+      prefetchTabData(routeKey, user);
+    },
+    [user]
+  );
 
   React.useEffect(() => {
     if (mainContentRef.current) {
@@ -230,7 +257,7 @@ const MainLayout = ({ children }) => {
           )}
           <div
             className="cursor-pointer flex items-center gap-2.5"
-            onClick={() => navigate("/dashboard")}
+            onClick={() => navigateSmoothly("/dashboard")}
           >
             <img
               src="/loandna_logo.png"
@@ -249,7 +276,7 @@ const MainLayout = ({ children }) => {
             <button
               type="button"
               className="ld-bell-btn"
-              onClick={() => navigate("/dashboard")}
+              onClick={() => navigateSmoothly("/dashboard")}
               aria-label="Notifications"
             >
               <BellRing size={18} />
@@ -309,15 +336,17 @@ const MainLayout = ({ children }) => {
         {/* Navigation Items */}
         <div className="ld-side-menu-list">
           {navItems.map((item) => {
-            const isActive = location.pathname === item.key;
+            const isActive =
+              location.pathname === item.key ||
+              location.pathname.startsWith(`${item.key}/`);
             const button = (
               <button
                 key={item.key}
                 type="button"
-                onMouseEnter={() => prefetchTabData(item.key, user)}
-                onFocus={() => prefetchTabData(item.key, user)}
+                onMouseEnter={() => handlePrefetchRoute(item.key)}
+                onFocus={() => handlePrefetchRoute(item.key)}
                 onClick={() => {
-                  navigate(item.key);
+                  navigateSmoothly(item.key);
                   if (isMobile) setMobileDrawerOpen(false);
                 }}
                 className={`ld-side-menu-btn ${collapsed && !isMobile ? "ld-side-menu-btn--collapsed" : ""
