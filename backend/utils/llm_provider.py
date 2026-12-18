@@ -1,5 +1,6 @@
 # backend/utils/llm_provider.py
 
+import random
 import time
 from typing import List, Optional
 from openai import AzureOpenAI
@@ -86,7 +87,7 @@ class LLMProvider:
                 logger.warning(f"[OpenAI] Attempt {attempt} failed: {e}")
 
                 if attempt < self.max_retries:
-                    time.sleep(self.backoff_base ** attempt)
+                    time.sleep((self.backoff_base ** attempt) + random.uniform(0, 1.0))
                     continue
 
                 # Fallback to gpt-4o if not already using it

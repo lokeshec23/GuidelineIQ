@@ -1,0 +1,2710 @@
+{
+ "schema_version": "glr-0.1",
+ "guideline": {
+  "id": "ADN",
+  "name": "A&D Mortgage Non-QM Loan Eligibility Guidelines",
+  "file": "Non-QM Loan Eligibility Guidelines Jan 2024.pdf",
+  "path": "JPM/NQMF/Guidelines/",
+  "lender": "A&D Mortgage LLC",
+  "effective": "2024-01-08",
+  "pages": 101,
+  "lien": "First lien (Non-QM: Super Prime, Prime, DSCR, Foreign National)",
+  "supplement": "Refers to 'latest applicable A&D Matrix' for loan amounts, LTV/CLTV and product limits. The matrix was not found in the folder, so those limits are NOT in this POC."
+ },
+ "documents": [
+  {
+   "id": "CreditReport",
+   "name": "Credit report (tri-merged)",
+   "sections": "BHC Allowable Age of Credit Documents; ADN 6.2, 6.5",
+   "holds": "Scores, tradelines, derogatory events, collections",
+   "age_or_validity": "BHC: <=120 days old at note date. ADN: <=60 days before submission and <=120 days before note date"
+  },
+  {
+   "id": "LoanApplication",
+   "name": "Loan application (1003 / URLA)",
+   "sections": "BHC Eligibility, Underwriting Borrowers; ADN 3, 4, 6.7",
+   "holds": "Borrower, occupancy, purpose, income, debts, properties owned",
+   "age_or_validity": ""
+  },
+  {
+   "id": "Note",
+   "name": "Promissory note / loan agreement",
+   "sections": "BHC Lien Position; ADN 2.6",
+   "holds": "Note date, balance, rate, prepayment terms",
+   "age_or_validity": ""
+  },
+  {
+   "id": "ClosingDisclosure",
+   "name": "Closing Disclosure / settlement statement",
+   "sections": "ADN 2.6.1, 4.2.2, 4.2.3",
+   "holds": "Cash to borrower, points and fees, PITIA",
+   "age_or_validity": ""
+  },
+  {
+   "id": "Appraisal",
+   "name": "Appraisal (or AVM / desktop / hybrid / exterior)",
+   "sections": "BHC Property Valuation, Appraisal Age; ADN 6.2, 7",
+   "holds": "Value, effective date, property type, units, condition and quality ratings",
+   "age_or_validity": "BHC: within 12 months of note, update needed if >4 months. ADN: <=120 days before note"
+  },
+  {
+   "id": "AssetStatements",
+   "name": "Bank, investment and retirement statements",
+   "sections": "BHC Verification of Deposits and Assets; ADN 6.8",
+   "holds": "Balances, reserves, source of funds",
+   "age_or_validity": "BHC: latest statement within 45 days of application. ADN: <=120 days before note"
+  },
+  {
+   "id": "PaystubW2VOE",
+   "name": "Paystub, W-2, verification of employment",
+   "sections": "BHC Base Pay, Bonus, Overtime; ADN 6.6",
+   "holds": "Employment and income history",
+   "age_or_validity": "ADN: <=120 days before note"
+  },
+  {
+   "id": "TaxReturns",
+   "name": "Federal tax returns, K-1, 4506-C",
+   "sections": "BHC Self Employment, K-1; ADN 6.6.6, 6.6.7",
+   "holds": "Income, rental income (Schedule E)",
+   "age_or_validity": ""
+  },
+  {
+   "id": "BankStatementsIncome",
+   "name": "Business or personal bank statements (income)",
+   "sections": "BHC Bank Statement Program; ADN 6.6.8",
+   "holds": "Average deposits, expense ratio, ownership",
+   "age_or_validity": ""
+  },
+  {
+   "id": "ProfitAndLoss",
+   "name": "Profit and loss statement",
+   "sections": "BHC Self Employment; ADN 6.6.9",
+   "holds": "Business income",
+   "age_or_validity": ""
+  },
+  {
+   "id": "RentalAnalysis",
+   "name": "Lease, market rent (Form 1007), short-term rental estimate",
+   "sections": "BHC Rental Income; ADN 6.6.13",
+   "holds": "Gross rent, PITIA, DSCR",
+   "age_or_validity": ""
+  },
+  {
+   "id": "VerificationOfMortgage",
+   "name": "Verification of mortgage / rent, mortgage statements",
+   "sections": "BHC Housing History; ADN 6.5.7",
+   "holds": "Mortgage lates (e.g. 0x30x12)",
+   "age_or_validity": "12 or 24 months"
+  },
+  {
+   "id": "TitleReport",
+   "name": "Title commitment / Owner and Encumbrance report",
+   "sections": "BHC Title Insurance; ADN 6.2",
+   "holds": "Vesting, liens, taxes, judgments",
+   "age_or_validity": "ADN: <=60 days before note"
+  },
+  {
+   "id": "HazardInsurance",
+   "name": "Hazard insurance policy",
+   "sections": "BHC Insurance; ADN 8",
+   "holds": "Coverage, deductible, perils",
+   "age_or_validity": ""
+  },
+  {
+   "id": "FloodDocuments",
+   "name": "Flood determination and flood insurance",
+   "sections": "BHC Flood Insurance; ADN 2.8",
+   "holds": "Zone, coverage amount",
+   "age_or_validity": ""
+  },
+  {
+   "id": "FraudReport",
+   "name": "Third-party fraud report",
+   "sections": "ADN 6.4",
+   "holds": "Borrower validation, SSN, alerts cleared",
+   "age_or_validity": ""
+  },
+  {
+   "id": "PurchaseContract",
+   "name": "Purchase contract",
+   "sections": "ADN 4.1.1",
+   "holds": "Price, parties",
+   "age_or_validity": ""
+  },
+  {
+   "id": "LetterOfExplanation",
+   "name": "Letters of explanation",
+   "sections": "ADN 6.5.6",
+   "holds": "Credit events, lates of 60+ days",
+   "age_or_validity": ""
+  },
+  {
+   "id": "IRSInstallmentAgreement",
+   "name": "IRS installment agreement",
+   "sections": "ADN 6.5.15",
+   "holds": "Payment amount, evidence of payments",
+   "age_or_validity": ""
+  },
+  {
+   "id": "CondoProjectDocs",
+   "name": "Condo project approval, master insurance",
+   "sections": "BHC Condominium Warranty; ADN 7.1.1",
+   "holds": "Project eligibility",
+   "age_or_validity": ""
+  },
+  {
+   "id": "EntityDocuments",
+   "name": "Entity / ownership documents (operating agreement, articles)",
+   "sections": "BHC Bank Statement Program; ADN 3.3",
+   "holds": "Ownership percentage",
+   "age_or_validity": ""
+  },
+  {
+   "id": "ExceptionRequestForm",
+   "name": "Exception request form",
+   "sections": "ADN 2.7",
+   "holds": "Compensating factors",
+   "age_or_validity": ""
+  }
+ ],
+ "data_elements": [
+  {
+   "id": "Loan.LienPosition",
+   "document": "Note",
+   "name": "LienPosition",
+   "type": "enum",
+   "unit": "1,2",
+   "source_field": "Lien Position",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    99
+   ],
+   "note": "Appendix M: 1, 2, 99 (99 = not captured)"
+  },
+  {
+   "id": "Loan.IsHELOC",
+   "document": "HELOCAgreement",
+   "name": "IsHELOC",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": "Is Heloc",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    99
+   ],
+   "note": ""
+  },
+  {
+   "id": "Note.NoteDate",
+   "document": "Note",
+   "name": "NoteDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "Orign Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Tape calls it Orign Date; treated as the note date"
+  },
+  {
+   "id": "Note.OriginalBalance",
+   "document": "Note",
+   "name": "OriginalBalance",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Orign Loan Prin Bal",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Note.PrepaymentPenaltyTermMonths",
+   "document": "Note",
+   "name": "PrepaymentPenaltyTermMonths",
+   "type": "number",
+   "unit": "months",
+   "source_field": "Prepayment Penalty Total Term",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Values 12, 24, 36, 60 suggest months"
+  },
+  {
+   "id": "HELOCAgreement.CreditLimit",
+   "document": "HELOCAgreement",
+   "name": "CreditLimit",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "HELOC Limit",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "HELOCAgreement.InitialDrawPct",
+   "document": "HELOCAgreement",
+   "name": "InitialDrawPct",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": null,
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "DERIVED: Orign Loan Prin Bal / HELOC Limit. Assumes the tape balance is the initial draw"
+  },
+  {
+   "id": "CreditReport.RepresentativeScore",
+   "document": "CreditReport",
+   "name": "RepresentativeScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Combined FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.PrimaryBorrowerScore",
+   "document": "CreditReport",
+   "name": "PrimaryBorrowerScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Primary Borrower FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.CoBorrowerScore",
+   "document": "CreditReport",
+   "name": "CoBorrowerScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Co-Borrower FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.CoBorrower2Score",
+   "document": "CreditReport",
+   "name": "CoBorrower2Score",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Co-Borrower 2 FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.ReportDate",
+   "document": "CreditReport",
+   "name": "ReportDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "Orign FICO Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Treated as the credit report date"
+  },
+  {
+   "id": "CreditReport.BankruptcyDischargeDate",
+   "document": "CreditReport",
+   "name": "BankruptcyDischargeDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "BK Discharge Date",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Empty for all 99 loans"
+  },
+  {
+   "id": "CreditReport.ForeclosureSaleDate",
+   "document": "CreditReport",
+   "name": "ForeclosureSaleDate",
+   "type": "date",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "Tape column FC Sale Date is NOT used: its 7 values fall within months of (or after) the note date, so it looks like servicing data for the loan itself, not a borrower foreclosure on the credit report"
+  },
+  {
+   "id": "LoanApplication.ApplicationDate",
+   "document": "LoanApplication",
+   "name": "ApplicationDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "Application Date",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "LoanApplication.OccupancyType",
+   "document": "LoanApplication",
+   "name": "OccupancyType",
+   "type": "enum",
+   "unit": "1=Primary, 2=Second home, 3=Investment",
+   "source_field": "Occupancy",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [
+    98,
+    99
+   ],
+   "note": "Appendix D. Meaning inferred: code 3 appears on every DSCR loan"
+  },
+  {
+   "id": "LoanApplication.LoanPurpose",
+   "document": "LoanApplication",
+   "name": "LoanPurpose",
+   "type": "enum",
+   "unit": "1=Purchase, 2=Rate/term, 3=Cash-out",
+   "source_field": "Loan Purpose",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [
+    98,
+    99
+   ],
+   "note": "Appendix A. Meaning inferred: code 3 appears only with cash-out amount > 0"
+  },
+  {
+   "id": "LoanApplication.NumberOfMortgagedProperties",
+   "document": "LoanApplication",
+   "name": "NumberOfMortgagedProperties",
+   "type": "number",
+   "unit": "count",
+   "source_field": "Number of Mortgaged Properties",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Treated as financed properties for the borrower"
+  },
+  {
+   "id": "LoanApplication.BorrowerType",
+   "document": "LoanApplication",
+   "name": "BorrowerType",
+   "type": "text",
+   "unit": "",
+   "source_field": "Borrower Type",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Natural Person / LLC / Trust"
+  },
+  {
+   "id": "LoanApplication.TotalMonthlyIncome",
+   "document": "LoanApplication",
+   "name": "TotalMonthlyIncome",
+   "type": "number",
+   "unit": "USD per month",
+   "source_field": "All Borrower Total Income",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Monthly assumed from magnitude"
+  },
+  {
+   "id": "LoanApplication.BackEndDTI",
+   "document": "LoanApplication",
+   "name": "BackEndDTI",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": "Back DTI at Orign",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "0 on the tape means not captured, or 'No DTI' for DSCR"
+  },
+  {
+   "id": "LoanApplication.PrimaryBorrowerSSNPresent",
+   "document": "LoanApplication",
+   "name": "PrimaryBorrowerSSNPresent",
+   "type": "flag",
+   "unit": "",
+   "source_field": "Primary Borrower SSN",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Presence check only; the value is never read into results"
+  },
+  {
+   "id": "LoanApplication.BusinessPurposeFlag",
+   "document": "LoanApplication",
+   "name": "BusinessPurposeFlag",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": "Business or Commercial Purpose",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    99
+   ],
+   "note": ""
+  },
+  {
+   "id": "LoanApplication.DocType",
+   "document": "LoanApplication",
+   "name": "DocType",
+   "type": "text",
+   "unit": "",
+   "source_field": "Doc Type",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "LoanApplication.BuydownFlag",
+   "document": "LoanApplication",
+   "name": "BuydownFlag",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": "Buydown Flag",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    99
+   ],
+   "note": ""
+  },
+  {
+   "id": "LoanApplication.Originator",
+   "document": "LoanApplication",
+   "name": "Originator",
+   "type": "text",
+   "unit": "",
+   "source_field": "Originator",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Used only to tag originator match"
+  },
+  {
+   "id": "Appraisal.CLTV",
+   "document": "Appraisal",
+   "name": "CLTV",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": "Orign Combined LTV",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Computed from value; stored here as the tape's CLTV"
+  },
+  {
+   "id": "Appraisal.EffectiveDate",
+   "document": "Appraisal",
+   "name": "EffectiveDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "Orign Property Val Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Treated as the valuation effective date"
+  },
+  {
+   "id": "Appraisal.ValuationType",
+   "document": "Appraisal",
+   "name": "ValuationType",
+   "type": "enum",
+   "unit": "Appendix E code",
+   "source_field": "Orign Property Val Type",
+   "mapping_status": "NONE",
+   "not_captured_codes": [
+    98,
+    99
+   ],
+   "note": "Code meanings not supplied, so valuation-product rules are not testable"
+  },
+  {
+   "id": "Appraisal.PropertyType",
+   "document": "Appraisal",
+   "name": "PropertyType",
+   "type": "enum",
+   "unit": "Appendix C code",
+   "source_field": "Property Type",
+   "mapping_status": "NONE",
+   "not_captured_codes": [
+    98,
+    99
+   ],
+   "note": "Code meanings not supplied, so property-type rules are not testable"
+  },
+  {
+   "id": "Appraisal.UnitCount",
+   "document": "Appraisal",
+   "name": "UnitCount",
+   "type": "number",
+   "unit": "units",
+   "source_field": "Units",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Appraisal.PropertyState",
+   "document": "Appraisal",
+   "name": "PropertyState",
+   "type": "text",
+   "unit": "state code",
+   "source_field": "Property State",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "ClosingDisclosure.CashOutAmount",
+   "document": "ClosingDisclosure",
+   "name": "CashOutAmount",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Cash Out Amt at Orign",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Treated as cash to borrower"
+  },
+  {
+   "id": "ClosingDisclosure.PITIA",
+   "document": "ClosingDisclosure",
+   "name": "PITIA",
+   "type": "number",
+   "unit": "USD per month",
+   "source_field": "Orign PITIA",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "ClosingDisclosure.TotalLoanCosts",
+   "document": "ClosingDisclosure",
+   "name": "TotalLoanCosts",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Total Loan Costs",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "No rule uses it in these two guidelines"
+  },
+  {
+   "id": "ClosingDisclosure.OriginationCharges",
+   "document": "ClosingDisclosure",
+   "name": "OriginationCharges",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Origination Charges",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "No rule uses it in these two guidelines"
+  },
+  {
+   "id": "ClosingDisclosure.DiscountPoints",
+   "document": "ClosingDisclosure",
+   "name": "DiscountPoints",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Discount Points",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "No rule uses it in these two guidelines"
+  },
+  {
+   "id": "ClosingDisclosure.LenderCredits",
+   "document": "ClosingDisclosure",
+   "name": "LenderCredits",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Lender Credits",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "No rule uses it in these two guidelines"
+  },
+  {
+   "id": "ClosingDisclosure.PointsAndFees",
+   "document": "ClosingDisclosure",
+   "name": "PointsAndFees",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Points and Fees at Orign",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Empty for all 99 loans"
+  },
+  {
+   "id": "AssetStatements.LiquidReserves",
+   "document": "AssetStatements",
+   "name": "LiquidReserves",
+   "type": "number",
+   "unit": "months (inferred)",
+   "source_field": "Liquid Cash Reserves at Orign",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Unit not stated. 80 of 85 values are 0 to 470 with median 14, which reads as months of reserves; 6 values (1,780 to 221,447) look like dollars and 15 are 0. Zero and values over 1,000 are treated as not captured. Confirm the unit with the extraction team"
+  },
+  {
+   "id": "AssetStatements.ReserveMonths",
+   "document": "AssetStatements",
+   "name": "ReserveMonths",
+   "type": "number",
+   "unit": "months of PITIA",
+   "source_field": null,
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Months of reserves taken straight from Liquid Cash Reserves at Orign (see its note); no division by PITIA"
+  },
+  {
+   "id": "RentalAnalysis.GrossRent",
+   "document": "RentalAnalysis",
+   "name": "GrossRent",
+   "type": "number",
+   "unit": "USD per month",
+   "source_field": "DSCR Numerator",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "RentalAnalysis.PITIA",
+   "document": "RentalAnalysis",
+   "name": "PITIA",
+   "type": "number",
+   "unit": "USD per month",
+   "source_field": "DSCR Denominator",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "RentalAnalysis.DSCR",
+   "document": "RentalAnalysis",
+   "name": "DSCR",
+   "type": "ratio",
+   "unit": "x",
+   "source_field": "DSCR at Orign",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Loan.Program",
+   "document": "LoanApplication",
+   "name": "Program",
+   "type": "enum",
+   "unit": "DSCR / Prime",
+   "source_field": null,
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "DERIVED: DocType = DSCR then DSCR, otherwise Prime. Super Prime cannot be told apart on this tape"
+  },
+  {
+   "id": "Loan.RepresentativeScoreCheck",
+   "document": "CreditReport",
+   "name": "LowestBorrowerScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": null,
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "DERIVED: lowest of the borrower scores"
+  },
+  {
+   "id": "CreditReport.MortgageLates12m",
+   "document": "VerificationOfMortgage",
+   "name": "MortgageLates12m",
+   "type": "text",
+   "unit": "e.g. 0x30x12",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "Guideline needs mortgage payment history; no tape column"
+  },
+  {
+   "id": "CreditReport.TradelineCount",
+   "document": "CreditReport",
+   "name": "TradelineCount",
+   "type": "number",
+   "unit": "count",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "CreditReport.CollectionsChargeOffBalance",
+   "document": "CreditReport",
+   "name": "CollectionsChargeOffBalance",
+   "type": "number",
+   "unit": "USD",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.ConditionRating",
+   "document": "Appraisal",
+   "name": "ConditionRating",
+   "type": "enum",
+   "unit": "C1-C6",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.QualityRating",
+   "document": "Appraisal",
+   "name": "QualityRating",
+   "type": "enum",
+   "unit": "Q1-Q6",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.Acreage",
+   "document": "Appraisal",
+   "name": "Acreage",
+   "type": "number",
+   "unit": "acres",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.GrossLivingArea",
+   "document": "Appraisal",
+   "name": "GrossLivingArea",
+   "type": "number",
+   "unit": "sq ft",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Note.FundingDate",
+   "document": "Note",
+   "name": "FundingDate",
+   "type": "date",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "LoanApplication.BorrowerResidencyStatus",
+   "document": "LoanApplication",
+   "name": "BorrowerResidencyStatus",
+   "type": "enum",
+   "unit": "Appendix R code",
+   "source_field": "Primary Borrower Residency Status",
+   "mapping_status": "NONE",
+   "not_captured_codes": [
+    99
+   ],
+   "note": "Code meanings not supplied"
+  },
+  {
+   "id": "LoanApplication.SelfEmployedIncomeShare",
+   "document": "LoanApplication",
+   "name": "SelfEmployedIncomeShare",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "TitleReport.SeniorLienCharacteristics",
+   "document": "TitleReport",
+   "name": "SeniorLienCharacteristics",
+   "type": "text",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "LoanApplication.LawsuitIndicator",
+   "document": "LoanApplication",
+   "name": "LawsuitIndicator",
+   "type": "flag",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  }
+ ],
+ "rules": [
+  {
+   "id": "ADN-001",
+   "section": "6.7 Qualifying Ratios",
+   "pages": [
+    55
+   ],
+   "category": "Capacity",
+   "title": "Maximum back-end DTI 55% (Prime and Super Prime)",
+   "human_readable": "Back-end DTI must not exceed 55% for Super Prime and Prime. DSCR loans are qualified without DTI.",
+   "applies_to": "Prime and Super Prime loans",
+   "check_in": [
+    "LoanApplication.BackEndDTI"
+   ],
+   "threshold": "DTI <= 55%",
+   "source_quotes": [
+    "Debt Ratio 55% / 43%"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.Program"
+       },
+       "r": {
+        "const": "Prime"
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "nz",
+      "args": [
+       {
+        "dp": "LoanApplication.BackEndDTI"
+       }
+      ]
+     },
+     "r": {
+      "const": 0.55
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Loan.Program == \"Prime\")",
+    "test": "nz(LoanApplication.BackEndDTI) <= 0.55",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-002",
+   "section": "6.7 Qualifying Ratios",
+   "pages": [
+    22,
+    55
+   ],
+   "category": "Capacity",
+   "title": "DTI above 50% only with 80% CLTV, 680 score, primary or second home, purchase or rate/term",
+   "human_readable": "A DTI above 50% is allowed only for a primary residence or second home, purchase or rate/term, with CLTV at most 80% and a score of at least 680.",
+   "applies_to": "Prime loans with DTI over 50%",
+   "check_in": [
+    "LoanApplication.BackEndDTI",
+    "LoanApplication.OccupancyType",
+    "LoanApplication.LoanPurpose",
+    "Appraisal.CLTV",
+    "CreditReport.RepresentativeScore"
+   ],
+   "threshold": "If DTI > 50%: occupancy 1 or 2, purpose purchase or rate/term, CLTV <= 80%, score >= 680",
+   "source_quotes": [
+    "Maximum 80% CLTV",
+    "Min FICO 680"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.Program"
+       },
+       "r": {
+        "const": "Prime"
+       }
+      },
+      {
+       "op": ">",
+       "l": {
+        "fn": "nz",
+        "args": [
+         {
+          "dp": "LoanApplication.BackEndDTI"
+         }
+        ]
+       },
+       "r": {
+        "const": 0.5
+       }
+      }
+     ]
+    },
+    "test": {
+     "all": [
+      {
+       "op": "in",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": [
+        1,
+        2
+       ]
+      },
+      {
+       "op": "in",
+       "l": {
+        "dp": "LoanApplication.LoanPurpose"
+       },
+       "r": [
+        1,
+        2
+       ]
+      },
+      {
+       "op": "<=",
+       "l": {
+        "dp": "Appraisal.CLTV"
+       },
+       "r": {
+        "const": 0.8
+       }
+      },
+      {
+       "op": ">=",
+       "l": {
+        "dp": "CreditReport.RepresentativeScore"
+       },
+       "r": {
+        "const": 680
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Loan.Program == \"Prime\" AND nz(LoanApplication.BackEndDTI) > 0.5)",
+    "test": "(LoanApplication.OccupancyType in [1, 2] AND LoanApplication.LoanPurpose in [1, 2] AND Appraisal.CLTV <= 0.8 AND CreditReport.RepresentativeScore >= 680)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-003",
+   "section": "2.1 Programs",
+   "pages": [
+    9
+   ],
+   "category": "Credit",
+   "title": "Minimum score: Prime 599",
+   "human_readable": "Prime requires a representative score of at least 599.",
+   "applies_to": "Prime loans",
+   "check_in": [
+    "CreditReport.RepresentativeScore"
+   ],
+   "threshold": "Score >= 599",
+   "source_quotes": [
+    "Prime 0x60x12 599 12 months"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.Program"
+       },
+       "r": {
+        "const": "Prime"
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "CreditReport.RepresentativeScore"
+     },
+     "r": {
+      "const": 599
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Loan.Program == \"Prime\")",
+    "test": "CreditReport.RepresentativeScore >= 599",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-004",
+   "section": "2.1 Programs",
+   "pages": [
+    9
+   ],
+   "category": "Credit",
+   "title": "Minimum score: DSCR 620",
+   "human_readable": "DSCR requires a representative score of at least 620.",
+   "applies_to": "DSCR loans",
+   "check_in": [
+    "CreditReport.RepresentativeScore"
+   ],
+   "threshold": "Score >= 620",
+   "source_quotes": [
+    "DSCR (No DTI) 0x30x12 and 620 24 months"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.Program"
+       },
+       "r": {
+        "const": "DSCR"
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "CreditReport.RepresentativeScore"
+     },
+     "r": {
+      "const": 620
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Loan.Program == \"DSCR\")",
+    "test": "CreditReport.RepresentativeScore >= 620",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-005",
+   "section": "6.2 Age of Documentation",
+   "pages": [
+    30
+   ],
+   "category": "Documentation",
+   "title": "Credit report within 120 days of the note date",
+   "human_readable": "The credit report must be no more than 120 days old on the note date (and no more than 60 days before submission).",
+   "applies_to": "All loans",
+   "check_in": [
+    "CreditReport.ReportDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Note date minus credit report date <= 120 days. The 60-day submission test is not possible: no submission date on the tape",
+   "source_quotes": [
+    "No more than 60 days old before Submission Date and no more than 120 days before date Note is signed."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 1
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "days_between",
+      "args": [
+       {
+        "dp": "CreditReport.ReportDate"
+       },
+       {
+        "dp": "Note.NoteDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 120
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 1",
+    "test": "days_between(CreditReport.ReportDate, Note.NoteDate) <= 120",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-006",
+   "section": "6.2 Age of Documentation",
+   "pages": [
+    30
+   ],
+   "category": "Collateral",
+   "title": "Appraisal within 120 days of the note date",
+   "human_readable": "The appraisal must be no more than 120 days old on the note date (recertification at underwriter's discretion).",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.EffectiveDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Note date minus appraisal date <= 120 days",
+   "source_quotes": [
+    "Appraisal* No more than 120 days before date Note is signed."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 1
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "days_between",
+      "args": [
+       {
+        "dp": "Appraisal.EffectiveDate"
+       },
+       {
+        "dp": "Note.NoteDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 120
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 1",
+    "test": "days_between(Appraisal.EffectiveDate, Note.NoteDate) <= 120",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-007",
+   "section": "6.2 Age of Documentation",
+   "pages": [
+    30
+   ],
+   "category": "Documentation",
+   "title": "Income, asset and title documents: age limits",
+   "human_readable": "Income and assets must be within 120 days of the note date. Title commitment and closing protection letter within 60 days.",
+   "applies_to": "All loans",
+   "check_in": [
+    "AssetStatements.LiquidReserves",
+    "TitleReport.SeniorLienCharacteristics"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "No more than 60 days before date Note is signed."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Document dates for income, assets and title are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-008",
+   "section": "6.5.1 Credit Scores",
+   "pages": [
+    31
+   ],
+   "category": "Credit",
+   "title": "Representative score is the lowest borrower score",
+   "human_readable": "Each borrower's score is the lower of two or the middle of three. The loan's score is the lowest across borrowers.",
+   "applies_to": "All loans",
+   "check_in": [
+    "CreditReport.RepresentativeScore",
+    "CreditReport.PrimaryBorrowerScore",
+    "CreditReport.CoBorrowerScore"
+   ],
+   "threshold": "Representative score = lowest borrower score",
+   "source_quotes": [
+    "the applicable credit score is the middle of three scores provided for any borrower."
+   ],
+   "if_it_fails": "Representative score on the tape does not match the borrower scores: correct the data before using the score.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 1
+     }
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "CreditReport.RepresentativeScore"
+     },
+     "r": {
+      "dp": "Loan.RepresentativeScoreCheck"
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 1",
+    "test": "CreditReport.RepresentativeScore == Loan.RepresentativeScoreCheck",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-009",
+   "section": "6.5.2 Tradeline Requirements",
+   "pages": [
+    31
+   ],
+   "category": "Credit",
+   "title": "Minimum tradelines",
+   "human_readable": "Three tradelines with 12 or more months, or two with 24 or more months, open within the last 12 months. Waived if the primary borrower has three credit scores.",
+   "applies_to": "All borrowers",
+   "check_in": [
+    "CreditReport.TradelineCount"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "3 tradelines reporting for 12 or more months and remained"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Tradeline detail is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-010",
+   "section": "6.5.7 Mortgage Payment History",
+   "pages": [
+    34
+   ],
+   "category": "Credit",
+   "title": "Mortgage lates: Prime 0x60x12; DSCR and Super Prime 0x30x12 and 0x90x24",
+   "human_readable": "Prime: no 60-day mortgage lates in the last 12 months. Super Prime and DSCR: no mortgage lates in 12 months and no 90-day lates in 24 months.",
+   "applies_to": "All loans",
+   "check_in": [
+    "CreditReport.MortgageLates12m"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Borrower cannot have 60 days late mortgage payments"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Mortgage payment history is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-011",
+   "section": "6.5.9 Credit Events",
+   "pages": [
+    35
+   ],
+   "category": "Credit",
+   "title": "Bankruptcy seasoning: Prime 12 months from discharge",
+   "human_readable": "A Chapter 7, 11 or 13 bankruptcy must be discharged or dismissed at least 12 months before closing under Prime.",
+   "applies_to": "Prime loans with a bankruptcy",
+   "check_in": [
+    "CreditReport.BankruptcyDischargeDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Discharge to note date >= 12 months",
+   "source_quotes": [
+    "Chapter 7, 11 and Chapter 13 bankruptcies must be discharged/dismissed for a minimum of 12 months"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.Program"
+       },
+       "r": {
+        "const": "Prime"
+       }
+      },
+      {
+       "op": "populated",
+       "l": {
+        "dp": "CreditReport.BankruptcyDischargeDate"
+       },
+       "r": null
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "fn": "months_between",
+      "args": [
+       {
+        "dp": "CreditReport.BankruptcyDischargeDate"
+       },
+       {
+        "dp": "Note.NoteDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 12
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Loan.Program == \"Prime\" AND CreditReport.BankruptcyDischargeDate is populated)",
+    "test": "months_between(CreditReport.BankruptcyDischargeDate, Note.NoteDate) >= 12",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-012",
+   "section": "6.5.9 Credit Events",
+   "pages": [
+    35
+   ],
+   "category": "Credit",
+   "title": "Bankruptcy seasoning: DSCR 24 months from discharge",
+   "human_readable": "Under DSCR a Chapter 7, 11 or 13 bankruptcy must be discharged or dismissed at least 24 months before closing.",
+   "applies_to": "DSCR loans with a bankruptcy",
+   "check_in": [
+    "CreditReport.BankruptcyDischargeDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Discharge to note date >= 24 months",
+   "source_quotes": [
+    "DSCR VERIFICATION CHAPTER 7, 11, 13"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.Program"
+       },
+       "r": {
+        "const": "DSCR"
+       }
+      },
+      {
+       "op": "populated",
+       "l": {
+        "dp": "CreditReport.BankruptcyDischargeDate"
+       },
+       "r": null
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "fn": "months_between",
+      "args": [
+       {
+        "dp": "CreditReport.BankruptcyDischargeDate"
+       },
+       {
+        "dp": "Note.NoteDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 24
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Loan.Program == \"DSCR\" AND CreditReport.BankruptcyDischargeDate is populated)",
+    "test": "months_between(CreditReport.BankruptcyDischargeDate, Note.NoteDate) >= 24",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-013",
+   "section": "6.5.10 Collections and Charge-Offs",
+   "pages": [
+    35
+   ],
+   "category": "Credit",
+   "title": "Collections and charge-offs: allowed balances",
+   "human_readable": "Collections and charge-offs under 24 months old may remain up to $2,000 cumulative; 24 months or older up to $2,500 each; medical and statute-barred are excluded. More must be paid or covered by reserves or DTI at 5% of balance.",
+   "applies_to": "All loans",
+   "check_in": [
+    "CreditReport.CollectionsChargeOffBalance"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Collections and charge-offs < 24 months old with a maximum cumulative balance of $2,000"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Collection and charge-off balances are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-014",
+   "section": "6.5.14 Judgement and Tax Liens",
+   "pages": [
+    36
+   ],
+   "category": "Credit",
+   "title": "Tax liens and judgments must be paid",
+   "human_readable": "Tax liens and court-ordered judgments must be paid in full.",
+   "applies_to": "All loans",
+   "check_in": [
+    "TitleReport.SeniorLienCharacteristics"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Tax liens and court-ordered judgments must be paid in full."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Lien and judgment findings are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-015",
+   "section": "6.4 Fraud Report and Loan Integrity",
+   "pages": [
+    30
+   ],
+   "category": "Documentation",
+   "title": "Third-party fraud report with high alerts cleared",
+   "human_readable": "Every loan needs a third-party fraud report for all borrowers and guarantors; high-level alerts must be cleared.",
+   "applies_to": "All loans",
+   "check_in": [
+    "FraudReport"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "All loans must include a third-party fraud detection report for all individuals as borrowers/guarantors."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Document presence is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-016",
+   "section": "6.8.6 Reserves",
+   "pages": [
+    59
+   ],
+   "category": "Capacity",
+   "title": "Reserves: 3 months up to $1,000,000",
+   "human_readable": "At least 3 months of PITIA in verified reserves after closing when the loan amount is $1,000,000 or less.",
+   "applies_to": "Loans up to $1,000,000",
+   "check_in": [
+    "AssetStatements.ReserveMonths",
+    "Note.OriginalBalance"
+   ],
+   "threshold": "Reserves >= 3 months of PITIA",
+   "source_quotes": [
+    "For a loan amount less than or equal to 1,000,000 minimum reserve requirement is 3"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "<=",
+       "l": {
+        "dp": "Note.OriginalBalance"
+       },
+       "r": {
+        "const": 1000000
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "AssetStatements.ReserveMonths"
+     },
+     "r": {
+      "const": 3
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Note.OriginalBalance <= 1000000)",
+    "test": "AssetStatements.ReserveMonths >= 3",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-017",
+   "section": "6.8.6 Reserves",
+   "pages": [
+    60
+   ],
+   "category": "Capacity",
+   "title": "Reserves: 6 months from $1,000,001 to $2,000,000",
+   "human_readable": "At least 6 months of PITIA in reserves when the loan amount is between $1,000,001 and $2,000,000.",
+   "applies_to": "Loans $1,000,001 to $2,000,000",
+   "check_in": [
+    "AssetStatements.ReserveMonths",
+    "Note.OriginalBalance"
+   ],
+   "threshold": "Reserves >= 6 months of PITIA",
+   "source_quotes": [
+    "For a loan amount between 1,000,001 and 2,000,000 minimum reserve requirement is 6 months"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": ">",
+       "l": {
+        "dp": "Note.OriginalBalance"
+       },
+       "r": {
+        "const": 1000000
+       }
+      },
+      {
+       "op": "<=",
+       "l": {
+        "dp": "Note.OriginalBalance"
+       },
+       "r": {
+        "const": 2000000
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "AssetStatements.ReserveMonths"
+     },
+     "r": {
+      "const": 6
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Note.OriginalBalance > 1000000 AND Note.OriginalBalance <= 2000000)",
+    "test": "AssetStatements.ReserveMonths >= 6",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-018",
+   "section": "6.8.6 Reserves",
+   "pages": [
+    60
+   ],
+   "category": "Capacity",
+   "title": "Reserves: 12 months above $2,000,000",
+   "human_readable": "At least 12 months of PITIA in reserves when the loan amount is above $2,000,000.",
+   "applies_to": "Loans over $2,000,000",
+   "check_in": [
+    "AssetStatements.ReserveMonths",
+    "Note.OriginalBalance"
+   ],
+   "threshold": "Reserves >= 12 months of PITIA",
+   "source_quotes": [
+    "For a loan amount more than 2,000,000 minimum reserve requirement is 12 months"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": ">",
+       "l": {
+        "dp": "Note.OriginalBalance"
+       },
+       "r": {
+        "const": 2000000
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "AssetStatements.ReserveMonths"
+     },
+     "r": {
+      "const": 12
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Note.OriginalBalance > 2000000)",
+    "test": "AssetStatements.ReserveMonths >= 12",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-019",
+   "section": "6.7.1 Residual Income",
+   "pages": [
+    55
+   ],
+   "category": "Capacity",
+   "title": "Residual income: Prime $1,500 a month",
+   "human_readable": "Residual income (gross monthly income less monthly debt) must be at least $1,500 for Prime. Not required for business-purpose loans.",
+   "applies_to": "Prime loans that are not business purpose",
+   "check_in": [
+    "LoanApplication.TotalMonthlyIncome",
+    "LoanApplication.BackEndDTI"
+   ],
+   "threshold": "Income x (1 - DTI) >= $1,500. Debt is derived from DTI, so this is an approximation",
+   "source_quotes": [
+    "$1,500 for Prime"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.Program"
+       },
+       "r": {
+        "const": "Prime"
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.BusinessPurposeFlag"
+       },
+       "r": {
+        "const": 0
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "fn": "mul",
+      "args": [
+       {
+        "dp": "LoanApplication.TotalMonthlyIncome"
+       },
+       {
+        "fn": "sub",
+        "args": [
+         {
+          "const": 1
+         },
+         {
+          "fn": "nz",
+          "args": [
+           {
+            "dp": "LoanApplication.BackEndDTI"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "r": {
+      "const": 1500
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Loan.Program == \"Prime\" AND LoanApplication.BusinessPurposeFlag == 0)",
+    "test": "mul(LoanApplication.TotalMonthlyIncome, sub(1, nz(LoanApplication.BackEndDTI))) >= 1500",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-020",
+   "section": "2.6 Prepayment Penalties, Points, and Fees",
+   "pages": [
+    10
+   ],
+   "category": "Product",
+   "title": "No prepayment penalty on primary or second home",
+   "human_readable": "Prepayment penalties are prohibited on primary residence and second home loans.",
+   "applies_to": "Primary and second home",
+   "check_in": [
+    "Note.PrepaymentPenaltyTermMonths",
+    "LoanApplication.OccupancyType"
+   ],
+   "threshold": "Prepayment term = 0",
+   "source_quotes": [
+    "Prepayment penalties on primary residence and second home transactions are prohibited."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "in",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "fn": "zero_if_none",
+      "args": [
+       {
+        "dp": "Note.PrepaymentPenaltyTermMonths"
+       }
+      ]
+     },
+     "r": {
+      "const": 0
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND LoanApplication.OccupancyType in [1, 2])",
+    "test": "zero_if_none(Note.PrepaymentPenaltyTermMonths) == 0",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-021",
+   "section": "2.6 Prepayment Penalties, Points, and Fees",
+   "pages": [
+    10
+   ],
+   "category": "Product",
+   "title": "Investment prepayment penalty: at most five years",
+   "human_readable": "On investment property a prepayment charge can be assessed only between one and five years after the note date.",
+   "applies_to": "Investment property",
+   "check_in": [
+    "Note.PrepaymentPenaltyTermMonths",
+    "LoanApplication.OccupancyType"
+   ],
+   "threshold": "Prepayment term <= 60 months",
+   "source_quotes": [
+    "a prepayment charge may be assessed in the period between one (1) and five (5) years following the execution date of the Note."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": {
+        "const": 3
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "zero_if_none",
+      "args": [
+       {
+        "dp": "Note.PrepaymentPenaltyTermMonths"
+       }
+      ]
+     },
+     "r": {
+      "const": 60
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND LoanApplication.OccupancyType == 3)",
+    "test": "zero_if_none(Note.PrepaymentPenaltyTermMonths) <= 60",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-022",
+   "section": "2.6 Prepayment Penalties, Points, and Fees",
+   "pages": [
+    10
+   ],
+   "category": "Product",
+   "title": "No prepayment penalty in KS, MI, MN, NM, OH, RI",
+   "human_readable": "Prepayment penalties are not allowed on loans in Kansas, Michigan, Minnesota, New Mexico, Ohio and Rhode Island.",
+   "applies_to": "Properties in those states",
+   "check_in": [
+    "Note.PrepaymentPenaltyTermMonths",
+    "Appraisal.PropertyState"
+   ],
+   "threshold": "Prepayment term = 0 in these states",
+   "source_quotes": [
+    "Prepayment penalties are not allowed in KS, MI, MN, NM, OH and RI."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "in",
+       "l": {
+        "dp": "Appraisal.PropertyState"
+       },
+       "r": [
+        "KS",
+        "MI",
+        "MN",
+        "NM",
+        "OH",
+        "RI"
+       ]
+      }
+     ]
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "fn": "zero_if_none",
+      "args": [
+       {
+        "dp": "Note.PrepaymentPenaltyTermMonths"
+       }
+      ]
+     },
+     "r": {
+      "const": 0
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Appraisal.PropertyState in [\"KS\", \"MI\", \"MN\", \"NM\", \"OH\", \"RI\"])",
+    "test": "zero_if_none(Note.PrepaymentPenaltyTermMonths) == 0",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-023",
+   "section": "2.6 Prepayment Penalties, Points, and Fees",
+   "pages": [
+    10
+   ],
+   "category": "Compliance",
+   "title": "Points, fees and APR within high-cost thresholds",
+   "human_readable": "Total points, fees and APR may not exceed state and federal high-cost thresholds.",
+   "applies_to": "All loans",
+   "check_in": [
+    "ClosingDisclosure.PointsAndFees"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Total points, fees, and APR may not exceed current state and federal high-cost thresholds."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Points and Fees at Orign is empty for all 99 loans, and thresholds depend on state and federal tests.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-024",
+   "section": "3.2 Second Home",
+   "pages": [
+    13
+   ],
+   "category": "Eligibility",
+   "title": "Second homes: one unit only",
+   "human_readable": "A second home must be a one-unit dwelling.",
+   "applies_to": "Second home",
+   "check_in": [
+    "Appraisal.UnitCount",
+    "LoanApplication.OccupancyType"
+   ],
+   "threshold": "Units = 1",
+   "source_quotes": [
+    "Second homes are restricted to 1-unit dwellings."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": {
+        "const": 2
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Appraisal.UnitCount"
+     },
+     "r": {
+      "const": 1
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND LoanApplication.OccupancyType == 2)",
+    "test": "Appraisal.UnitCount == 1",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-025",
+   "section": "4.2.2 Rate/Term Refinance",
+   "pages": [
+    15
+   ],
+   "category": "Product",
+   "title": "Rate/term: cash back limited to the lesser of 2% or $2,000",
+   "human_readable": "On a rate/term refinance the borrower may receive cash back of no more than the lesser of 2% of the new balance or $2,000.",
+   "applies_to": "Rate/term refinances",
+   "check_in": [
+    "ClosingDisclosure.CashOutAmount",
+    "Note.OriginalBalance"
+   ],
+   "threshold": "Cash out <= min(2% of balance, $2,000)",
+   "source_quotes": [
+    "the borrower may only receive cash back in an amount that is the lesser of 2% of the new mortgage balance or $2,000."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.LoanPurpose"
+       },
+       "r": {
+        "const": 2
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "dp": "ClosingDisclosure.CashOutAmount"
+     },
+     "r": {
+      "fn": "lesser",
+      "args": [
+       {
+        "fn": "mul",
+        "args": [
+         {
+          "dp": "Note.OriginalBalance"
+         },
+         {
+          "const": 0.02
+         }
+        ]
+       },
+       {
+        "const": 2000
+       }
+      ]
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND LoanApplication.LoanPurpose == 2)",
+    "test": "ClosingDisclosure.CashOutAmount <= lesser(mul(Note.OriginalBalance, 0.02), 2000)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-026",
+   "section": "4.2.3 Cash-Out Refinance",
+   "pages": [
+    16
+   ],
+   "category": "Eligibility",
+   "title": "Investment property must be business purpose",
+   "human_readable": "Cash-out proceeds on an investment property must be used for a business purpose, and a Business Purpose and Occupancy Affidavit must be signed.",
+   "applies_to": "Investment property",
+   "check_in": [
+    "LoanApplication.BusinessPurposeFlag",
+    "LoanApplication.OccupancyType"
+   ],
+   "threshold": "Business purpose flag = 1",
+   "source_quotes": [
+    "Cash-out proceeds on an investment property must be used only for a business purpose."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": {
+        "const": 3
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "LoanApplication.BusinessPurposeFlag"
+     },
+     "r": {
+      "const": 1
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND LoanApplication.OccupancyType == 3)",
+    "test": "LoanApplication.BusinessPurposeFlag == 1",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-027",
+   "section": "6.6.13 DSCR",
+   "pages": [
+    53
+   ],
+   "category": "Income",
+   "title": "DSCR equals gross rent divided by PITIA",
+   "human_readable": "DSCR is gross rent divided by the proposed PITIA. The reported DSCR should match that calculation.",
+   "applies_to": "DSCR loans",
+   "check_in": [
+    "RentalAnalysis.DSCR",
+    "RentalAnalysis.GrossRent",
+    "RentalAnalysis.PITIA"
+   ],
+   "threshold": "|DSCR - rent/PITIA| <= 0.01 (rounding)",
+   "source_quotes": [
+    "Debt-Service Coverage Ratio = Gross Income / Proposed PITIA"
+   ],
+   "if_it_fails": "Reported DSCR does not match gross rent / PITIA: re-check the extraction.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.Program"
+       },
+       "r": {
+        "const": "DSCR"
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "abs",
+      "args": [
+       {
+        "fn": "sub",
+        "args": [
+         {
+          "dp": "RentalAnalysis.DSCR"
+         },
+         {
+          "fn": "div",
+          "args": [
+           {
+            "dp": "RentalAnalysis.GrossRent"
+           },
+           {
+            "dp": "RentalAnalysis.PITIA"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "r": {
+      "const": 0.01
+     }
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND Loan.Program == \"DSCR\")",
+    "test": "abs(sub(RentalAnalysis.DSCR, div(RentalAnalysis.GrossRent, RentalAnalysis.PITIA))) <= 0.01",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-028",
+   "section": "6.6.13 DSCR",
+   "pages": [
+    54
+   ],
+   "category": "Income",
+   "title": "Short-term rental: 75% of rental value",
+   "human_readable": "For short-term rental, only 75% of the short-term rental value counts as income.",
+   "applies_to": "Short-term rental DSCR loans",
+   "check_in": [
+    "RentalAnalysis.GrossRent"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "75% of short-term rental value will be used for qualification purposes (to adjust for rental expenses)."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "The tape has a short-term rental flag but not the rental source value, so the 75% factor cannot be tested.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-029",
+   "section": "2.9 Temporary Buydown",
+   "pages": [
+    12
+   ],
+   "category": "Product",
+   "title": "Temporary buydown only on primary residence purchase",
+   "human_readable": "A temporary buydown is allowed only on owner-occupied purchase transactions.",
+   "applies_to": "Loans with a buydown",
+   "check_in": [
+    "LoanApplication.BuydownFlag",
+    "LoanApplication.OccupancyType",
+    "LoanApplication.LoanPurpose"
+   ],
+   "threshold": "Occupancy primary and purpose purchase",
+   "source_quotes": [
+    "A&D Mortgage allows temporary buydown on Owner Occupied properties on Purchase transactions."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.BuydownFlag"
+       },
+       "r": {
+        "const": 1
+       }
+      }
+     ]
+    },
+    "test": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.LoanPurpose"
+       },
+       "r": {
+        "const": 1
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "ADN",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 1 AND LoanApplication.BuydownFlag == 1)",
+    "test": "(LoanApplication.OccupancyType == 1 AND LoanApplication.LoanPurpose == 1)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-030",
+   "section": "2.5 Loan Age",
+   "pages": [
+    10
+   ],
+   "category": "Product",
+   "title": "Note date to funding date within 90 days (correspondent)",
+   "human_readable": "The period between the note date and the funding date cannot exceed 90 days for correspondent loans.",
+   "applies_to": "Correspondent loans",
+   "check_in": [
+    "Note.NoteDate",
+    "Note.FundingDate"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "The period between the note date and the A&D Mortgage funding date cannot exceed 90 days for correspondent loans."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "The tape has no funding date.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-031",
+   "section": "7.2 Ineligible Property Types",
+   "pages": [
+    68
+   ],
+   "category": "Collateral",
+   "title": "Ineligible property types (C5/C6, Q6, over 10 acres, under 500 sq ft and others)",
+   "human_readable": "Not eligible: C5/C6 condition, Q6 quality, more than 10 acres, gross living area under 500 sq ft, commercial, co-ops, timeshares, mobile homes, incomplete properties and others.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.ConditionRating",
+    "Appraisal.QualityRating",
+    "Appraisal.Acreage",
+    "Appraisal.GrossLivingArea",
+    "Appraisal.PropertyType"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Properties with condition rating of C5/C6 or fair/poor"
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Condition, quality, acreage, living area and property type meanings are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-032",
+   "section": "6.5.15 Federal Income Tax Installment Agreement",
+   "pages": [
+    37
+   ],
+   "category": "Credit",
+   "title": "IRS installment agreement conditions",
+   "human_readable": "An IRS installment payment can be counted in DTI only if no tax lien has been filed and at least one payment was made before closing; otherwise the balance must be paid off.",
+   "applies_to": "Borrowers with IRS installment agreements",
+   "check_in": [
+    "IRSInstallmentAgreement"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "At least one payment must have been made prior to closing."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "No IRS agreement data on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-033",
+   "section": "3.3 Investment Property",
+   "pages": [
+    13
+   ],
+   "category": "Eligibility",
+   "title": "DSCR: borrower owned property in the last 24 months",
+   "human_readable": "For DSCR the borrower or spouse must have owned a primary residence or investment property in the past 24 months. Entity borrowers need at least 25% ownership.",
+   "applies_to": "DSCR loans",
+   "check_in": [
+    "LoanApplication.NumberOfMortgagedProperties",
+    "EntityDocuments"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Residential properties owned under business entity are eligible with a minimum 25% entity ownership requirement."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Ownership history and entity ownership percentage are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "ADN-034",
+   "section": "6.8.8 Cryptocurrency",
+   "pages": [
+    60
+   ],
+   "category": "Capacity",
+   "title": "Cryptocurrency is not an acceptable asset",
+   "human_readable": "Cryptocurrency cannot be used as an asset.",
+   "applies_to": "All loans",
+   "check_in": [
+    "AssetStatements.LiquidReserves"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "A&D will not accept cryptocurrency as any form of assets."
+   ],
+   "if_it_fails": "Ineligible unless an exception is approved by the Exceptions Committee with compensating factors (ADN 2.7).",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Asset type is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "ADN",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  }
+ ]
+}

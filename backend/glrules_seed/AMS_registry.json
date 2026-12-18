@@ -1,0 +1,3500 @@
+{
+ "schema_version": "glr-0.1",
+ "guideline": {
+  "id": "AMS",
+  "short": "AmeriSave HELOAN Platinum v2.8",
+  "name": "AmeriSave Platinum HELOC & HELOAN",
+  "file": "AmeriSave Platinum HELOC and HELOAN v2.8 10.06.2026.pdf",
+  "path": "LM Guidelines & fields/Deal & Guide docs (AmeriSave deal, v2.8)",
+  "lender": "AmeriSave Mortgage Corporation",
+  "version_label": "v2.8 (10.06.2026)",
+  "effective": "2026-10-06 (v2.8; change impact: lock date on or after 10-06-2026)",
+  "pages": 8,
+  "lien": "HELOAN (closed-end second) rules are tested; HELOC and 1st-lien HELOC are in the guide but outside this rule set",
+  "supplement": "Defers to FNMA where silent (credit, liabilities, condo warrantability, trusts, vesting). FNMA rules are NOT encoded.",
+  "confidentiality": "Footer: 'Proprietary and Confidential Trade Secret. For Internal Use Only.' Verbatim quotes are kept short and used only for traceability."
+ },
+ "documents": [
+  {
+   "id": "Note",
+   "name": "Promissory note",
+   "sections": "AMS Product Eligibility; Loan Terms; Ineligible Transactions",
+   "holds": "Note date, amount, rate, term, lien, amortization, balloon, buydown, negam",
+   "age_or_validity": ""
+  },
+  {
+   "id": "LoanApplication",
+   "name": "Loan application (1003 / URLA)",
+   "sections": "AMS Eligibility Matrix; Borrowers; Occupancy Types",
+   "holds": "Occupancy, purpose, borrowers, citizenship, DTI inputs",
+   "age_or_validity": ""
+  },
+  {
+   "id": "CreditReport",
+   "name": "Credit report (tri-merged)",
+   "sections": "AMS Credit; Credit Scores; Derogatory Events",
+   "holds": "Representative scores, payment history, derogatory events",
+   "age_or_validity": "<=120 days old at note date"
+  },
+  {
+   "id": "AUSFindings",
+   "name": "AUS findings (DU / LP certificate)",
+   "sections": "AMS Documentation Standards; Credit; Income",
+   "holds": "AUS system and recommendation (Approve/Eligible or absent)",
+   "age_or_validity": ""
+  },
+  {
+   "id": "IncomeDocs",
+   "name": "Income documents (WVOE, paystubs, W-2, 1040s, VVOE)",
+   "sections": "AMS Income and Asset Documentation",
+   "holds": "2-year employment and income history; VVOE timing",
+   "age_or_validity": "<=120 days at note; VVOE within 10 business days of close"
+  },
+  {
+   "id": "AssetStatements",
+   "name": "Asset statements",
+   "sections": "AMS Documentation Standards; Income and Asset Documentation",
+   "holds": "Assets; business assets not usable for reserves",
+   "age_or_validity": "<=120 days at note"
+  },
+  {
+   "id": "Appraisal",
+   "name": "Valuation (full appraisal, exterior, hybrid or AVM)",
+   "sections": "AMS Value Requirements; Primary Valuation Matrix",
+   "holds": "Product type, effective date, value, AVM confidence / FSD",
+   "age_or_validity": "AVM/exterior/hybrid 2 months; full appraisal 4 months (6 months in another line)"
+  },
+  {
+   "id": "PCIReport",
+   "name": "Property Condition / Comparable Inspection report",
+   "sections": "AMS Automated Valuation Model (AVM)",
+   "holds": "Condition; damage",
+   "age_or_validity": "Required with an AVM"
+  },
+  {
+   "id": "PDIReport",
+   "name": "Post Disaster Inspection report",
+   "sections": "AMS FEMA Disasters",
+   "holds": "Damage after a declared disaster",
+   "age_or_validity": "When a FEMA disaster falls within 12 months of origination"
+  },
+  {
+   "id": "TitleReport",
+   "name": "Title (O&E, instant title or full title commitment)",
+   "sections": "AMS Title Requirements",
+   "holds": "Vesting, liens, life estates, senior lien",
+   "age_or_validity": "<=60 days before note date"
+  },
+  {
+   "id": "HazardInsurance",
+   "name": "Homeowners insurance",
+   "sections": "AMS Insurance Requirements",
+   "holds": "Replacement cost coverage",
+   "age_or_validity": ""
+  },
+  {
+   "id": "FloodDocuments",
+   "name": "Flood determination and flood insurance",
+   "sections": "AMS Other 3",
+   "holds": "Zone, coverage",
+   "age_or_validity": ""
+  },
+  {
+   "id": "QMDetermination",
+   "name": "ATR/QM determination",
+   "sections": "AMS Product Eligibility; Responsible Lending Statement",
+   "holds": "QM Safe Harbor / Higher Priced / Non-QM; high-cost test",
+   "age_or_validity": ""
+  },
+  {
+   "id": "ResidencyEvidence",
+   "name": "Evidence of lawful residency (green card, visa, EAD, I-797)",
+   "sections": "AMS Borrowers",
+   "holds": "Residency status",
+   "age_or_validity": ""
+  }
+ ],
+ "data_elements": [
+  {
+   "id": "Note.NoteDate",
+   "document": "Note",
+   "name": "NoteDate",
+   "type": "date",
+   "unit": "YYYYMMDD on tape",
+   "source_field": "Orign Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Origination date treated as the note date"
+  },
+  {
+   "id": "Note.LienPosition",
+   "document": "Note",
+   "name": "LienPosition",
+   "type": "enum",
+   "unit": "1, 2",
+   "source_field": "Lien Position",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Appendix M; 99 = unknown -> missing"
+  },
+  {
+   "id": "Note.OriginalBalance",
+   "document": "Note",
+   "name": "OriginalBalance",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Orign Loan Prin Bal",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": ""
+  },
+  {
+   "id": "HELOCAgreement.CreditLimit",
+   "document": "Note",
+   "name": "CreditLimit",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "HELOC Limit",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": ""
+  },
+  {
+   "id": "HELOCAgreement.HELOCFlag",
+   "document": "Note",
+   "name": "HELOCFlag",
+   "type": "enum",
+   "unit": "Yes/No",
+   "source_field": "Is Heloc",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Appendix 1 flag 0/1 -> No/Yes"
+  },
+  {
+   "id": "HELOCAgreement.DrawPeriodMonths",
+   "document": "Note",
+   "name": "DrawPeriodMonths",
+   "type": "number",
+   "unit": "months",
+   "source_field": "HELOC Orign Draw Term",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Note.TermMonths",
+   "document": "Note",
+   "name": "TermMonths",
+   "type": "number",
+   "unit": "months",
+   "source_field": "Orign Maturity Term",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": ""
+  },
+  {
+   "id": "Note.AmortizationType",
+   "document": "Note",
+   "name": "AmortizationType",
+   "type": "enum",
+   "unit": "1 = fixed (inferred)",
+   "source_field": "ARM Flag",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Appendix N: ARM Flag 0 = Fixed -> amortization code 1 (fixed)"
+  },
+  {
+   "id": "Note.InterestRate",
+   "document": "Note",
+   "name": "InterestRate",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": "Orign Mortgage Rate",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": "Fraction"
+  },
+  {
+   "id": "Note.BalloonFlag",
+   "document": "Note",
+   "name": "BalloonFlag",
+   "type": "enum",
+   "unit": "Yes/No",
+   "source_field": "Balloon Flag",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Note.NegamFlag",
+   "document": "Note",
+   "name": "NegamFlag",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No negative-amortization field in the HITL file"
+  },
+  {
+   "id": "Note.InterestOnlyFlag",
+   "document": "Note",
+   "name": "InterestOnlyFlag",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": "IO Flag at Orign",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Note.BuydownActiveFlag",
+   "document": "Note",
+   "name": "BuydownActiveFlag",
+   "type": "enum",
+   "unit": "Yes/No",
+   "source_field": "Buydown Flag",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Note.SharedAppreciationFlag",
+   "document": "Note",
+   "name": "SharedAppreciationFlag",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": "Shared Appreciation Flag",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "QMDetermination.LoanDesignation",
+   "document": "QMDetermination",
+   "name": "LoanDesignation",
+   "type": "text",
+   "unit": "",
+   "source_field": "TILA Status at Orign",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Appendix U codes are VERIFIED; matching them to the guide's wording is INFERRED (1/5 -> Safe Harbor APOR, 4/6 -> Higher Priced, 7 -> Non-QM lender documented)"
+  },
+  {
+   "id": "QMDetermination.NonQMReason",
+   "document": "QMDetermination",
+   "name": "NonQMReason",
+   "type": "text",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No field"
+  },
+  {
+   "id": "QMDetermination.HighCostFlag",
+   "document": "QMDetermination",
+   "name": "HighCostFlag",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No high-cost (HOEPA) field in the HITL file"
+  },
+  {
+   "id": "LoanApplication.Occupancy",
+   "document": "LoanApplication",
+   "name": "Occupancy",
+   "type": "enum",
+   "unit": "1=Primary, 2=Second home, 3=Investment (inferred)",
+   "source_field": "Occupancy",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Appendix D: 1 owner-occupied, 2 second home, 3 investment"
+  },
+  {
+   "id": "LoanApplication.LoanPurpose",
+   "document": "LoanApplication",
+   "name": "LoanPurpose",
+   "type": "enum",
+   "unit": "code",
+   "source_field": "Loan Purpose",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Appendix A"
+  },
+  {
+   "id": "LoanApplication.BackEndDTI",
+   "document": "LoanApplication",
+   "name": "BackEndDTI",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": "Back DTI at Orign",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Fraction; 0 treated as not captured"
+  },
+  {
+   "id": "LoanApplication.NumberOfBorrowers",
+   "document": "LoanApplication",
+   "name": "NumberOfBorrowers",
+   "type": "number",
+   "unit": "count",
+   "source_field": "Number of Borrowers",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": ""
+  },
+  {
+   "id": "LoanApplication.CitizenshipStatus",
+   "document": "LoanApplication",
+   "name": "CitizenshipStatus",
+   "type": "text",
+   "unit": "",
+   "source_field": "Primary Borrower Residency Status",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Appendix R; code 3 'Non-resident Alien' read as the guide's non-permanent resident alien"
+  },
+  {
+   "id": "LoanApplication.ForeignNationalFlag",
+   "document": "LoanApplication",
+   "name": "ForeignNationalFlag",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": "Primary Borrower Residency Status",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Appendix R code 4 = Foreign National"
+  },
+  {
+   "id": "LoanApplication.BorrowerType",
+   "document": "LoanApplication",
+   "name": "BorrowerType",
+   "type": "text",
+   "unit": "",
+   "source_field": "Borrower Type",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Natural Person -> Individuals; Trust -> Individuals and as Trustee (trust type not on file); LLC / partnership kept as is"
+  },
+  {
+   "id": "LoanApplication.DocType",
+   "document": "LoanApplication",
+   "name": "DocType",
+   "type": "text",
+   "unit": "",
+   "source_field": "Doc Type",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Wording mapped to the guide's 2YR / 1YR / retirement doc types"
+  },
+  {
+   "id": "CreditReport.BorrowerQualifyingScore",
+   "document": "CreditReport",
+   "name": "BorrowerQualifyingScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Combined FICO Score",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": "Combined (loan qualifying) score"
+  },
+  {
+   "id": "CreditReport.CoBorrowerScore",
+   "document": "CreditReport",
+   "name": "CoBorrowerScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Co-Borrower FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.CoBorrower3Score",
+   "document": "CreditReport",
+   "name": "CoBorrower3Score",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Co-Borrower 2 FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.CoBorrower4Score",
+   "document": "CreditReport",
+   "name": "CoBorrower4Score",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Primary Borrower FICO Score",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": "Primary borrower's own score, so the lowest-score check covers every borrower"
+  },
+  {
+   "id": "CreditReport.LowestRepresentativeScore",
+   "document": "CreditReport",
+   "name": "LowestRepresentativeScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "DERIVED: lowest of borrower qualifying score and co-borrower scores"
+  },
+  {
+   "id": "CreditReport.ReportDate",
+   "document": "CreditReport",
+   "name": "ReportDate",
+   "type": "date",
+   "unit": "YYYYMMDD on tape",
+   "source_field": "Orign FICO Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Score date treated as the credit report date"
+  },
+  {
+   "id": "CreditReport.MonthsSinceBankruptcy",
+   "document": "CreditReport",
+   "name": "MonthsSinceBankruptcy",
+   "type": "number",
+   "unit": "months",
+   "source_field": "BK Discharge Date, Orign Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Months from discharge to note"
+  },
+  {
+   "id": "CreditReport.MonthsSinceForeclosure",
+   "document": "CreditReport",
+   "name": "MonthsSinceForeclosure",
+   "type": "number",
+   "unit": "months",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "FC Sale Date is servicing data for the loan itself (stage 1 finding), not a borrower foreclosure"
+  },
+  {
+   "id": "AUSFindings.System",
+   "document": "AUSFindings",
+   "name": "System",
+   "type": "text",
+   "unit": "",
+   "source_field": "AUS Underwrite Flag",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "AUSFindings.Recommendation",
+   "document": "AUSFindings",
+   "name": "Recommendation",
+   "type": "text",
+   "unit": "",
+   "source_field": "AUS Underwrite Flag",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "File shows only that an AUS was used, not its finding; AUS used is read as an approve/eligible finding"
+  },
+  {
+   "id": "Loan.AUSApproveEligible",
+   "document": "AUSFindings",
+   "name": "AUSApproveEligible",
+   "type": "flag",
+   "unit": "True/False",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "DERIVED: Rating Result = 'Approve Eligible'. False means the guide's 'AUS absent' rules apply"
+  },
+  {
+   "id": "Loan.Amount",
+   "document": "Note",
+   "name": "Amount",
+   "type": "number",
+   "unit": "USD",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "DERIVED: HELOC credit limit when HELOC Flag = Yes, else original loan amount ('Loan Amounts (Credit Line/UPB)')"
+  },
+  {
+   "id": "Appraisal.ValuationType",
+   "document": "Appraisal",
+   "name": "ValuationType",
+   "type": "text",
+   "unit": "",
+   "source_field": "Orign Property Val Type",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Appendix E: 3 = full URAR family (1004/1025/1073), 5 = 2055 exterior, 7 = AVM; 99 = missing"
+  },
+  {
+   "id": "Appraisal.EffectiveDate",
+   "document": "Appraisal",
+   "name": "EffectiveDate",
+   "type": "date",
+   "unit": "YYYYMMDD on tape",
+   "source_field": "Orign Property Val Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Treated as the valuation effective date"
+  },
+  {
+   "id": "Appraisal.AVMConfidence",
+   "document": "Appraisal",
+   "name": "AVMConfidence",
+   "type": "ratio",
+   "unit": "0-1",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No AVM confidence field"
+  },
+  {
+   "id": "Appraisal.AVMFSD",
+   "document": "Appraisal",
+   "name": "AVMFSD",
+   "type": "ratio",
+   "unit": "0-1",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No FSD field"
+  },
+  {
+   "id": "Appraisal.PropertyType",
+   "document": "Appraisal",
+   "name": "PropertyType",
+   "type": "text",
+   "unit": "",
+   "source_field": "Property Type",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Appendix C: 1 SFD, 7 PUD, 3 condo low rise, 4 condo high rise, 13/14/15 two/three/four family, 12 one-family attached"
+  },
+  {
+   "id": "Appraisal.Units",
+   "document": "Appraisal",
+   "name": "Units",
+   "type": "number",
+   "unit": "units",
+   "source_field": "Units",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    0
+   ],
+   "note": ""
+  },
+  {
+   "id": "Appraisal.PropertyState",
+   "document": "Appraisal",
+   "name": "PropertyState",
+   "type": "text",
+   "unit": "state code",
+   "source_field": "Property State",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Appraisal.HCLTV",
+   "document": "Appraisal",
+   "name": "HCLTV",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": "Orign Loan Prin Bal, HELOC Limit, Is Heloc, Senior Loan Prin Bal, Junior Loan Prin Bal at Orign, Orign Property Val",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Recomputed: (loan amount, or HELOC line, + senior lien balance on a 2nd, or + junior balance on a 1st) / value. Compared with the file's Orign Combined LTV in the report"
+  },
+  {
+   "id": "TitleReport.SeniorLienOriginationDate",
+   "document": "TitleReport",
+   "name": "SeniorLienOriginationDate",
+   "type": "date",
+   "unit": "YYYYMMDD on tape",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No field"
+  },
+  {
+   "id": "FloodDocuments.Zone",
+   "document": "FloodDocuments",
+   "name": "Zone",
+   "type": "text",
+   "unit": "FEMA zone",
+   "source_field": "Flood Zone Designation",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "FloodDocuments.CoverageIndicator",
+   "document": "FloodDocuments",
+   "name": "CoverageIndicator",
+   "type": "flag",
+   "unit": "1 = coverage in place (inferred)",
+   "source_field": "Flood Coverage Amount",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Coverage amount > 0 read as coverage in place"
+  },
+  {
+   "id": "CreditReport.MortgageLates",
+   "document": "CreditReport",
+   "name": "MortgageLates",
+   "type": "text",
+   "unit": "0x30x6, 1x30x24",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "CreditReport.UnpaidCollections",
+   "document": "CreditReport",
+   "name": "UnpaidCollections",
+   "type": "number",
+   "unit": "USD",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "CreditReport.BankruptcyChapter",
+   "document": "CreditReport",
+   "name": "BankruptcyChapter",
+   "type": "enum",
+   "unit": "7/11/13",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.PCIProvided",
+   "document": "PCIReport",
+   "name": "PCIProvided",
+   "type": "flag",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.CondoWarrantable",
+   "document": "Appraisal",
+   "name": "CondoWarrantable",
+   "type": "flag",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.ListedForSaleLast6m",
+   "document": "Appraisal",
+   "name": "ListedForSaleLast6m",
+   "type": "flag",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "PDIReport.Required",
+   "document": "PDIReport",
+   "name": "Required",
+   "type": "flag",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No FEMA disaster or PDI columns"
+  },
+  {
+   "id": "TitleReport.Product",
+   "document": "TitleReport",
+   "name": "Product",
+   "type": "enum",
+   "unit": "O&E / instant / full",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Only the title insurer name is on the tape"
+  },
+  {
+   "id": "TitleReport.Date",
+   "document": "TitleReport",
+   "name": "Date",
+   "type": "date",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "TitleReport.Exceptions",
+   "document": "TitleReport",
+   "name": "Exceptions",
+   "type": "text",
+   "unit": "3rd liens, life estate, vesting",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "HazardInsurance.ReplacementCost",
+   "document": "HazardInsurance",
+   "name": "ReplacementCost",
+   "type": "flag",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "IncomeDocs.VVOEDate",
+   "document": "IncomeDocs",
+   "name": "VVOEDate",
+   "type": "date",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "LoanApplication.IneligibleBorrowerFacts",
+   "document": "LoanApplication",
+   "name": "IneligibleBorrowerFacts",
+   "type": "text",
+   "unit": "lawsuit, diplomatic immunity, income continuance",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Note.IneligibleTransactionFacts",
+   "document": "Note",
+   "name": "IneligibleTransactionFacts",
+   "type": "text",
+   "unit": "escrow holdback, cannabis, community second, assumable, reverse 1st",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "IncomeDocs.SelfEmployedFacts",
+   "document": "IncomeDocs",
+   "name": "SelfEmployedFacts",
+   "type": "text",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "CreditReport.ContingentLiabilityDocs",
+   "document": "CreditReport",
+   "name": "ContingentLiabilityDocs",
+   "type": "text",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  }
+ ],
+ "rules": [
+  {
+   "id": "AMS-001",
+   "section": "Product Eligibility",
+   "pages": [
+    1
+   ],
+   "category": "Product",
+   "title": "Must be a 2nd lien",
+   "human_readable": "The loan must be a second-lien mortgage.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.LienPosition"
+   ],
+   "threshold": "Lien position = 2",
+   "source_quotes": [
+    "Must be a 2nd lien mortgage."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Note.LienPosition"
+     },
+     "r": {
+      "const": 2
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Note.LienPosition == 2",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-002",
+   "section": "Product Eligibility",
+   "pages": [
+    1
+   ],
+   "category": "Product",
+   "title": "Closed-end only: no draw feature",
+   "human_readable": "HELOAN must be fully disbursed at origination with no draw feature or draw period (HELOC-only rows are outside this rule set).",
+   "applies_to": "All loans",
+   "check_in": [
+    "HELOCAgreement.HELOCFlag",
+    "HELOCAgreement.DrawPeriodMonths"
+   ],
+   "threshold": "HELOC Flag = No and draw period = 0",
+   "source_quotes": [
+    "No draw feature or draw period \u2013 HELOAN must be fully disbursed at time of origination."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "HELOCAgreement.HELOCFlag"
+       },
+       "r": {
+        "const": "No"
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "HELOCAgreement.DrawPeriodMonths"
+       },
+       "r": {
+        "const": 0
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "(HELOCAgreement.HELOCFlag == \"No\" AND HELOCAgreement.DrawPeriodMonths == 0)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-003",
+   "section": "Product Eligibility",
+   "pages": [
+    1
+   ],
+   "category": "Product",
+   "title": "Fixed rate only",
+   "human_readable": "Only fixed-rate loans are eligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.AmortizationType"
+   ],
+   "threshold": "Amortization type = 1 (fixed, inferred)",
+   "source_quotes": [
+    "Fixed Rate Only."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Note.AmortizationType"
+     },
+     "r": {
+      "const": 1
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Note.AmortizationType == 1",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-004",
+   "section": "Product Eligibility; Loan Terms",
+   "pages": [
+    1,
+    1,
+    1
+   ],
+   "category": "Product",
+   "title": "Term 15, 20 or 30 years (120 to 360 months)",
+   "human_readable": "Maturity must be between 120 and 360 months, and the offered terms are 15, 20 and 30 years.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.TermMonths"
+   ],
+   "threshold": "Term in 180 / 240 / 360 months",
+   "source_quotes": [
+    "Maximum loan term (maturity) 360 months.",
+    "Minimum loan term (maturity) 120 months.",
+    "15-, 20-, & 30-year loan maturity"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": "The guide sets a 120-month minimum but lists only 15/20/30-year terms. A 10-year (120-month) loan is allowed by one line and not offered by the other. The rule tests the listed terms.",
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "in",
+     "l": {
+      "dp": "Note.TermMonths"
+     },
+     "r": [
+      180,
+      240,
+      360
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Note.TermMonths in [180, 240, 360]",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-005",
+   "section": "Loan Amounts",
+   "pages": [
+    1,
+    1
+   ],
+   "category": "Product",
+   "title": "Minimum loan amount by state ($25,000; NC $50,000; MN $100,000)",
+   "human_readable": "The loan amount must be at least $25,000, at least $50,000 in North Carolina and at least $100,000 in Minnesota.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Loan.Amount",
+    "Appraisal.PropertyState"
+   ],
+   "threshold": ">= $25,000; NC >= $50,000; MN >= $100,000",
+   "source_quotes": [
+    "Minimum Loan Amount: $50,000",
+    "Minimum Loan Amount: $100,000"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "all": [
+      {
+       "op": ">=",
+       "l": {
+        "dp": "Loan.Amount"
+       },
+       "r": {
+        "const": 25000
+       }
+      },
+      {
+       "if": {
+        "op": "==",
+        "l": {
+         "dp": "Appraisal.PropertyState"
+        },
+        "r": {
+         "const": "NC"
+        }
+       },
+       "then": {
+        "op": ">=",
+        "l": {
+         "dp": "Loan.Amount"
+        },
+        "r": {
+         "const": 50000
+        }
+       }
+      },
+      {
+       "if": {
+        "op": "==",
+        "l": {
+         "dp": "Appraisal.PropertyState"
+        },
+        "r": {
+         "const": "MN"
+        }
+       },
+       "then": {
+        "op": ">=",
+        "l": {
+         "dp": "Loan.Amount"
+        },
+        "r": {
+         "const": 100000
+        }
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "(Loan.Amount >= 25000 AND IF Appraisal.PropertyState == \"NC\" THEN Loan.Amount >= 50000 AND IF Appraisal.PropertyState == \"MN\" THEN Loan.Amount >= 100000)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-006",
+   "section": "Eligibility Matrix",
+   "pages": [
+    1
+   ],
+   "category": "Product",
+   "title": "Maximum loan amount $500,000",
+   "human_readable": "The loan amount must not exceed $500,000.",
+   "applies_to": "All loans (standalone close)",
+   "check_in": [
+    "Loan.Amount"
+   ],
+   "threshold": "Loan amount <= $500,000",
+   "source_quotes": [
+    "$25,000* - $500,000"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "<=",
+     "l": {
+      "dp": "Loan.Amount"
+     },
+     "r": {
+      "const": 500000
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Loan.Amount <= 500000",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-007",
+   "section": "Eligibility Matrix; FAQ",
+   "pages": [
+    1
+   ],
+   "category": "Capacity",
+   "title": "Maximum back-end DTI 50%",
+   "human_readable": "Back-end DTI must not exceed 50%.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.BackEndDTI"
+   ],
+   "threshold": "DTI <= 50%",
+   "source_quotes": [
+    "$25,000* - $500,000 50%"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "nz",
+      "args": [
+       {
+        "dp": "LoanApplication.BackEndDTI"
+       }
+      ]
+     },
+     "r": {
+      "const": 0.5
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "nz(LoanApplication.BackEndDTI) <= 0.5",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-008",
+   "section": "Eligibility Matrix",
+   "pages": [
+    1,
+    1
+   ],
+   "category": "Credit/Collateral",
+   "title": "Score and CLTV matrix: owner-occupied and second home (v2.8: 720/90%, 680/85%)",
+   "human_readable": "Owner-occupied and second home: score 720+ allows CLTV up to 90%; 680+ allows up to 85%. Below 680 is ineligible. (v1 had a 700 tier and a 75% band.)",
+   "applies_to": "Occupancy = principal residence or second home",
+   "check_in": [
+    "CreditReport.LowestRepresentativeScore",
+    "Appraisal.HCLTV",
+    "LoanApplication.Occupancy"
+   ],
+   "threshold": "720/90%, 680/85%",
+   "source_quotes": [
+    "Owner Occupied 720 90%",
+    "2nd Home 680 85%"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "in",
+     "l": {
+      "dp": "LoanApplication.Occupancy"
+     },
+     "r": [
+      1,
+      2
+     ]
+    },
+    "test": {
+     "any": [
+      {
+       "all": [
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.LowestRepresentativeScore"
+         },
+         "r": {
+          "const": 720
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.HCLTV"
+         },
+         "r": {
+          "const": 0.9
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.LowestRepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.HCLTV"
+         },
+         "r": {
+          "const": 0.85
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "LoanApplication.Occupancy in [1, 2]",
+    "test": "((CreditReport.LowestRepresentativeScore >= 720 AND Appraisal.HCLTV <= 0.9) OR (CreditReport.LowestRepresentativeScore >= 680 AND Appraisal.HCLTV <= 0.85))",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-009",
+   "section": "Eligibility Matrix",
+   "pages": [
+    1,
+    1
+   ],
+   "category": "Credit/Collateral",
+   "title": "Score and CLTV matrix: investment (v2.8: 720/75%, 680/70%)",
+   "human_readable": "Investment: score 720+ allows CLTV up to 75%; 680+ allows up to 70%. Below 680 is ineligible. (v1 minimum was 700.)",
+   "applies_to": "Occupancy = investment",
+   "check_in": [
+    "CreditReport.LowestRepresentativeScore",
+    "Appraisal.HCLTV",
+    "LoanApplication.Occupancy"
+   ],
+   "threshold": "720/75%, 680/70%",
+   "source_quotes": [
+    "720 75%",
+    "680 70%"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "LoanApplication.Occupancy"
+     },
+     "r": {
+      "const": 3
+     }
+    },
+    "test": {
+     "any": [
+      {
+       "all": [
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.LowestRepresentativeScore"
+         },
+         "r": {
+          "const": 720
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.HCLTV"
+         },
+         "r": {
+          "const": 0.75
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.LowestRepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.HCLTV"
+         },
+         "r": {
+          "const": 0.7
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "LoanApplication.Occupancy == 3",
+    "test": "((CreditReport.LowestRepresentativeScore >= 720 AND Appraisal.HCLTV <= 0.75) OR (CreditReport.LowestRepresentativeScore >= 680 AND Appraisal.HCLTV <= 0.7))",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-010",
+   "section": "Eligibility Matrix",
+   "pages": [
+    2
+   ],
+   "category": "Collateral",
+   "title": "Second home: 2-4 units ineligible",
+   "human_readable": "A second home must be a 1-unit property. The v1 conflict between sections no longer exists in v2.8.",
+   "applies_to": "Occupancy = second home",
+   "check_in": [
+    "LoanApplication.Occupancy",
+    "Appraisal.Units"
+   ],
+   "threshold": "Units = 1",
+   "source_quotes": [
+    "Multi-Unit (attached or Detached) 2-4 Not Eligible"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "LoanApplication.Occupancy"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Appraisal.Units"
+     },
+     "r": {
+      "const": 1
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "LoanApplication.Occupancy == 2",
+    "test": "Appraisal.Units == 1",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-011",
+   "section": "Property Types",
+   "pages": [
+    2
+   ],
+   "category": "Collateral",
+   "title": "Investment 2-4 units eligible (v2.8: conflict resolved)",
+   "human_readable": "Investment properties may be 1 unit or 2-4 units.",
+   "applies_to": "Occupancy = investment",
+   "check_in": [
+    "LoanApplication.Occupancy",
+    "Appraisal.Units"
+   ],
+   "threshold": "Units 1 to 4",
+   "source_quotes": [
+    "Multi-Unit (attached or Detached) 2-4"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "LoanApplication.Occupancy"
+     },
+     "r": {
+      "const": 3
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "dp": "Appraisal.Units"
+     },
+     "r": {
+      "const": 4
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "LoanApplication.Occupancy == 3",
+    "test": "Appraisal.Units <= 4",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-012",
+   "section": "Property Types",
+   "pages": [
+    2,
+    2,
+    2
+   ],
+   "category": "Collateral",
+   "title": "Eligible property types",
+   "human_readable": "Eligible: 1-unit SFD, 1-unit PUD, 1-unit Fannie-warrantable condo, and 2-4 units. Condo warrantability is not on the tape.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.PropertyType",
+    "Appraisal.Units",
+    "Appraisal.CondoWarrantable"
+   ],
+   "threshold": "Type in eligible list; SFD/PUD/Condo = 1 unit (warrantability not checked)",
+   "source_quotes": [
+    "Single-Family Residence (Attached or",
+    "PUD (Attached or Detached)",
+    "Condo's must meet be warrantable per FNMA eligibility standards."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "all": [
+      {
+       "op": "in",
+       "l": {
+        "dp": "Appraisal.PropertyType"
+       },
+       "r": [
+        "Single Family Detached",
+        "PUD",
+        "Condominium",
+        "Condominium High Rise",
+        "Two Family",
+        "Three Family",
+        "Four Family"
+       ]
+      },
+      {
+       "if": {
+        "op": "in",
+        "l": {
+         "dp": "Appraisal.PropertyType"
+        },
+        "r": [
+         "Single Family Detached",
+         "PUD",
+         "Condominium",
+         "Condominium High Rise"
+        ]
+       },
+       "then": {
+        "op": "==",
+        "l": {
+         "dp": "Appraisal.Units"
+        },
+        "r": {
+         "const": 1
+        }
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "(Appraisal.PropertyType in [\"Single Family Detached\", \"PUD\", \"Condominium\", \"Condominium High Rise\", \"Two Family\", \"Three Family\", \"Four Family\"] AND IF Appraisal.PropertyType in [\"Single Family Detached\", \"PUD\", \"Condominium\", \"Condominium High Rise\"] THEN Appraisal.Units == 1)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-013",
+   "section": "Ineligible States",
+   "pages": [
+    2
+   ],
+   "category": "Eligibility",
+   "title": "Ineligible states NY, TX, TN, NJ (NJ added in v2.8)",
+   "human_readable": "Properties in New York, Texas, Tennessee and New Jersey are ineligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.PropertyState"
+   ],
+   "threshold": "State not NY / TX / TN / NJ",
+   "source_quotes": [
+    "Properties located in the following states are ineligible"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "not": {
+      "op": "in",
+      "l": {
+       "dp": "Appraisal.PropertyState"
+      },
+      "r": [
+       "NY",
+       "TX",
+       "TN",
+       "NJ"
+      ]
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "NOT Appraisal.PropertyState in [\"NY\", \"TX\", \"TN\", \"NJ\"]",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-014",
+   "section": "Ineligible States",
+   "pages": [
+    2
+   ],
+   "category": "Eligibility",
+   "title": "Colorado: note rate must not exceed 12%",
+   "human_readable": "In Colorado, loans with a rate over 12% are ineligible.",
+   "applies_to": "State = CO",
+   "check_in": [
+    "Appraisal.PropertyState",
+    "Note.InterestRate"
+   ],
+   "threshold": "Rate <= 12%",
+   "source_quotes": [
+    "Maximum Rate: 12%"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Appraisal.PropertyState"
+     },
+     "r": {
+      "const": "CO"
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "dp": "Note.InterestRate"
+     },
+     "r": {
+      "const": 0.12
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "Appraisal.PropertyState == \"CO\"",
+    "test": "Note.InterestRate <= 0.12",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-015",
+   "section": "Occupancy Types",
+   "pages": [
+    2
+   ],
+   "category": "Eligibility",
+   "title": "Occupancy must be owner, second home or investor",
+   "human_readable": "Owner occupied, second/vacation home and investor properties are eligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.Occupancy"
+   ],
+   "threshold": "Occupancy code 1 / 2 / 3",
+   "source_quotes": [
+    "Occupancy & Property Type Eligibility Table"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "in",
+     "l": {
+      "dp": "LoanApplication.Occupancy"
+     },
+     "r": [
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "LoanApplication.Occupancy in [1, 2, 3]",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-016",
+   "section": "Documentation Standards",
+   "pages": [
+    4
+   ],
+   "category": "Documentation",
+   "title": "Credit report no older than 120 days at note date",
+   "human_readable": "Credit, employment, income and asset documents may not be more than 120 days old at the note date. Only the credit date is on the tape.",
+   "applies_to": "All loans",
+   "check_in": [
+    "CreditReport.ReportDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Note date - credit date <= 120 days",
+   "source_quotes": [
+    "Age of credit, employment, income, and assets may not exceed 120 days from note date."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "days_between",
+      "args": [
+       {
+        "dp": "CreditReport.ReportDate"
+       },
+       {
+        "dp": "Note.NoteDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 120
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "days_between(CreditReport.ReportDate, Note.NoteDate) <= 120",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-017",
+   "section": "Credit Scores",
+   "pages": [
+    4
+   ],
+   "category": "Credit",
+   "title": "Qualifying score must be the lowest representative score",
+   "human_readable": "With more than one borrower, the lowest representative score is used; an average may not be used.",
+   "applies_to": "Loans with 2+ borrowers",
+   "check_in": [
+    "CreditReport.BorrowerQualifyingScore",
+    "CreditReport.LowestRepresentativeScore",
+    "LoanApplication.NumberOfBorrowers"
+   ],
+   "threshold": "Tape qualifying score = lowest borrower score, else REVIEW (data consistency)",
+   "source_quotes": [
+    "the lowest representative FICO is used."
+   ],
+   "if_it_fails": "Refer to the underwriter for file review.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": ">=",
+     "l": {
+      "dp": "LoanApplication.NumberOfBorrowers"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "dp": "CreditReport.BorrowerQualifyingScore"
+     },
+     "r": {
+      "dp": "CreditReport.LowestRepresentativeScore"
+     }
+    },
+    "fail_status": "REVIEW"
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "LoanApplication.NumberOfBorrowers >= 2",
+    "test": "CreditReport.BorrowerQualifyingScore <= CreditReport.LowestRepresentativeScore",
+    "fail_status": "REVIEW"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-018",
+   "section": "Derogatory Events",
+   "pages": [
+    3
+   ],
+   "category": "Credit",
+   "title": "Bankruptcy seasoning (AUS absent)",
+   "human_readable": "Without an AUS approval: Chapter 7/11 needs 4 years to the note date; Chapter 13 needs 2 years from discharge or 4 from dismissal. The chapter is not on the tape, so under 48 months goes to review.",
+   "applies_to": "AUS absent and a bankruptcy on the tape",
+   "check_in": [
+    "CreditReport.MonthsSinceBankruptcy",
+    "CreditReport.BankruptcyChapter",
+    "Loan.AUSApproveEligible"
+   ],
+   "threshold": ">= 48 months, else REVIEW",
+   "source_quotes": [
+    "BK Ch. 7 or 11: 4 years"
+   ],
+   "if_it_fails": "Refer to the underwriter for file review.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.AUSApproveEligible"
+       },
+       "r": {
+        "const": false
+       }
+      },
+      {
+       "op": "populated",
+       "l": {
+        "dp": "CreditReport.MonthsSinceBankruptcy"
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "CreditReport.MonthsSinceBankruptcy"
+     },
+     "r": {
+      "const": 48
+     }
+    },
+    "fail_status": "REVIEW"
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(Loan.AUSApproveEligible == false AND CreditReport.MonthsSinceBankruptcy is populated)",
+    "test": "CreditReport.MonthsSinceBankruptcy >= 48",
+    "fail_status": "REVIEW"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-019",
+   "section": "Derogatory Events",
+   "pages": [
+    3
+   ],
+   "category": "Credit",
+   "title": "Foreclosure seasoning 7 years (AUS absent)",
+   "human_readable": "Without an AUS approval, a foreclosure needs 7 years to the note date.",
+   "applies_to": "AUS absent and a foreclosure on the tape",
+   "check_in": [
+    "CreditReport.MonthsSinceForeclosure",
+    "Loan.AUSApproveEligible"
+   ],
+   "threshold": ">= 84 months",
+   "source_quotes": [
+    "*Foreclosure: 7 years"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.AUSApproveEligible"
+       },
+       "r": {
+        "const": false
+       }
+      },
+      {
+       "op": "populated",
+       "l": {
+        "dp": "CreditReport.MonthsSinceForeclosure"
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "CreditReport.MonthsSinceForeclosure"
+     },
+     "r": {
+      "const": 84
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(Loan.AUSApproveEligible == false AND CreditReport.MonthsSinceForeclosure is populated)",
+    "test": "CreditReport.MonthsSinceForeclosure >= 84",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-020",
+   "section": "Mortgage Payment History",
+   "pages": [
+    3,
+    3
+   ],
+   "category": "Credit",
+   "title": "Mortgage history 0x30x6 and 1x30x24 (AUS absent)",
+   "human_readable": "Without an AUS approval: no lates in the last 6 months and at most one 30-day late in 24 months, measured from the application date.",
+   "applies_to": "AUS absent",
+   "check_in": [
+    "CreditReport.MortgageLates"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "No mortgage lates in past 6 months (0x30x6)",
+    "No more than 1\u00d730 in the last 24 months (1x30x24)"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Mortgage payment history is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-021",
+   "section": "Derogatory Events; FAQ",
+   "pages": [
+    4,
+    4
+   ],
+   "category": "Credit",
+   "title": "Judgments, collections, charge-offs and tax liens paid (AUS absent)",
+   "human_readable": "Without an AUS approval, all must be paid at or before close; non-medical collections and charge-offs under $250 per account or $1,000 in total may stay unpaid.",
+   "applies_to": "AUS absent",
+   "check_in": [
+    "CreditReport.UnpaidCollections"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "All judgements, non-medical collections, charge-offs, and tax liens must be paid at or prior to close.",
+    "collections and charge-offs less than $250 per account or $1000 in aggregate may be left unpaid"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Collection and charge-off balances are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-022",
+   "section": "Derogatory Events",
+   "pages": [
+    3
+   ],
+   "category": "Credit",
+   "title": "Deed-in-lieu, short sale, mortgage charge-off 4 years; modification/forbearance 6 months",
+   "human_readable": "Without an AUS approval: deed-in-lieu, pre-foreclosure sale or mortgage charge-off need 4 years; modification or forbearance with missed payments needs 6 months of on-time payments.",
+   "applies_to": "AUS absent",
+   "check_in": [
+    "CreditReport.MortgageLates"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Deed-in-Lieu / Pre-foreclosure sale / Mortgage charge-off: 4 years"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "These events are not on the tape (Modification Flag on the tape describes the subject loan, not the borrower's history).",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-023",
+   "section": "Income",
+   "pages": [
+    5
+   ],
+   "category": "Documentation",
+   "title": "Two-year employment history (AUS absent)",
+   "human_readable": "Without an AUS approval, a 2-year employment and income history must be verified. A '1YR Full Doc' loan goes to review.",
+   "applies_to": "AUS absent",
+   "check_in": [
+    "LoanApplication.DocType",
+    "Loan.AUSApproveEligible"
+   ],
+   "threshold": "Doc type is not 1YR Full Doc, else REVIEW",
+   "source_quotes": [
+    "In all cases of employment, a 2yr history should be verified."
+   ],
+   "if_it_fails": "Refer to the underwriter for file review.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.AUSApproveEligible"
+     },
+     "r": {
+      "const": false
+     }
+    },
+    "test": {
+     "op": "!=",
+     "l": {
+      "dp": "LoanApplication.DocType"
+     },
+     "r": {
+      "const": "1YR Full Doc"
+     }
+    },
+    "fail_status": "REVIEW"
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "Loan.AUSApproveEligible == false",
+    "test": "LoanApplication.DocType != \"1YR Full Doc\"",
+    "fail_status": "REVIEW"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-024",
+   "section": "Income",
+   "pages": [
+    4,
+    5
+   ],
+   "category": "Documentation",
+   "title": "VVOE or paystub within 10 business days of close; rental needs 1 year of returns",
+   "human_readable": "Verbal VOE or paystub within 10 business days of close. Rental income needs 1 year of tax returns. Business assets cannot be used for reserves.",
+   "applies_to": "AUS absent (VVOE); all (rental, assets)",
+   "check_in": [
+    "IncomeDocs.VVOEDate"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "VVOE or Paystub dated within 10 business days of close.",
+    "Requires 1 year tax returns"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "VVOE dates and income-source detail are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-025",
+   "section": "Ineligible Borrowers",
+   "pages": [
+    3
+   ],
+   "category": "Eligibility",
+   "title": "Foreign nationals ineligible",
+   "human_readable": "Foreign nationals and ITIN borrowers are ineligible (ITIN: see AMS-054). US citizens, permanent and non-permanent resident aliens are eligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.ForeignNationalFlag",
+    "LoanApplication.CitizenshipStatus"
+   ],
+   "threshold": "Foreign national flag = 0 and status is citizen / permanent / non-permanent resident (primary borrower)",
+   "source_quotes": [
+    "Foreign Nationals (living/working primarily"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.ForeignNationalFlag"
+       },
+       "r": {
+        "const": 0
+       }
+      },
+      {
+       "op": "in",
+       "l": {
+        "dp": "LoanApplication.CitizenshipStatus"
+       },
+       "r": [
+        "US Citizen",
+        "Permanent Non-US Citizen",
+        "Non-Permanent Non-US Citizen"
+       ]
+      }
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "(LoanApplication.ForeignNationalFlag == 0 AND LoanApplication.CitizenshipStatus in [\"US Citizen\", \"Permanent Non-US Citizen\", \"Non-Permanent Non-US Citizen\"])",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-026",
+   "section": "Ineligible Borrowers; Eligible Borrowers",
+   "pages": [
+    3,
+    2
+   ],
+   "category": "Eligibility",
+   "title": "No LLC, corporation or partnership borrowers",
+   "human_readable": "Entity borrowers are ineligible. Living (inter vivos revocable) trusts are eligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.BorrowerType"
+   ],
+   "threshold": "Borrower type = Individuals / Individuals and as Trustee (trust type not checked)",
+   "source_quotes": [
+    "LLC/Corporation/Partnership;",
+    "Eligible as Borrowers"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "in",
+     "l": {
+      "dp": "LoanApplication.BorrowerType"
+     },
+     "r": [
+      "Individuals",
+      "Individuals and as Trustee"
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "LoanApplication.BorrowerType in [\"Individuals\", \"Individuals and as Trustee\"]",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-027",
+   "section": "Ineligible Borrowers",
+   "pages": [
+    3
+   ],
+   "category": "Eligibility",
+   "title": "Lawsuit, diplomatic immunity, income not continuing 3 years",
+   "human_readable": "Borrowers party to a lawsuit, with diplomatic immunity, or whose income is unlikely to continue 3 years are ineligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.IneligibleBorrowerFacts"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Borrowers who are party to a lawsuit."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-028",
+   "section": "Eligible Borrowers",
+   "pages": [
+    2
+   ],
+   "category": "Documentation",
+   "title": "Evidence of lawful residency for non-citizens",
+   "human_readable": "Permanent and non-permanent resident aliens need evidence of lawful residency; non-permanent residents also need 2 years of tax returns and visa renewal history.",
+   "applies_to": "Non-citizen borrowers",
+   "check_in": [
+    "LoanApplication.CitizenshipStatus"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "If the Borrower is a Permanent Resident Alien, the file must contain evidence of lawful"
+   ],
+   "if_it_fails": "Refer to the underwriter for file review.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Residency documents are not on the tape. The tape identifies 5 non-citizen primary borrowers for file review.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-029",
+   "section": "Full Appraisals; Primary Valuation Matrix; FAQ",
+   "pages": [
+    4,
+    3
+   ],
+   "category": "Collateral",
+   "title": "Valuation by amount and CLTV (v2.8 table and text)",
+   "human_readable": "Full appraisal is required above $400,000 (text). Above $400,000 or CLTV over 85% an AVM is not allowed (table). Drive-by and full appraisal are allowed.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Loan.Amount",
+    "Appraisal.HCLTV",
+    "Appraisal.ValuationType"
+   ],
+   "threshold": "Amount > $400k -> full appraisal; CLTV > 85% -> not an AVM",
+   "source_quotes": [
+    "Full appraisal is required on loan amounts greater than $400,000.",
+    "Loan amounts > $400,000 OR CLTV > 85% No Yes Yes Yes No3"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": "v2.8 text requires a full appraisal above $400,000, while the valuation table allows a drive-by above $400,000. The stricter text is tested.",
+   "machine": {
+    "scope": null,
+    "test": {
+     "all": [
+      {
+       "if": {
+        "op": ">",
+        "l": {
+         "dp": "Loan.Amount"
+        },
+        "r": {
+         "const": 400000
+        }
+       },
+       "then": {
+        "op": "in",
+        "l": {
+         "dp": "Appraisal.ValuationType"
+        },
+        "r": [
+         "1004 URAR",
+         "1073 Individual Condo Report",
+         "1025 Small Residential Income Report"
+        ]
+       }
+      },
+      {
+       "if": {
+        "op": ">",
+        "l": {
+         "dp": "Appraisal.HCLTV"
+        },
+        "r": {
+         "const": 0.85
+        }
+       },
+       "then": {
+        "not": {
+         "op": "==",
+         "l": {
+          "dp": "Appraisal.ValuationType"
+         },
+         "r": {
+          "const": "AVM"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "(IF Loan.Amount > 400000 THEN Appraisal.ValuationType in [\"1004 URAR\", \"1073 Individual Condo Report\", \"1025 Small Residential Income Report\"] AND IF Appraisal.HCLTV > 0.85 THEN NOT Appraisal.ValuationType == \"AVM\")",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-030",
+   "section": "Primary Valuation Matrix",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "AVM / exterior valuation age: NOT FOUND in v2.8",
+   "human_readable": "v1 had a 2-month age limit for AVM and exterior valuations. v2.8 shows only that prior-use appraisals are acceptable within 6 months of settlement.",
+   "applies_to": "Valuation = AVM or exterior-only",
+   "check_in": [
+    "Appraisal.ValuationType",
+    "Appraisal.EffectiveDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Valuation date >= note date - 2 months",
+   "source_quotes": [
+    "Acceptable if completed within 6 months of settlement."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Rule not found in v2.8; kept registry-only for the diff.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-031",
+   "section": "Full Appraisals",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "Full appraisal within 4 months of note (recert to 12 months)",
+   "human_readable": "A full appraisal must be completed within 4 months of the note. A recertification within 12 months that meets or exceeds the original value is acceptable, so older appraisals go to review.",
+   "applies_to": "Valuation = full appraisal",
+   "check_in": [
+    "Appraisal.ValuationType",
+    "Appraisal.EffectiveDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Valuation date >= note date - 4 months, else REVIEW",
+   "source_quotes": [
+    "A full FIRREA compliant appraisal completed within 4 months of note."
+   ],
+   "if_it_fails": "Refer to the underwriter for file review.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": "The line above says 'Must be no more than 6 months prior to not date' (AMS-032). 4 vs 6 months needs an AmeriSave clarification.",
+   "machine": {
+    "scope": {
+     "op": "in",
+     "l": {
+      "dp": "Appraisal.ValuationType"
+     },
+     "r": [
+      "1004 URAR",
+      "1073 Individual Condo Report",
+      "1025 Small Residential Income Report"
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "Appraisal.EffectiveDate"
+     },
+     "r": {
+      "fn": "add_months",
+      "args": [
+       {
+        "dp": "Note.NoteDate"
+       },
+       {
+        "const": -4
+       }
+      ]
+     }
+    },
+    "fail_status": "REVIEW"
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "Appraisal.ValuationType in [\"1004 URAR\", \"1073 Individual Condo Report\", \"1025 Small Residential Income Report\"]",
+    "test": "Appraisal.EffectiveDate >= add_months(Note.NoteDate, -4)",
+    "fail_status": "REVIEW"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-032",
+   "section": "Full Appraisals",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "Full appraisal no more than 6 months before note",
+   "human_readable": "A full appraisal must be no more than 6 months before the note date.",
+   "applies_to": "Valuation = full appraisal",
+   "check_in": [
+    "Appraisal.ValuationType",
+    "Appraisal.EffectiveDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Valuation date >= note date - 6 months",
+   "source_quotes": [
+    "Must be no more than 6 months prior to note date."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": "See AMS-031 (4 months).",
+   "machine": {
+    "scope": {
+     "op": "in",
+     "l": {
+      "dp": "Appraisal.ValuationType"
+     },
+     "r": [
+      "1004 URAR",
+      "1073 Individual Condo Report",
+      "1025 Small Residential Income Report"
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "Appraisal.EffectiveDate"
+     },
+     "r": {
+      "fn": "add_months",
+      "args": [
+       {
+        "dp": "Note.NoteDate"
+       },
+       {
+        "const": -6
+       }
+      ]
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "Appraisal.ValuationType in [\"1004 URAR\", \"1073 Individual Condo Report\", \"1025 Small Residential Income Report\"]",
+    "test": "Appraisal.EffectiveDate >= add_months(Note.NoteDate, -6)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-033",
+   "section": "Automated Valuation Model (AVM)",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "AVM FSD 0.15 or less (v2.8: confidence test removed)",
+   "human_readable": "An AVM must have an FSD of 0.15 or less for all Platinum products.",
+   "applies_to": "Valuation = AVM",
+   "check_in": [
+    "Appraisal.AVMConfidence",
+    "Appraisal.AVMFSD"
+   ],
+   "threshold": "FSD <= 0.15",
+   "source_quotes": [
+    "FSD Score \u2013 All Platinum Products Less than or Equal to 0.15"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Appraisal.ValuationType"
+     },
+     "r": {
+      "const": "AVM"
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "dp": "Appraisal.AVMFSD"
+     },
+     "r": {
+      "const": 0.15
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "Appraisal.ValuationType == \"AVM\"",
+    "test": "Appraisal.AVMFSD <= 0.15",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-034",
+   "section": "Automated Valuation Model (AVM)",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "AVM needs a PCI report and an RA-approved provider",
+   "human_readable": "An AVM requires a PCI report from an approved provider (named list in v2.8).",
+   "applies_to": "Valuation = AVM",
+   "check_in": [
+    "Appraisal.PCIProvided"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "A PCI required for AVM files; repair and reorder if damage found."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "PCI is not on the tape. AVM Vendor is on the tape but the guide gives no approved-provider list.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-035",
+   "section": "Higher-Priced Mortgage Loans (HPMLs)",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "HPML appraisal requirements",
+   "human_readable": "Closed-end seconds that are HPMLs must meet the HPML appraisal requirements of 12 CFR 1026.35(c). Exemptions are not evaluated, so an HPML without a full appraisal goes to review.",
+   "applies_to": "Designation = QM Higher Priced",
+   "check_in": [
+    "QMDetermination.LoanDesignation",
+    "Appraisal.ValuationType"
+   ],
+   "threshold": "Full appraisal, else REVIEW (regulatory exemptions not evaluated)",
+   "source_quotes": [
+    "Closed-end second lien HPMLs must meet HPML appraisal requirements (12 CFR 1026.35(c))."
+   ],
+   "if_it_fails": "Refer to the underwriter for file review.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "QMDetermination.LoanDesignation"
+     },
+     "r": {
+      "const": "QM: Higher Priced APOR (APOR HP)"
+     }
+    },
+    "test": {
+     "op": "in",
+     "l": {
+      "dp": "Appraisal.ValuationType"
+     },
+     "r": [
+      "1004 URAR",
+      "1073 Individual Condo Report",
+      "1025 Small Residential Income Report"
+     ]
+    },
+    "fail_status": "REVIEW"
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "QMDetermination.LoanDesignation == \"QM: Higher Priced APOR (APOR HP)\"",
+    "test": "Appraisal.ValuationType in [\"1004 URAR\", \"1073 Individual Condo Report\", \"1025 Small Residential Income Report\"]",
+    "fail_status": "REVIEW"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-036",
+   "section": "FEMA Disasters",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "Post-disaster inspection after a FEMA disaster",
+   "human_readable": "A FEMA disaster within 12 months before origination needs a PDI (or a PCI obtained after the incident).",
+   "applies_to": "Properties in declared disaster areas",
+   "check_in": [
+    "PDIReport.Required"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Declared FEMA disaster within 12 months prior to origination: require PDI (Post-Disaster Inspection) confirming subject"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "No FEMA disaster data on the tape; needs an external disaster-declaration lookup by property location.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-037",
+   "section": "Product Eligibility",
+   "pages": [
+    1
+   ],
+   "category": "Compliance",
+   "title": "QM must be Safe Harbor or Higher Priced; else Non-QM",
+   "human_readable": "QM APOR loans must meet Safe Harbor or HPML criteria for subordinate liens. Non-QM is a separate permitted path (AMS-038). Any other designation goes to review.",
+   "applies_to": "All loans",
+   "check_in": [
+    "QMDetermination.LoanDesignation"
+   ],
+   "threshold": "Designation = QM SH / QM HP / Non-QM, else REVIEW",
+   "source_quotes": [
+    "Qualified Mortgages (QM APOR) must meet Safe Harbor or Higher Priced Mortgage Loan"
+   ],
+   "if_it_fails": "Refer to the underwriter for file review.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "in",
+     "l": {
+      "dp": "QMDetermination.LoanDesignation"
+     },
+     "r": [
+      "QM: Safe Harbor APOR (APOR SH)",
+      "QM: Higher Priced APOR (APOR HP)",
+      "Non-QM: Lender documented all ATR UW factors"
+     ]
+    },
+    "fail_status": "REVIEW"
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "QMDetermination.LoanDesignation in [\"QM: Safe Harbor APOR (APOR SH)\", \"QM: Higher Priced APOR (APOR HP)\", \"Non-QM: Lender documented all ATR UW factors\"]",
+    "fail_status": "REVIEW"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-038",
+   "section": "Product Eligibility",
+   "pages": [
+    1
+   ],
+   "category": "Compliance",
+   "title": "Non-QM only when APR exceeds QM threshold or interest-only",
+   "human_readable": "Non-QM is permitted only where the APR exceeds the QM threshold or an interest-only feature is present.",
+   "applies_to": "Designation = Non-QM",
+   "check_in": [
+    "QMDetermination.LoanDesignation",
+    "QMDetermination.NonQMReason",
+    "Note.InterestOnlyFlag"
+   ],
+   "threshold": "Interest-only, or Non-QM reason = APOR Threshold, else REVIEW",
+   "source_quotes": [
+    "Non-Qualified Mortgages (Non-QM) are only permitted where APR thresholds for QM"
+   ],
+   "if_it_fails": "Refer to the underwriter for file review.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "QMDetermination.LoanDesignation"
+     },
+     "r": {
+      "const": "Non-QM: Lender documented all ATR UW factors"
+     }
+    },
+    "test": {
+     "any": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Note.InterestOnlyFlag"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "QMDetermination.NonQMReason"
+       },
+       "r": {
+        "const": "APOR Threshold"
+       }
+      }
+     ]
+    },
+    "fail_status": "REVIEW"
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "QMDetermination.LoanDesignation == \"Non-QM: Lender documented all ATR UW factors\"",
+    "test": "(Note.InterestOnlyFlag == 1 OR QMDetermination.NonQMReason == \"APOR Threshold\")",
+    "fail_status": "REVIEW"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-039",
+   "section": "Ineligible Transactions; Responsible Lending Statement",
+   "pages": [
+    2,
+    4
+   ],
+   "category": "Compliance",
+   "title": "High-cost loans ineligible",
+   "human_readable": "High-cost (HOEPA / state high-cost) loans are ineligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "QMDetermination.HighCostFlag"
+   ],
+   "threshold": "High cost indicator = 0",
+   "source_quotes": [
+    "High Cost Mortgage Loans",
+    "High-cost loans: Not eligible."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "QMDetermination.HighCostFlag"
+     },
+     "r": {
+      "const": 0
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "QMDetermination.HighCostFlag == 0",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-040",
+   "section": "Ineligible Transactions",
+   "pages": [
+    2
+   ],
+   "category": "Product",
+   "title": "No negative amortization",
+   "human_readable": "Negative amortization is ineligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.NegamFlag"
+   ],
+   "threshold": "Negam flag = 0",
+   "source_quotes": [
+    "Negative Amortizations"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Note.NegamFlag"
+     },
+     "r": {
+      "const": 0
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Note.NegamFlag == 0",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-041",
+   "section": "Ineligible Transactions",
+   "pages": [
+    2
+   ],
+   "category": "Product",
+   "title": "No temporary buydown",
+   "human_readable": "Temporary buydowns are ineligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.BuydownActiveFlag"
+   ],
+   "threshold": "Buydown active = No",
+   "source_quotes": [
+    "Temporary Buydown"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Note.BuydownActiveFlag"
+     },
+     "r": {
+      "const": "No"
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Note.BuydownActiveFlag == \"No\"",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-042",
+   "section": "Ineligible Transactions",
+   "pages": [
+    2
+   ],
+   "category": "Product",
+   "title": "No balloon on the new 2nd",
+   "human_readable": "Balloon notes or features on the new second mortgage are ineligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.BalloonFlag"
+   ],
+   "threshold": "Balloon flag = No",
+   "source_quotes": [
+    "Balloon notes or features (on new 2nd mortgage, acceptable on"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Note.BalloonFlag"
+     },
+     "r": {
+      "const": "No"
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Note.BalloonFlag == \"No\"",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-043",
+   "section": "Ineligible Transactions",
+   "pages": [
+    2
+   ],
+   "category": "Product",
+   "title": "No shared equity",
+   "human_readable": "Shared equity (e.g. Unison) on the borrower's current 1st lien is ineligible. The tape flag covers the subject loan only.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.SharedAppreciationFlag"
+   ],
+   "threshold": "Shared appreciation flag = 0 (subject loan only)",
+   "source_quotes": [
+    "Shared Equity, Unison on borrowers current 1st lien mortgage"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Note.SharedAppreciationFlag"
+     },
+     "r": {
+      "const": 0
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Note.SharedAppreciationFlag == 0",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-044",
+   "section": "Ineligible Transactions",
+   "pages": [
+    4,
+    2
+   ],
+   "category": "Product",
+   "title": "Other ineligible transactions not on the tape",
+   "human_readable": "Escrow holdbacks, cannabis or adult-entertainment income, community seconds, assumable loans and reverse 1st liens are ineligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.IneligibleTransactionFacts"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Escrow Holdbacks Not Eligible",
+    "Community Second"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-045",
+   "section": "Other",
+   "pages": [
+    1
+   ],
+   "category": "Eligibility",
+   "title": "Free-and-clear rate/term restriction: NOT FOUND in v2.8",
+   "human_readable": "v1 barred rate/term refinances of free-and-clear properties. v2.8 shows a Rate/Term and Cashout grid with no such restriction.",
+   "applies_to": "Rate/term refinances",
+   "check_in": [
+    "LoanApplication.LoanPurpose"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Rate/Term, & Cashout"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Loan Purpose is code 3 on all loans and its meaning is not confirmed, so rate/term loans cannot be identified.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-046",
+   "section": "Property Types",
+   "pages": [
+    2,
+    2
+   ],
+   "category": "Collateral",
+   "title": "Ineligible property features",
+   "human_readable": "Listed for sale in the last 3 months (3 to 6 months goes to Credit Risk review), condotels, leaseholds, co-ops, non-warrantable condos, unique properties, mobile or manufactured homes are ineligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.ListedForSaleLast6m",
+    "Appraisal.CondoWarrantable"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Properties listed for sale within the last 3 months are not eligible",
+    "Condo Hotels/Condotels"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "These attributes are not on the tape (the tape property-type list contains no ineligible types).",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-047",
+   "section": "Title Requirements",
+   "pages": [
+    3,
+    3
+   ],
+   "category": "Documentation",
+   "title": "Title product by lien and amount (v2.8)",
+   "human_readable": "2nd lien under $400,000: instant title or full ALTA; $400,000 and over: full ALTA; 1st-lien HELOC: full ALTA.",
+   "applies_to": "All loans",
+   "check_in": [
+    "TitleReport.Product",
+    "Loan.Amount"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Lien Position Instant Title (Property",
+    "Loan Amount Full ALTA Title"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "The tape has the title insurer name only, not the title product.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-048",
+   "section": "Title Requirements",
+   "pages": [
+    4
+   ],
+   "category": "Documentation",
+   "title": "Title dated no more than 60 days before note",
+   "human_readable": "Title commitments and property reports must be dated no more than 60 days before the note date.",
+   "applies_to": "All loans",
+   "check_in": [
+    "TitleReport.Date"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Title: 60 Days"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Title date is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-049",
+   "section": "Title Requirements; FAQ",
+   "pages": [
+    3,
+    2,
+    3
+   ],
+   "category": "Collateral",
+   "title": "Title conditions: all borrowers on title, no 3rd liens, no life estates, 6 months vesting",
+   "human_readable": "All borrowers on the second lien on title; 3rd liens not eligible; 6 months vesting per FNMA.",
+   "applies_to": "All loans",
+   "check_in": [
+    "TitleReport.Exceptions"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "All borrowers on the second lien must be on title",
+    "3rd Liens Not Eligible",
+    "6 months \u2013 Follows FNMA requirements"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Title details are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-050",
+   "section": "Insurance Requirements",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "Replacement-cost dwelling coverage",
+   "human_readable": "Dwelling coverage must be guaranteed replacement cost or replacement-cost coverage that meets the lien balances or a replacement cost estimate.",
+   "applies_to": "All loans",
+   "check_in": [
+    "HazardInsurance.ReplacementCost"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Dwelling coverage must have guaranteed replacement cost endorsement OR"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Hazard coverage is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-051",
+   "section": "Other",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "Flood insurance in special flood hazard areas",
+   "human_readable": "Flood insurance must comply with the Flood Disaster Protection Act. A property in zone A or V without a flood coverage indicator goes to review.",
+   "applies_to": "Flood zone A* or V*",
+   "check_in": [
+    "FloodDocuments.Zone",
+    "FloodDocuments.CoverageIndicator"
+   ],
+   "threshold": "Coverage indicator = 1, else REVIEW",
+   "source_quotes": [
+    "Must comply with the Flood Disaster Protection Act"
+   ],
+   "if_it_fails": "Refer to the underwriter for file review.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "in",
+     "l": {
+      "dp": "FloodDocuments.Zone"
+     },
+     "r": [
+      "A",
+      "AE",
+      "AH",
+      "AO",
+      "AR",
+      "A99",
+      "V",
+      "VE"
+     ]
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "fn": "zero_if_none",
+      "args": [
+       {
+        "dp": "FloodDocuments.CoverageIndicator"
+       }
+      ]
+     },
+     "r": {
+      "const": 1
+     }
+    },
+    "fail_status": "REVIEW"
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "FloodDocuments.Zone in [\"A\", \"AE\", \"AH\", \"AO\", \"AR\", \"A99\", \"V\", \"VE\"]",
+    "test": "zero_if_none(FloodDocuments.CoverageIndicator) == 1",
+    "fail_status": "REVIEW"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-052",
+   "section": "Other",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "No transferred 1st-mortgage appraisals",
+   "human_readable": "An appraisal used for a 1st mortgage and transferred cannot be used; only reports where AmeriSave is the lender.",
+   "applies_to": "Loans with a full appraisal",
+   "check_in": [
+    "Appraisal.ValuationType"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "WE CANNOT use an appraisal that was used for a 1st mortgage loan that was transferred"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Appraisal client / lender is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-053",
+   "section": "Property & Location (v2.8)",
+   "pages": [
+    2
+   ],
+   "category": "Eligibility",
+   "title": "Oklahoma: note rate must not exceed 13% [NEW v2.8]",
+   "human_readable": "In Oklahoma, loans with a rate over 13% are ineligible.",
+   "applies_to": "State = OK",
+   "check_in": [
+    "Appraisal.PropertyState",
+    "Note.InterestRate"
+   ],
+   "threshold": "Rate <= 13%",
+   "source_quotes": [
+    "Maximum Rate: 13%"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Appraisal.PropertyState"
+     },
+     "r": {
+      "const": "OK"
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "dp": "Note.InterestRate"
+     },
+     "r": {
+      "const": 0.13
+     }
+    }
+   },
+   "guideline": "AMS",
+   "machine_text": {
+    "scope": "Appraisal.PropertyState == \"OK\"",
+    "test": "Note.InterestRate <= 0.13",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-054",
+   "section": "Ineligible Borrowers (v2.8)",
+   "pages": [
+    3
+   ],
+   "category": "Eligibility",
+   "title": "ITIN borrowers ineligible [NEW v2.8]",
+   "human_readable": "ITIN borrowers are ineligible (in force since 25 Sep 2026).",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.IneligibleBorrowerFacts"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "ITIN Borrowers"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "ITIN status is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-055",
+   "section": "Underwriting (v2.8)",
+   "pages": [
+    5
+   ],
+   "category": "Documentation",
+   "title": "Self-employed: 2 years of returns and business existence within 120 days [NEW v2.8]",
+   "human_readable": "2 years of signed personal/business tax returns, and verification of the business existence within 120 calendar days before the note date. Investor exception: 1 year of returns if self-employed in the same business 5+ years.",
+   "applies_to": "Self-employed borrowers",
+   "check_in": [
+    "IncomeDocs.SelfEmployedFacts"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "2 year's signed personal/business tax returns, AND"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Self-employment facts are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-056",
+   "section": "Underwriting (v2.8)",
+   "pages": [
+    4
+   ],
+   "category": "Capacity",
+   "title": "Contingent liabilities: 12 months of co-obligor statements [NEW v2.8]",
+   "human_readable": "A contingent liability may be excluded from DTI only with 12 months of co-obligor statements showing no deposits from any borrower.",
+   "applies_to": "Loans excluding a contingent liability",
+   "check_in": [
+    "CreditReport.ContingentLiabilityDocs"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Contingent liabilities (co-signed or joint installment, revolving, lease, or mortgage debt) may be excluded from the DTI only"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-057",
+   "section": "Housing History (v2.8)",
+   "pages": [
+    3
+   ],
+   "category": "Credit",
+   "title": "Multiple bankruptcy filings within 7 years need 5 years [NEW v2.8]",
+   "human_readable": "Multiple BK filings within 7 years need 5 years of seasoning; multiple housing events in the last 7 years are not eligible.",
+   "applies_to": "AUS absent",
+   "check_in": [
+    "CreditReport.BankruptcyChapter"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Multiple BK filings within 7 years: 5 years"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Filing count is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-058",
+   "section": "Borrower Eligibility (v2.8)",
+   "pages": [
+    2
+   ],
+   "category": "Eligibility",
+   "title": "Power of attorney not allowed [NEW v2.8]",
+   "human_readable": "A power of attorney is not allowed unless required by local law.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.IneligibleBorrowerFacts"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Not allowed unless required by local law."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "AMS-059",
+   "section": "Housing History (v2.8)",
+   "pages": [
+    3
+   ],
+   "category": "Capacity",
+   "title": "First-lien PITIA cannot be excluded from DTI [NEW v2.8]",
+   "human_readable": "First-lien PITIA must be included in second-lien DTI.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.BackEndDTI"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "First-lien PITIA cannot be excluded from the second-lien products DTI calculations."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "DTI components are not on the tape; DTI total is tested in AMS-007.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "AMS",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  }
+ ]
+}

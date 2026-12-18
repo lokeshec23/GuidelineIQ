@@ -276,6 +276,44 @@ export const dscrAPI = {
 };
 
 
+// ==================== GUIDELINE RULES APIs ====================
+export const rulesAPI = {
+  listRegistries: () => api.get("/rules/registries"),
+  getRegistry: (rid) => api.get(`/rules/registries/${rid}`),
+  diffRegistries: (baseRid, targetRid) =>
+    api.get(`/rules/registries/${baseRid}/diff/${targetRid}`),
+  deleteRegistry: (rid) => api.delete(`/rules/registries/${rid}`),
+  deleteAllRegistries: () => api.delete("/rules/registries"),
+  seedRules: () => api.post("/rules/seed"),
+  extractRules: (formData) =>
+    api.post("/rules/extract", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+  editRule: (rid, ruleId, changes) =>
+    api.patch(`/rules/registries/${rid}/rules/${ruleId}`, changes),
+  deleteRule: (rid, ruleId) =>
+    api.delete(`/rules/registries/${rid}/rules/${ruleId}`),
+  advanceRule: (rid, ruleId) =>
+    api.post(`/rules/registries/${rid}/rules/${ruleId}/advance`),
+  downloadRepositoryXlsx: (rid) =>
+    api.get(`/rules/registries/${rid}/repository.xlsx`, { responseType: "blob" }),
+  uploadAndRunTape: (rid, formData) =>
+    api.post(`/rules/registries/${rid}/runs`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+  runSampleTape: (rid) => api.post(`/rules/registries/${rid}/runs/sample`),
+  listRuns: () => api.get("/rules/runs"),
+  getRunLoanList: (runId) => api.get(`/rules/runs/${runId}/loan-list`),
+  downloadLoanListXlsx: (runId) =>
+    api.get(`/rules/runs/${runId}/loan-list.xlsx`, { responseType: "blob" }),
+  downloadLoanPdf: (runId, loanRef) =>
+    api.get(`/rules/runs/${runId}/loans/${encodeURIComponent(loanRef)}/report.pdf`, {
+      responseType: "blob",
+    }),
+  downloadTapeTemplate: () =>
+    api.get("/rules/template.xlsx", { responseType: "blob" }),
+};
+
 // Export API_BASE_URL for use in components
 export { API_BASE_URL };
 

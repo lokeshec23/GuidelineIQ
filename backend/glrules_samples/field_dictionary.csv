@@ -1,0 +1,45 @@
+Tape column,Data elements it feeds,Value type,Allowed values / meaning,Example,Mapping status,Note,Required
+Loan Number,(grouping / comparison only),text,"Masked loan token. One value per loan, the same on its three rows.",SMP-0001,,,Yes
+JPM Loan ID,(grouping / comparison only),text,Masked second identifier. Same on the three rows.,SMP-J0001,,,Yes
+Value Type,Initial Value | Confidence Score | Final Value,text,"Each loan has exactly three rows, one of each. Initial = as extracted; Confidence = extraction confidence 0 to 1 per field; Final = after human review and derivations.",Final Value,,,Yes
+ARM Flag,Note.AmortizationType,flag,"0 = fixed (read as amortization code 1), 1 = ARM (code 2).",0,VERIFIED,,Yes
+AUS Underwrite Flag,"AUSFindings.System, AUSFindings.Recommendation",flag,"1 = an AUS was used (read as approve/eligible, INFERRED); 0 = manual underwriting.",1,VERIFIED,,Yes
+BK Discharge Date,CreditReport.MonthsSinceBankruptcy,date,Bankruptcy discharge date; blank if none.,,INFERRED,,Yes
+Back DTI at Orign,LoanApplication.BackEndDTI,ratio,Back-end DTI as a fraction (0.38 = 38%). 0 is read as not captured.,0.38,VERIFIED,,Yes
+Balloon Flag,Note.BalloonFlag,flag,0 / 1.,0,VERIFIED,,Yes
+Borrower Type,LoanApplication.BorrowerType,text,"Natural Person, Trust, LLC, Corporation, Partnership.",Natural Person,INFERRED,,Yes
+Buydown Flag,Note.BuydownActiveFlag,flag,0 / 1.,0,VERIFIED,,Yes
+Doc Type,LoanApplication.DocType,text,"FULL - 2 Year, FULL - 1 Year, FULL - Retirement Income, or other wording as on the file.",FULL - 2 Year,INFERRED,,Yes
+Flood Coverage Amount,FloodDocuments.CoverageIndicator,number,"Flood insurance coverage, USD. 0 or blank = none.",0,INFERRED,,Yes
+Flood Zone Designation,FloodDocuments.Zone,text,FEMA flood zone as on the file.,X,VERIFIED,,Yes
+Guideline Set,(grouping / comparison only),text,Guideline set the loan cites on the file. Used only to place the loan in a group.,Sample Lender HELOAN Platinum,,,Yes
+HELOC Limit,"HELOCAgreement.CreditLimit, Appraisal.HCLTV",number,"HELOC credit limit, USD. 0 or blank on closed-end loans.",0,VERIFIED,,Yes
+HELOC Orign Draw Term,HELOCAgreement.DrawPeriodMonths,number,Draw period in months. 0 on closed-end loans.,0,VERIFIED,,Yes
+IO Flag at Orign,Note.InterestOnlyFlag,flag,Interest-only at origination: 0 / 1.,0,VERIFIED,,Yes
+Is Heloc,"HELOCAgreement.HELOCFlag, Appraisal.HCLTV",flag,"0 = closed-end, 1 = HELOC.",0,VERIFIED,,Yes
+Junior Loan Prin Bal at Orign,Appraisal.HCLTV,number,"Balance of a junior lien on a first lien, USD. Blank if none.",,INFERRED,,Yes
+Lien Position,Note.LienPosition,code,"1 = first lien, 2 = second lien, 99 = unknown (read as missing).",2,VERIFIED,,Yes
+Loan Purpose,LoanApplication.LoanPurpose,code,"Appendix A purpose code, shown as on the file.",3,VERIFIED,,Yes
+Number of Borrowers,LoanApplication.NumberOfBorrowers,number,Count.,1,VERIFIED,,Yes
+Occupancy,LoanApplication.Occupancy,code,"Appendix D: 1 = owner occupied, 2 = second home, 3 = investment. Other values are read as missing.",1,VERIFIED,,Yes
+Orign Co-Borrower 2 FICO Score,CreditReport.CoBorrower3Score,number,Blank if none.,,VERIFIED,,Yes
+Orign Co-Borrower FICO Score,CreditReport.CoBorrowerScore,number,Blank if none.,,VERIFIED,,Yes
+Orign Combined FICO Score,CreditReport.BorrowerQualifyingScore,number,Loan qualifying (combined) score. 0 or blank = not captured.,740,INFERRED,,Yes
+Orign Combined LTV,(grouping / comparison only),ratio,"Combined LTV as recorded on the file (fraction, 0.80 = 80%). Used only to compare with the recomputed HCLTV.",0.667,,,Yes
+Orign Date,"Note.NoteDate, CreditReport.MonthsSinceBankruptcy",date,Origination date. Treated as the note date (INFERRED).,2026-09-15,INFERRED,,Yes
+Orign FICO Date,CreditReport.ReportDate,date,Score date. Treated as the credit report date (INFERRED).,2026-08-20,INFERRED,,Yes
+Orign Loan Prin Bal,"Note.OriginalBalance, Appraisal.HCLTV",number,"Original principal balance, USD.",100000,VERIFIED,,Yes
+Orign Maturity Term,Note.TermMonths,number,Term in months.,240,VERIFIED,,Yes
+Orign Mortgage Rate,Note.InterestRate,ratio,Note rate as a fraction (0.0875 = 8.75%).,0.0875,VERIFIED,,Yes
+Orign Primary Borrower FICO Score,CreditReport.CoBorrower4Score,number,Primary borrower's own score.,745,INFERRED,,Yes
+Orign Property Val,Appraisal.HCLTV,number,"Property value, USD.",450000,INFERRED,,Yes
+Orign Property Val Date,Appraisal.EffectiveDate,date,Valuation effective date (INFERRED).,2026-08-25,INFERRED,,Yes
+Orign Property Val Type,Appraisal.ValuationType,code,"Appendix E: 3 = full appraisal family, 5 = exterior only, 7 = AVM, 9 = desk review, 17 = waiver, 18 = hybrid; 99 = missing.",3,VERIFIED,,Yes
+Primary Borrower Residency Status,"LoanApplication.CitizenshipStatus, LoanApplication.ForeignNationalFlag",code,"Appendix R: 1 = US citizen, 2 = permanent non-US citizen, 3 = non-permanent non-US citizen, 4 = foreign national.",1,VERIFIED,,Yes
+Property State,Appraisal.PropertyState,text,Two-letter state.,OH,VERIFIED,,Yes
+Property Type,Appraisal.PropertyType,code,"Appendix C: 1 = single family detached, 7 = PUD, 3 = condo low rise, 4 = condo high rise, 13/14/15 = two/three/four family, 12 = one-family attached.",1,VERIFIED,,Yes
+Seller Name,(grouping / comparison only),text,Seller on the file. Used only to mark loans sold by the guideline's own lender.,Sample Seller A,,,Yes
+Senior Loan Prin Bal,Appraisal.HCLTV,number,"Balance of the senior lien on a second lien, USD.",200000,INFERRED,,Yes
+Shared Appreciation Flag,Note.SharedAppreciationFlag,flag,0 / 1.,0,VERIFIED,,Yes
+TILA Status at Orign,QMDetermination.LoanDesignation,code,"Appendix U: 1 and 5 = QM safe harbor APOR; 4 and 6 = QM higher priced APOR; 7 = Non-QM lender documented; 2, 3, 8, 9 other.",1,INFERRED,,Yes
+Units,Appraisal.Units,number,Number of units.,1,VERIFIED,,Yes

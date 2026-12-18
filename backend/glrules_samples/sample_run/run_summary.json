@@ -1,0 +1,1452 @@
+{
+ "generated": "2026-12-17T15:04:41",
+ "guideline": {
+  "id": "AMS",
+  "short": "AmeriSave HELOAN Platinum v2.8",
+  "name": "AmeriSave Platinum HELOC & HELOAN",
+  "file": "AmeriSave Platinum HELOC and HELOAN v2.8 10.06.2026.pdf",
+  "path": "LM Guidelines & fields/Deal & Guide docs (AmeriSave deal, v2.8)",
+  "lender": "AmeriSave Mortgage Corporation",
+  "version_label": "v2.8 (10.06.2026)",
+  "effective": "2026-10-06 (v2.8; change impact: lock date on or after 10-06-2026)",
+  "pages": 8,
+  "lien": "HELOAN (closed-end second) rules are tested; HELOC and 1st-lien HELOC are in the guide but outside this rule set",
+  "supplement": "Defers to FNMA where silent (credit, liabilities, condo warrantability, trusts, vesting). FNMA rules are NOT encoded.",
+  "confidentiality": "Footer: 'Proprietary and Confidential Trade Secret. For Internal Use Only.' Verbatim quotes are kept short and used only for traceability."
+ },
+ "source_file": "Sample_Loan_Tape_MASKED.xlsx",
+ "loans": 16,
+ "rules_total": 59,
+ "rules_executable": 36,
+ "groups": {
+  "A": {
+   "name": "A. 2nd lien, HELOAN standalone (another lender's guide)",
+   "loans": 14,
+   "any_fail": 8,
+   "any_review": 1,
+   "clean": 5,
+   "data_missing_checks": 30
+  },
+  "B": {
+   "name": "B. 2nd lien, other CES / HELOC guide",
+   "loans": 1,
+   "any_fail": 0,
+   "any_review": 0,
+   "clean": 1,
+   "data_missing_checks": 2
+  },
+  "C": {
+   "name": "C. 1st lien or lien unknown (outside AMS product scope)",
+   "loans": 1,
+   "any_fail": 1,
+   "any_review": 0,
+   "clean": 0,
+   "data_missing_checks": 2
+  }
+ },
+ "rules": [
+  {
+   "rule_id": "AMS-001",
+   "title": "Must be a 2nd lien",
+   "category": "Product",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-002",
+   "title": "Closed-end only: no draw feature",
+   "category": "Product",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-003",
+   "title": "Fixed rate only",
+   "category": "Product",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-004",
+   "title": "Term 15, 20 or 30 years (120 to 360 months)",
+   "category": "Product",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-005",
+   "title": "Minimum loan amount by state ($25,000; NC $50,000; MN $100,000)",
+   "category": "Product",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-006",
+   "title": "Maximum loan amount $500,000",
+   "category": "Product",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-007",
+   "title": "Maximum back-end DTI 50%",
+   "category": "Capacity",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 2,
+    "REVIEW": 0,
+    "DATA_MISSING": 1,
+    "PASS": 13,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 1,
+   "filled_by_review": 1
+  },
+  {
+   "rule_id": "AMS-008",
+   "title": "Score and CLTV matrix: owner-occupied and second home (v2.8: 720/90%, 680/85%)",
+   "category": "Credit/Collateral",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 2,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 13,
+    "NOT_APPLICABLE": 1
+   },
+   "initial": {
+    "FAIL": 2,
+    "REVIEW": 0,
+    "DATA_MISSING": 1,
+    "PASS": 12,
+    "NOT_APPLICABLE": 1
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 1
+  },
+  {
+   "rule_id": "AMS-009",
+   "title": "Score and CLTV matrix: investment (v2.8: 720/75%, 680/70%)",
+   "category": "Credit/Collateral",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 1,
+    "NOT_APPLICABLE": 15
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 1,
+    "NOT_APPLICABLE": 15
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-010",
+   "title": "Second home: 2-4 units ineligible",
+   "category": "Collateral",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-011",
+   "title": "Investment 2-4 units eligible (v2.8: conflict resolved)",
+   "category": "Collateral",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 1,
+    "NOT_APPLICABLE": 15
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 1,
+    "NOT_APPLICABLE": 15
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-012",
+   "title": "Eligible property types",
+   "category": "Collateral",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-013",
+   "title": "Ineligible states NY, TX, TN, NJ (NJ added in v2.8)",
+   "category": "Eligibility",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-014",
+   "title": "Colorado: note rate must not exceed 12%",
+   "category": "Eligibility",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-015",
+   "title": "Occupancy must be owner, second home or investor",
+   "category": "Eligibility",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-016",
+   "title": "Credit report no older than 120 days at note date",
+   "category": "Documentation",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-017",
+   "title": "Qualifying score must be the lowest representative score",
+   "category": "Credit",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-018",
+   "title": "Bankruptcy seasoning (AUS absent)",
+   "category": "Credit",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-019",
+   "title": "Foreclosure seasoning 7 years (AUS absent)",
+   "category": "Credit",
+   "executable": true,
+   "mapping": "NONE",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-020",
+   "title": "Mortgage history 0x30x6 and 1x30x24 (AUS absent)",
+   "category": "Credit",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Mortgage payment history is not on the tape."
+  },
+  {
+   "rule_id": "AMS-021",
+   "title": "Judgments, collections, charge-offs and tax liens paid (AUS absent)",
+   "category": "Credit",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Collection and charge-off balances are not on the tape."
+  },
+  {
+   "rule_id": "AMS-022",
+   "title": "Deed-in-lieu, short sale, mortgage charge-off 4 years; modification/forbearance 6 months",
+   "category": "Credit",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "These events are not on the tape (Modification Flag on the tape describes the subject loan, not the borrower's history)."
+  },
+  {
+   "rule_id": "AMS-023",
+   "title": "Two-year employment history (AUS absent)",
+   "category": "Documentation",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-024",
+   "title": "VVOE or paystub within 10 business days of close; rental needs 1 year of returns",
+   "category": "Documentation",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "VVOE dates and income-source detail are not on the tape."
+  },
+  {
+   "rule_id": "AMS-025",
+   "title": "Foreign nationals ineligible",
+   "category": "Eligibility",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-026",
+   "title": "No LLC, corporation or partnership borrowers",
+   "category": "Eligibility",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 1,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-027",
+   "title": "Lawsuit, diplomatic immunity, income not continuing 3 years",
+   "category": "Eligibility",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Not on the tape."
+  },
+  {
+   "rule_id": "AMS-028",
+   "title": "Evidence of lawful residency for non-citizens",
+   "category": "Documentation",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Residency documents are not on the tape. The tape identifies 5 non-citizen primary borrowers for file review."
+  },
+  {
+   "rule_id": "AMS-029",
+   "title": "Valuation by amount and CLTV (v2.8 table and text)",
+   "category": "Collateral",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-030",
+   "title": "AVM / exterior valuation age: NOT FOUND in v2.8",
+   "category": "Collateral",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Rule not found in v2.8; kept registry-only for the diff."
+  },
+  {
+   "rule_id": "AMS-031",
+   "title": "Full appraisal within 4 months of note (recert to 12 months)",
+   "category": "Collateral",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 1,
+    "DATA_MISSING": 1,
+    "PASS": 14,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 1,
+    "DATA_MISSING": 1,
+    "PASS": 14,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-032",
+   "title": "Full appraisal no more than 6 months before note",
+   "category": "Collateral",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 1,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 1,
+    "PASS": 15,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-033",
+   "title": "AVM FSD 0.15 or less (v2.8: confidence test removed)",
+   "category": "Collateral",
+   "executable": true,
+   "mapping": "NONE",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-034",
+   "title": "AVM needs a PCI report and an RA-approved provider",
+   "category": "Collateral",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "PCI is not on the tape. AVM Vendor is on the tape but the guide gives no approved-provider list."
+  },
+  {
+   "rule_id": "AMS-035",
+   "title": "HPML appraisal requirements",
+   "category": "Collateral",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-036",
+   "title": "Post-disaster inspection after a FEMA disaster",
+   "category": "Collateral",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "No FEMA disaster data on the tape; needs an external disaster-declaration lookup by property location."
+  },
+  {
+   "rule_id": "AMS-037",
+   "title": "QM must be Safe Harbor or Higher Priced; else Non-QM",
+   "category": "Compliance",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-038",
+   "title": "Non-QM only when APR exceeds QM threshold or interest-only",
+   "category": "Compliance",
+   "executable": true,
+   "mapping": "NONE",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-039",
+   "title": "High-cost loans ineligible",
+   "category": "Compliance",
+   "executable": true,
+   "mapping": "NONE",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 16,
+    "PASS": 0,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 16,
+    "PASS": 0,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-040",
+   "title": "No negative amortization",
+   "category": "Product",
+   "executable": true,
+   "mapping": "NONE",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 16,
+    "PASS": 0,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 16,
+    "PASS": 0,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-041",
+   "title": "No temporary buydown",
+   "category": "Product",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-042",
+   "title": "No balloon on the new 2nd",
+   "category": "Product",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-043",
+   "title": "No shared equity",
+   "category": "Product",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 16,
+    "NOT_APPLICABLE": 0
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-044",
+   "title": "Other ineligible transactions not on the tape",
+   "category": "Product",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Not on the tape."
+  },
+  {
+   "rule_id": "AMS-045",
+   "title": "Free-and-clear rate/term restriction: NOT FOUND in v2.8",
+   "category": "Eligibility",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Loan Purpose is code 3 on all loans and its meaning is not confirmed, so rate/term loans cannot be identified."
+  },
+  {
+   "rule_id": "AMS-046",
+   "title": "Ineligible property features",
+   "category": "Collateral",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "These attributes are not on the tape (the tape property-type list contains no ineligible types)."
+  },
+  {
+   "rule_id": "AMS-047",
+   "title": "Title product by lien and amount (v2.8)",
+   "category": "Documentation",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "The tape has the title insurer name only, not the title product."
+  },
+  {
+   "rule_id": "AMS-048",
+   "title": "Title dated no more than 60 days before note",
+   "category": "Documentation",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Title date is not on the tape."
+  },
+  {
+   "rule_id": "AMS-049",
+   "title": "Title conditions: all borrowers on title, no 3rd liens, no life estates, 6 months vesting",
+   "category": "Collateral",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Title details are not on the tape."
+  },
+  {
+   "rule_id": "AMS-050",
+   "title": "Replacement-cost dwelling coverage",
+   "category": "Collateral",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Hazard coverage is not on the tape."
+  },
+  {
+   "rule_id": "AMS-051",
+   "title": "Flood insurance in special flood hazard areas",
+   "category": "Collateral",
+   "executable": true,
+   "mapping": "INFERRED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-052",
+   "title": "No transferred 1st-mortgage appraisals",
+   "category": "Collateral",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Appraisal client / lender is not on the tape."
+  },
+  {
+   "rule_id": "AMS-053",
+   "title": "Oklahoma: note rate must not exceed 13% [NEW v2.8]",
+   "category": "Eligibility",
+   "executable": true,
+   "mapping": "VERIFIED",
+   "not_testable_reason": "",
+   "final": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "initial": {
+    "FAIL": 0,
+    "REVIEW": 0,
+    "DATA_MISSING": 0,
+    "PASS": 0,
+    "NOT_APPLICABLE": 16
+   },
+   "changed_by_review": 0,
+   "filled_by_review": 0
+  },
+  {
+   "rule_id": "AMS-054",
+   "title": "ITIN borrowers ineligible [NEW v2.8]",
+   "category": "Eligibility",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "ITIN status is not on the tape."
+  },
+  {
+   "rule_id": "AMS-055",
+   "title": "Self-employed: 2 years of returns and business existence within 120 days [NEW v2.8]",
+   "category": "Documentation",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Self-employment facts are not on the tape."
+  },
+  {
+   "rule_id": "AMS-056",
+   "title": "Contingent liabilities: 12 months of co-obligor statements [NEW v2.8]",
+   "category": "Capacity",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Not on the tape."
+  },
+  {
+   "rule_id": "AMS-057",
+   "title": "Multiple bankruptcy filings within 7 years need 5 years [NEW v2.8]",
+   "category": "Credit",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Filing count is not on the tape."
+  },
+  {
+   "rule_id": "AMS-058",
+   "title": "Power of attorney not allowed [NEW v2.8]",
+   "category": "Eligibility",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "Not on the tape."
+  },
+  {
+   "rule_id": "AMS-059",
+   "title": "First-lien PITIA cannot be excluded from DTI [NEW v2.8]",
+   "category": "Capacity",
+   "executable": false,
+   "mapping": "n/a",
+   "not_testable_reason": "DTI components are not on the tape; DTI total is tested in AMS-007."
+  }
+ ],
+ "mapping": [
+  {
+   "data_point": "Note.NoteDate",
+   "source_columns": [
+    "Orign Date"
+   ],
+   "status": "INFERRED",
+   "note": "Origination date treated as the note date"
+  },
+  {
+   "data_point": "Note.LienPosition",
+   "source_columns": [
+    "Lien Position"
+   ],
+   "status": "VERIFIED",
+   "note": "Appendix M; 99 = unknown -> missing"
+  },
+  {
+   "data_point": "Note.OriginalBalance",
+   "source_columns": [
+    "Orign Loan Prin Bal"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "HELOCAgreement.CreditLimit",
+   "source_columns": [
+    "HELOC Limit"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "HELOCAgreement.HELOCFlag",
+   "source_columns": [
+    "Is Heloc"
+   ],
+   "status": "VERIFIED",
+   "note": "Appendix 1 flag 0/1 -> No/Yes"
+  },
+  {
+   "data_point": "HELOCAgreement.DrawPeriodMonths",
+   "source_columns": [
+    "HELOC Orign Draw Term"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "Note.TermMonths",
+   "source_columns": [
+    "Orign Maturity Term"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "Note.AmortizationType",
+   "source_columns": [
+    "ARM Flag"
+   ],
+   "status": "VERIFIED",
+   "note": "Appendix N: ARM Flag 0 = Fixed -> amortization code 1 (fixed)"
+  },
+  {
+   "data_point": "Note.InterestRate",
+   "source_columns": [
+    "Orign Mortgage Rate"
+   ],
+   "status": "VERIFIED",
+   "note": "Fraction"
+  },
+  {
+   "data_point": "Note.BalloonFlag",
+   "source_columns": [
+    "Balloon Flag"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "Note.NegamFlag",
+   "source_columns": [],
+   "status": "NONE",
+   "note": "No negative-amortization field in the HITL file"
+  },
+  {
+   "data_point": "Note.InterestOnlyFlag",
+   "source_columns": [
+    "IO Flag at Orign"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "Note.BuydownActiveFlag",
+   "source_columns": [
+    "Buydown Flag"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "Note.SharedAppreciationFlag",
+   "source_columns": [
+    "Shared Appreciation Flag"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "QMDetermination.LoanDesignation",
+   "source_columns": [
+    "TILA Status at Orign"
+   ],
+   "status": "INFERRED",
+   "note": "Appendix U codes are VERIFIED; matching them to the guide's wording is INFERRED (1/5 -> Safe Harbor APOR, 4/6 -> Higher Priced, 7 -> Non-QM lender documented)"
+  },
+  {
+   "data_point": "QMDetermination.NonQMReason",
+   "source_columns": [],
+   "status": "NONE",
+   "note": "No field"
+  },
+  {
+   "data_point": "QMDetermination.HighCostFlag",
+   "source_columns": [],
+   "status": "NONE",
+   "note": "No high-cost (HOEPA) field in the HITL file"
+  },
+  {
+   "data_point": "LoanApplication.Occupancy",
+   "source_columns": [
+    "Occupancy"
+   ],
+   "status": "VERIFIED",
+   "note": "Appendix D: 1 owner-occupied, 2 second home, 3 investment"
+  },
+  {
+   "data_point": "LoanApplication.LoanPurpose",
+   "source_columns": [
+    "Loan Purpose"
+   ],
+   "status": "VERIFIED",
+   "note": "Appendix A"
+  },
+  {
+   "data_point": "LoanApplication.BackEndDTI",
+   "source_columns": [
+    "Back DTI at Orign"
+   ],
+   "status": "VERIFIED",
+   "note": "Fraction; 0 treated as not captured"
+  },
+  {
+   "data_point": "LoanApplication.NumberOfBorrowers",
+   "source_columns": [
+    "Number of Borrowers"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "LoanApplication.CitizenshipStatus",
+   "source_columns": [
+    "Primary Borrower Residency Status"
+   ],
+   "status": "INFERRED",
+   "note": "Appendix R; code 3 'Non-resident Alien' read as the guide's non-permanent resident alien"
+  },
+  {
+   "data_point": "LoanApplication.ForeignNationalFlag",
+   "source_columns": [
+    "Primary Borrower Residency Status"
+   ],
+   "status": "VERIFIED",
+   "note": "Appendix R code 4 = Foreign National"
+  },
+  {
+   "data_point": "LoanApplication.BorrowerType",
+   "source_columns": [
+    "Borrower Type"
+   ],
+   "status": "INFERRED",
+   "note": "Natural Person -> Individuals; Trust -> Individuals and as Trustee (trust type not on file); LLC / partnership kept as is"
+  },
+  {
+   "data_point": "LoanApplication.DocType",
+   "source_columns": [
+    "Doc Type"
+   ],
+   "status": "INFERRED",
+   "note": "Wording mapped to the guide's 2YR / 1YR / retirement doc types"
+  },
+  {
+   "data_point": "CreditReport.BorrowerQualifyingScore",
+   "source_columns": [
+    "Orign Combined FICO Score"
+   ],
+   "status": "INFERRED",
+   "note": "Combined (loan qualifying) score"
+  },
+  {
+   "data_point": "CreditReport.CoBorrowerScore",
+   "source_columns": [
+    "Orign Co-Borrower FICO Score"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "CreditReport.CoBorrower3Score",
+   "source_columns": [
+    "Orign Co-Borrower 2 FICO Score"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "CreditReport.CoBorrower4Score",
+   "source_columns": [
+    "Orign Primary Borrower FICO Score"
+   ],
+   "status": "INFERRED",
+   "note": "Primary borrower's own score, so the lowest-score check covers every borrower"
+  },
+  {
+   "data_point": "CreditReport.ReportDate",
+   "source_columns": [
+    "Orign FICO Date"
+   ],
+   "status": "INFERRED",
+   "note": "Score date treated as the credit report date"
+  },
+  {
+   "data_point": "CreditReport.MonthsSinceBankruptcy",
+   "source_columns": [
+    "BK Discharge Date",
+    "Orign Date"
+   ],
+   "status": "INFERRED",
+   "note": "Months from discharge to note"
+  },
+  {
+   "data_point": "CreditReport.MonthsSinceForeclosure",
+   "source_columns": [],
+   "status": "NONE",
+   "note": "FC Sale Date is servicing data for the loan itself (stage 1 finding), not a borrower foreclosure"
+  },
+  {
+   "data_point": "AUSFindings.System",
+   "source_columns": [
+    "AUS Underwrite Flag"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "AUSFindings.Recommendation",
+   "source_columns": [
+    "AUS Underwrite Flag"
+   ],
+   "status": "INFERRED",
+   "note": "File shows only that an AUS was used, not its finding; AUS used is read as an approve/eligible finding"
+  },
+  {
+   "data_point": "Appraisal.ValuationType",
+   "source_columns": [
+    "Orign Property Val Type"
+   ],
+   "status": "VERIFIED",
+   "note": "Appendix E: 3 = full URAR family (1004/1025/1073), 5 = 2055 exterior, 7 = AVM; 99 = missing"
+  },
+  {
+   "data_point": "Appraisal.EffectiveDate",
+   "source_columns": [
+    "Orign Property Val Date"
+   ],
+   "status": "INFERRED",
+   "note": "Treated as the valuation effective date"
+  },
+  {
+   "data_point": "Appraisal.AVMConfidence",
+   "source_columns": [],
+   "status": "NONE",
+   "note": "No AVM confidence field"
+  },
+  {
+   "data_point": "Appraisal.AVMFSD",
+   "source_columns": [],
+   "status": "NONE",
+   "note": "No FSD field"
+  },
+  {
+   "data_point": "Appraisal.PropertyType",
+   "source_columns": [
+    "Property Type"
+   ],
+   "status": "VERIFIED",
+   "note": "Appendix C: 1 SFD, 7 PUD, 3 condo low rise, 4 condo high rise, 13/14/15 two/three/four family, 12 one-family attached"
+  },
+  {
+   "data_point": "Appraisal.Units",
+   "source_columns": [
+    "Units"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "Appraisal.PropertyState",
+   "source_columns": [
+    "Property State"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "Appraisal.HCLTV",
+   "source_columns": [
+    "Orign Loan Prin Bal",
+    "HELOC Limit",
+    "Is Heloc",
+    "Senior Loan Prin Bal",
+    "Junior Loan Prin Bal at Orign",
+    "Orign Property Val"
+   ],
+   "status": "INFERRED",
+   "note": "Recomputed: (loan amount, or HELOC line, + senior lien balance on a 2nd, or + junior balance on a 1st) / value. Compared with the file's Orign Combined LTV in the report"
+  },
+  {
+   "data_point": "TitleReport.SeniorLienOriginationDate",
+   "source_columns": [],
+   "status": "NONE",
+   "note": "No field"
+  },
+  {
+   "data_point": "FloodDocuments.Zone",
+   "source_columns": [
+    "Flood Zone Designation"
+   ],
+   "status": "VERIFIED",
+   "note": ""
+  },
+  {
+   "data_point": "FloodDocuments.CoverageIndicator",
+   "source_columns": [
+    "Flood Coverage Amount"
+   ],
+   "status": "INFERRED",
+   "note": "Coverage amount > 0 read as coverage in place"
+  }
+ ],
+ "pii": "Built from a PII-masked file only. No loan identifiers, tokens or per-loan values in this summary."
+}

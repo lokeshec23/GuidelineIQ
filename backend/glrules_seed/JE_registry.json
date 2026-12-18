@@ -1,0 +1,2730 @@
+{
+ "schema_version": "glr-0.1",
+ "guideline": {
+  "id": "JE",
+  "short": "Jumbo Express",
+  "name": "loanDepot jumboAdvantage EXPRESS Lending Guidelines",
+  "file": "LoanDepot Jumbo Advantage Express Lending Guidelines 02.13.2023.pdf",
+  "path": "JPM/First Lien FLOW/Guidelines/",
+  "lender": "loanDepot.com, LLC",
+  "version_label": "LDR V2 1.17.23",
+  "effective": "2023-01-17 (page footer LDR V2 1.17.23; file name 02.13.2023)",
+  "pages": 6,
+  "lien": "First lien jumbo, retail: fixed 15/30-year and 7/6, 10/6 ARMs; interest-only ARMs suspended 10/18/2022",
+  "scope_sentence": "That guide covers first-lien jumbo loans only: purchase, rate/term and cash-out refinance, with a score and CLTV matrix by occupancy and loan amount, and a 45% DTI cap.",
+  "supplement": "Defers to the JA Lending Guide and the Fannie Mae Selling Guide where silent. Neither is encoded.",
+  "confidentiality": "Footer: 'intended for the sole and exclusive use of the business entities to which it was distributed'. Quotes are kept short and used only for traceability."
+ },
+ "documents": [],
+ "data_elements": [
+  {
+   "id": "AUSFindings.Recommendation",
+   "document": "AUSFindings",
+   "name": "Recommendation",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Appraisal.AppraisalCount",
+   "document": "Appraisal",
+   "name": "AppraisalCount",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Appraisal.CLTV",
+   "document": "Appraisal",
+   "name": "CLTV",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Appraisal.UnitCount",
+   "document": "Appraisal",
+   "name": "UnitCount",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "AssetStatements.LiquidReserves",
+   "document": "AssetStatements",
+   "name": "LiquidReserves",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "AssetStatements.ReserveMonths",
+   "document": "AssetStatements",
+   "name": "ReserveMonths",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "ClosingDisclosure.CashOutAmount",
+   "document": "ClosingDisclosure",
+   "name": "CashOutAmount",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "CreditReport.BankruptcyDischargeDate",
+   "document": "CreditReport",
+   "name": "BankruptcyDischargeDate",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "CreditReport.RepresentativeScore",
+   "document": "CreditReport",
+   "name": "RepresentativeScore",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Loan.LienPosition",
+   "document": "Loan",
+   "name": "LienPosition",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "LoanApplication.ApplicationDate",
+   "document": "LoanApplication",
+   "name": "ApplicationDate",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "LoanApplication.BackEndDTI",
+   "document": "LoanApplication",
+   "name": "BackEndDTI",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "LoanApplication.BorrowerType",
+   "document": "LoanApplication",
+   "name": "BorrowerType",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "LoanApplication.ForeignNationalFlag",
+   "document": "LoanApplication",
+   "name": "ForeignNationalFlag",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "LoanApplication.LoanPurpose",
+   "document": "LoanApplication",
+   "name": "LoanPurpose",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "LoanApplication.OccupancyType",
+   "document": "LoanApplication",
+   "name": "OccupancyType",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "LoanApplication.ResidencyStatus",
+   "document": "LoanApplication",
+   "name": "ResidencyStatus",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Note.BuydownActiveFlag",
+   "document": "Note",
+   "name": "BuydownActiveFlag",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Note.InterestOnlyFlag",
+   "document": "Note",
+   "name": "InterestOnlyFlag",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Note.JuniorLienBalance",
+   "document": "Note",
+   "name": "JuniorLienBalance",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Note.LienPosition",
+   "document": "Note",
+   "name": "LienPosition",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Note.OriginalBalance",
+   "document": "Note",
+   "name": "OriginalBalance",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "Note.TermMonths",
+   "document": "Note",
+   "name": "TermMonths",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  },
+  {
+   "id": "VerificationOfMortgage.Lates",
+   "document": "VerificationOfMortgage",
+   "name": "Lates",
+   "type": null,
+   "unit": null,
+   "source_field": null,
+   "mapping_status": "UNKNOWN",
+   "not_captured_codes": [],
+   "note": "Derived or not declared in the POC registry"
+  }
+ ],
+ "rules": [
+  {
+   "id": "JE-001",
+   "section": "Notes",
+   "pages": [
+    2
+   ],
+   "category": "Product",
+   "title": "Must be in first lien position",
+   "human_readable": "The new loanDepot mortgage must always be in first lien position.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.LienPosition"
+   ],
+   "threshold": "Lien position = 1",
+   "source_quotes": [
+    "The new loanDepot mortgage must always be in first lien position"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 1
+     }
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Loan.LienPosition == 1",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-002",
+   "section": "Underwriting",
+   "pages": [
+    3
+   ],
+   "category": "Capacity",
+   "title": "Maximum DTI 45%",
+   "human_readable": "Back-end DTI must not exceed 45%.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.BackEndDTI"
+   ],
+   "threshold": "DTI <= 45%",
+   "source_quotes": [
+    "DTI 45%"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "nz",
+      "args": [
+       {
+        "dp": "LoanApplication.BackEndDTI"
+       }
+      ]
+     },
+     "r": {
+      "const": 0.45
+     }
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "nz(LoanApplication.BackEndDTI) <= 0.45",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-003",
+   "section": "Matrix, page 1",
+   "pages": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "category": "Credit/Collateral",
+   "title": "Score, CLTV and loan amount matrix (fixed rate)",
+   "human_readable": "For the loan's occupancy, units and purpose, some matrix row must allow the loan amount, the credit score and the CLTV together. Example: primary residence, 1 unit, purchase or rate/term, up to $2,000,000: score 680+ allows 89.99%, score 660 allows 80%.",
+   "applies_to": "All loans (fixed rate)",
+   "check_in": [
+    "LoanApplication.OccupancyType",
+    "Appraisal.UnitCount",
+    "LoanApplication.LoanPurpose",
+    "Note.OriginalBalance",
+    "CreditReport.RepresentativeScore",
+    "Appraisal.CLTV"
+   ],
+   "threshold": "See matrix; fails when no row allows the combination",
+   "source_quotes": [
+    "Primary Residence",
+    "Purchase and Rate/Term Refinance",
+    "Cash-Out Refinance",
+    "680 720 89.99% 89.99%"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": "The matrix is a merged-cell table. Row alignment was read from the page image, and the investment cash-out rows (page 2) from the extracted text only. Fixed-rate columns are used for every loan. Confirm against the guide.",
+   "machine": {
+    "scope": null,
+    "test": {
+     "any": [
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 1000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8999
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8999
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 660
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2500000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 720
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 3000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 740
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          2,
+          3,
+          4
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8499
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          2,
+          3,
+          4
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 660
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.75
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          2,
+          3,
+          4
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2500000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 720
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.75
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          2,
+          3,
+          4
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 3000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 740
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.75
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 3000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 740
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          2
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8999
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          2
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 660
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          2
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2500000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 720
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          2
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 3000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 740
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          2
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 700
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.75
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          2
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 3000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 740
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.75
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 1500000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.8
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 660
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.7
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          1,
+          2
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2500000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 720
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.75
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 1000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.75
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 720
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.75
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.OccupancyType"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "Appraisal.UnitCount"
+         },
+         "r": [
+          1
+         ]
+        },
+        {
+         "op": "in",
+         "l": {
+          "dp": "LoanApplication.LoanPurpose"
+         },
+         "r": [
+          3
+         ]
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Note.OriginalBalance"
+         },
+         "r": {
+          "const": 2000000
+         }
+        },
+        {
+         "op": ">=",
+         "l": {
+          "dp": "CreditReport.RepresentativeScore"
+         },
+         "r": {
+          "const": 680
+         }
+        },
+        {
+         "op": "<=",
+         "l": {
+          "dp": "Appraisal.CLTV"
+         },
+         "r": {
+          "const": 0.7
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "((LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 1000000 AND CreditReport.RepresentativeScore >= 680 AND Appraisal.CLTV <= 0.8999) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 680 AND Appraisal.CLTV <= 0.8999) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 660 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2500000 AND CreditReport.RepresentativeScore >= 720 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 3000000 AND CreditReport.RepresentativeScore >= 740 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [2, 3, 4] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 680 AND Appraisal.CLTV <= 0.8499) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [2, 3, 4] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 660 AND Appraisal.CLTV <= 0.75) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [2, 3, 4] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2500000 AND CreditReport.RepresentativeScore >= 720 AND Appraisal.CLTV <= 0.75) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [2, 3, 4] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 3000000 AND CreditReport.RepresentativeScore >= 740 AND Appraisal.CLTV <= 0.75) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [3] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 680 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [1] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [3] AND Note.OriginalBalance <= 3000000 AND CreditReport.RepresentativeScore >= 740 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [2] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 680 AND Appraisal.CLTV <= 0.8999) OR (LoanApplication.OccupancyType in [2] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 660 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [2] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2500000 AND CreditReport.RepresentativeScore >= 720 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [2] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 3000000 AND CreditReport.RepresentativeScore >= 740 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [2] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [3] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 700 AND Appraisal.CLTV <= 0.75) OR (LoanApplication.OccupancyType in [2] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [3] AND Note.OriginalBalance <= 3000000 AND CreditReport.RepresentativeScore >= 740 AND Appraisal.CLTV <= 0.75) OR (LoanApplication.OccupancyType in [3] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 1500000 AND CreditReport.RepresentativeScore >= 680 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [3] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 680 AND Appraisal.CLTV <= 0.8) OR (LoanApplication.OccupancyType in [3] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 660 AND Appraisal.CLTV <= 0.7) OR (LoanApplication.OccupancyType in [3] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [1, 2] AND Note.OriginalBalance <= 2500000 AND CreditReport.RepresentativeScore >= 720 AND Appraisal.CLTV <= 0.75) OR (LoanApplication.OccupancyType in [3] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [3] AND Note.OriginalBalance <= 1000000 AND CreditReport.RepresentativeScore >= 680 AND Appraisal.CLTV <= 0.75) OR (LoanApplication.OccupancyType in [3] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [3] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 720 AND Appraisal.CLTV <= 0.75) OR (LoanApplication.OccupancyType in [3] AND Appraisal.UnitCount in [1] AND LoanApplication.LoanPurpose in [3] AND Note.OriginalBalance <= 2000000 AND CreditReport.RepresentativeScore >= 680 AND Appraisal.CLTV <= 0.7))",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-004",
+   "section": "Maximum Cash-Out",
+   "pages": [
+    4
+   ],
+   "category": "Product",
+   "title": "Maximum cash-out: $500,000 primary, $400,000 second home and investment",
+   "human_readable": "Cash-out must not exceed $500,000 on a primary residence or $400,000 on a second home or investment property.",
+   "applies_to": "All loans",
+   "check_in": [
+    "ClosingDisclosure.CashOutAmount",
+    "LoanApplication.OccupancyType"
+   ],
+   "threshold": "Cash-out <= $500,000 (primary) / $400,000 (second home, investment)",
+   "source_quotes": [
+    "$500,000 $400,000 $400,000"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "all": [
+      {
+       "if": {
+        "op": "==",
+        "l": {
+         "dp": "LoanApplication.OccupancyType"
+        },
+        "r": {
+         "const": 1
+        }
+       },
+       "then": {
+        "op": "<=",
+        "l": {
+         "dp": "ClosingDisclosure.CashOutAmount"
+        },
+        "r": {
+         "const": 500000
+        }
+       }
+      },
+      {
+       "if": {
+        "op": "in",
+        "l": {
+         "dp": "LoanApplication.OccupancyType"
+        },
+        "r": [
+         2,
+         3
+        ]
+       },
+       "then": {
+        "op": "<=",
+        "l": {
+         "dp": "ClosingDisclosure.CashOutAmount"
+        },
+        "r": {
+         "const": 400000
+        }
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "(IF LoanApplication.OccupancyType == 1 THEN ClosingDisclosure.CashOutAmount <= 500000 AND IF LoanApplication.OccupancyType in [2, 3] THEN ClosingDisclosure.CashOutAmount <= 400000)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-005",
+   "section": "Terms and plans, page 6",
+   "pages": [
+    6,
+    6
+   ],
+   "category": "Product",
+   "title": "Fixed terms 15 or 30 years",
+   "human_readable": "Eligible fixed terms are fully amortizing 15 and 30 years.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.TermMonths"
+   ],
+   "threshold": "Term = 180 or 360 months",
+   "source_quotes": [
+    "Jumbo Advantage Fixed 15 Year",
+    "Jumbo Advantage Fixed 30 Year"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "in",
+     "l": {
+      "dp": "Note.TermMonths"
+     },
+     "r": [
+      180,
+      360
+     ]
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Note.TermMonths in [180, 360]",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-006",
+   "section": "Interest-only ARMs, page 2",
+   "pages": [
+    2
+   ],
+   "category": "Product",
+   "title": "Interest-only ARMs suspended",
+   "human_readable": "Interest-only ARMs are suspended, so an interest-only loan is not eligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.InterestOnlyFlag"
+   ],
+   "threshold": "Interest-only flag = 0",
+   "source_quotes": [
+    "PROGRAM SUSPENDED EFFECTIVE 10/18/2022"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "Note.InterestOnlyFlag"
+     },
+     "r": {
+      "const": 0
+     }
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "Note.InterestOnlyFlag == 0",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-007",
+   "section": "Temporary Buydowns, page 2",
+   "pages": [
+    2,
+    2
+   ],
+   "category": "Product",
+   "title": "Temporary buydown: primary or second home, no cash-out",
+   "human_readable": "A temporary buydown is allowed only on a primary residence or second home and not on a cash-out refinance.",
+   "applies_to": "Loans with a buydown",
+   "check_in": [
+    "Note.BuydownActiveFlag",
+    "LoanApplication.OccupancyType",
+    "LoanApplication.LoanPurpose"
+   ],
+   "threshold": "Occupancy 1 or 2 and purpose not cash-out",
+   "source_quotes": [
+    "Primary Residence and Second Home only",
+    "Cash-Out Refinance not permitted"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Note.BuydownActiveFlag"
+     },
+     "r": {
+      "const": "Yes"
+     }
+    },
+    "test": {
+     "all": [
+      {
+       "op": "in",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": [
+        1,
+        2
+       ]
+      },
+      {
+       "op": "!=",
+       "l": {
+        "dp": "LoanApplication.LoanPurpose"
+       },
+       "r": {
+        "const": 3
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "Note.BuydownActiveFlag == \"Yes\"",
+    "test": "(LoanApplication.OccupancyType in [1, 2] AND LoanApplication.LoanPurpose != 3)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-008",
+   "section": "Subordinate financing, page 2",
+   "pages": [
+    2
+   ],
+   "category": "Collateral",
+   "title": "No subordinate financing when LTV is above 80%",
+   "human_readable": "Subordinate financing is ineligible on loans with LTV above 80%.",
+   "applies_to": "Loans with CLTV above 80%",
+   "check_in": [
+    "Note.JuniorLienBalance",
+    "Appraisal.CLTV"
+   ],
+   "threshold": "Junior lien balance = 0 when CLTV > 80%",
+   "source_quotes": [
+    "Subordinate financing ineligible"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": "The footnote sits under 'LTV > 80%' in a multi-column footnote block. Applying it only above 80% is a reading of the layout.",
+   "machine": {
+    "scope": {
+     "op": ">",
+     "l": {
+      "dp": "Appraisal.CLTV"
+     },
+     "r": {
+      "const": 0.8
+     }
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "fn": "zero_if_none",
+      "args": [
+       {
+        "dp": "Note.JuniorLienBalance"
+       }
+      ]
+     },
+     "r": {
+      "const": 0
+     }
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "Appraisal.CLTV > 0.8",
+    "test": "zero_if_none(Note.JuniorLienBalance) == 0",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-009",
+   "section": "Borrower Eligibility, page 4",
+   "pages": [
+    4
+   ],
+   "category": "Borrower",
+   "title": "Foreign nationals are ineligible",
+   "human_readable": "Foreign nationals are not eligible borrowers.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.ForeignNationalFlag"
+   ],
+   "threshold": "Foreign national flag = 0",
+   "source_quotes": [
+    "Foreign National"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "LoanApplication.ForeignNationalFlag"
+     },
+     "r": {
+      "const": 0
+     }
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "LoanApplication.ForeignNationalFlag == 0",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-010",
+   "section": "Borrower Eligibility, page 4",
+   "pages": [
+    4
+   ],
+   "category": "Borrower",
+   "title": "Vesting in a corporation, partnership or LLC is ineligible",
+   "human_readable": "Vesting held in corporations, partnerships, limited partnerships or LLCs is ineligible. Individuals and living (inter vivos) trusts are eligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.BorrowerType"
+   ],
+   "threshold": "Borrower type = Natural Person or Trust",
+   "source_quotes": [
+    "Vesting held in Corporations, Partnerships, Limited"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": "The file's 'Trust' type does not say whether it is a living trust, and 'Partnership or Trust' is ambiguous. That value is treated as ineligible.",
+   "machine": {
+    "scope": null,
+    "test": {
+     "op": "in",
+     "l": {
+      "dp": "LoanApplication.BorrowerType"
+     },
+     "r": [
+      "Natural Person",
+      "Trust"
+     ]
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "LoanApplication.BorrowerType in [\"Natural Person\", \"Trust\"]",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-011",
+   "section": "Borrower Eligibility, page 4",
+   "pages": [
+    4
+   ],
+   "category": "Borrower",
+   "title": "Non-permanent resident aliens: primary residence, 1 unit only",
+   "human_readable": "A non-permanent resident alien is eligible only on a 1-unit primary residence.",
+   "applies_to": "Non-permanent resident aliens",
+   "check_in": [
+    "LoanApplication.ResidencyStatus",
+    "LoanApplication.OccupancyType",
+    "Appraisal.UnitCount"
+   ],
+   "threshold": "Occupancy 1 and units 1",
+   "source_quotes": [
+    "Primary Residence 1-Unit only"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "LoanApplication.ResidencyStatus"
+     },
+     "r": {
+      "const": 3
+     }
+    },
+    "test": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": {
+        "const": 1
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Appraisal.UnitCount"
+       },
+       "r": {
+        "const": 1
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "LoanApplication.ResidencyStatus == 3",
+    "test": "(LoanApplication.OccupancyType == 1 AND Appraisal.UnitCount == 1)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-012",
+   "section": "Property Types, page 4",
+   "pages": [
+    4
+   ],
+   "category": "Collateral",
+   "title": "2-4 units for a primary residence only",
+   "human_readable": "Properties of 2 to 4 units are eligible only as a primary residence.",
+   "applies_to": "Properties with 2 or more units",
+   "check_in": [
+    "Appraisal.UnitCount",
+    "LoanApplication.OccupancyType"
+   ],
+   "threshold": "Occupancy = 1",
+   "source_quotes": [
+    "2-4 units for Primary Residence only"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": ">=",
+     "l": {
+      "dp": "Appraisal.UnitCount"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "LoanApplication.OccupancyType"
+     },
+     "r": {
+      "const": 1
+     }
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "Appraisal.UnitCount >= 2",
+    "test": "LoanApplication.OccupancyType == 1",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-013",
+   "section": "Credit, page 4",
+   "pages": [
+    4
+   ],
+   "category": "Credit",
+   "title": "Bankruptcy seasoning: 7 years",
+   "human_readable": "A bankruptcy needs 7 years from the discharge or dismissal date to the application date.",
+   "applies_to": "Loans with a bankruptcy discharge date",
+   "check_in": [
+    "CreditReport.BankruptcyDischargeDate",
+    "LoanApplication.ApplicationDate"
+   ],
+   "threshold": ">= 84 months",
+   "source_quotes": [
+    "7 years from discharge or dismissal date"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "populated",
+     "l": {
+      "dp": "CreditReport.BankruptcyDischargeDate"
+     },
+     "r": null
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "fn": "months_between",
+      "args": [
+       {
+        "dp": "CreditReport.BankruptcyDischargeDate"
+       },
+       {
+        "dp": "LoanApplication.ApplicationDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 84
+     }
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "CreditReport.BankruptcyDischargeDate is populated",
+    "test": "months_between(CreditReport.BankruptcyDischargeDate, LoanApplication.ApplicationDate) >= 84",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-014",
+   "section": "Reserves, page 3",
+   "pages": [
+    3,
+    3,
+    3
+   ],
+   "category": "Capacity",
+   "title": "Reserves: 6, 12 or 18 months PITIA by loan amount",
+   "human_readable": "Primary residence 1 unit up to $1,000,000 needs 6 months; up to $2,000,000 needs 12 months; up to $3,000,000 needs 18 months. 2-4 units, second homes and investment need 12 months up to $2,000,000 and 18 months up to $3,000,000.",
+   "applies_to": "All loans",
+   "check_in": [
+    "AssetStatements.LiquidReserves",
+    "Note.OriginalBalance",
+    "LoanApplication.OccupancyType",
+    "Appraisal.UnitCount"
+   ],
+   "threshold": "6 / 12 / 18 months by amount and occupancy",
+   "source_quotes": [
+    "6 Months PITIA",
+    "12 Months PITIA",
+    "18 Months PITIA"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": "The file's reserves field is read as months (as in the earlier A&D rules); a few values look like dollars and are treated as not captured. Months of PITIA is not confirmed.",
+   "machine": {
+    "scope": null,
+    "test": {
+     "all": [
+      {
+       "if": {
+        "all": [
+         {
+          "op": "==",
+          "l": {
+           "dp": "LoanApplication.OccupancyType"
+          },
+          "r": {
+           "const": 1
+          }
+         },
+         {
+          "op": "==",
+          "l": {
+           "dp": "Appraisal.UnitCount"
+          },
+          "r": {
+           "const": 1
+          }
+         },
+         {
+          "op": "<=",
+          "l": {
+           "dp": "Note.OriginalBalance"
+          },
+          "r": {
+           "const": 1000000
+          }
+         }
+        ]
+       },
+       "then": {
+        "op": ">=",
+        "l": {
+         "dp": "AssetStatements.ReserveMonths"
+        },
+        "r": {
+         "const": 6
+        }
+       }
+      },
+      {
+       "if": {
+        "any": [
+         {
+          "all": [
+           {
+            "op": "==",
+            "l": {
+             "dp": "LoanApplication.OccupancyType"
+            },
+            "r": {
+             "const": 1
+            }
+           },
+           {
+            "op": "==",
+            "l": {
+             "dp": "Appraisal.UnitCount"
+            },
+            "r": {
+             "const": 1
+            }
+           },
+           {
+            "op": ">",
+            "l": {
+             "dp": "Note.OriginalBalance"
+            },
+            "r": {
+             "const": 1000000
+            }
+           },
+           {
+            "op": "<=",
+            "l": {
+             "dp": "Note.OriginalBalance"
+            },
+            "r": {
+             "const": 2000000
+            }
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "any": [
+             {
+              "op": "!=",
+              "l": {
+               "dp": "LoanApplication.OccupancyType"
+              },
+              "r": {
+               "const": 1
+              }
+             },
+             {
+              "op": ">",
+              "l": {
+               "dp": "Appraisal.UnitCount"
+              },
+              "r": {
+               "const": 1
+              }
+             }
+            ]
+           },
+           {
+            "op": "<=",
+            "l": {
+             "dp": "Note.OriginalBalance"
+            },
+            "r": {
+             "const": 2000000
+            }
+           }
+          ]
+         }
+        ]
+       },
+       "then": {
+        "op": ">=",
+        "l": {
+         "dp": "AssetStatements.ReserveMonths"
+        },
+        "r": {
+         "const": 12
+        }
+       }
+      },
+      {
+       "if": {
+        "all": [
+         {
+          "op": ">",
+          "l": {
+           "dp": "Note.OriginalBalance"
+          },
+          "r": {
+           "const": 2000000
+          }
+         },
+         {
+          "op": "<=",
+          "l": {
+           "dp": "Note.OriginalBalance"
+          },
+          "r": {
+           "const": 3000000
+          }
+         }
+        ]
+       },
+       "then": {
+        "op": ">=",
+        "l": {
+         "dp": "AssetStatements.ReserveMonths"
+        },
+        "r": {
+         "const": 18
+        }
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "(always)",
+    "test": "(IF (LoanApplication.OccupancyType == 1 AND Appraisal.UnitCount == 1 AND Note.OriginalBalance <= 1000000) THEN AssetStatements.ReserveMonths >= 6 AND IF ((LoanApplication.OccupancyType == 1 AND Appraisal.UnitCount == 1 AND Note.OriginalBalance > 1000000 AND Note.OriginalBalance <= 2000000) OR ((LoanApplication.OccupancyType != 1 OR Appraisal.UnitCount > 1) AND Note.OriginalBalance <= 2000000)) THEN AssetStatements.ReserveMonths >= 12 AND IF (Note.OriginalBalance > 2000000 AND Note.OriginalBalance <= 3000000) THEN AssetStatements.ReserveMonths >= 18)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-015",
+   "section": "AUS Requirements, page 3",
+   "pages": [
+    3
+   ],
+   "category": "Underwriting",
+   "title": "DU Approve/Eligible for loans up to $2,000,000",
+   "human_readable": "Loans up to $2,000,000 need a DU Approve/Eligible finding. Above $2,000,000 they are manually underwritten.",
+   "applies_to": "Loans up to $2,000,000",
+   "check_in": [
+    "AUSFindings.Recommendation",
+    "Note.OriginalBalance"
+   ],
+   "threshold": "AUS recommendation = Approve Eligible",
+   "source_quotes": [
+    "DU Approve/Eligible"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": "The file shows only whether an AUS was used (a yes/no flag), not its finding. 'AUS used' is read as Approve/Eligible, which is INFERRED, and the flag does not say the AUS was DU.",
+   "machine": {
+    "scope": {
+     "op": "<=",
+     "l": {
+      "dp": "Note.OriginalBalance"
+     },
+     "r": {
+      "const": 2000000
+     }
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "AUSFindings.Recommendation"
+     },
+     "r": {
+      "const": "Approve Eligible"
+     }
+    }
+   },
+   "guideline": "JE",
+   "machine_text": {
+    "scope": "Note.OriginalBalance <= 2000000",
+    "test": "AUSFindings.Recommendation == \"Approve Eligible\"",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-016",
+   "section": "Underwriting, page 3",
+   "pages": [
+    3
+   ],
+   "category": "Product",
+   "title": "Minimum loan amount: $1 above the national conforming limit",
+   "human_readable": "The loan amount must be at least $1 above the national conforming loan limit for the number of units.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.OriginalBalance"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "$1 above the National Conforming loan limit and number of units"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "The conforming limit depends on the year and the units, and is not on the file.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "JE",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-017",
+   "section": "Appraisal, page 3",
+   "pages": [
+    3
+   ],
+   "category": "Collateral",
+   "title": "Appraisal and CDA requirements by loan amount",
+   "human_readable": "Up to $1.5MM one full appraisal; $1.5MM to $2MM a full appraisal and a CDA; above $2MM two full appraisals.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.AppraisalCount"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Loan amounts up to $1.5MM: One full appraisal is required."
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "The number of appraisals and the CDA are not on the file.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "JE",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "JE-018",
+   "section": "Credit, page 4",
+   "pages": [
+    4
+   ],
+   "category": "Credit",
+   "title": "Mortgage history 0x30 in the last 12 months",
+   "human_readable": "Mortgage history must be 0x30 in the last 12 months on all real estate owned.",
+   "applies_to": "All loans",
+   "check_in": [
+    "VerificationOfMortgage.Lates"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Mortgage History: 0 x 30 in the last 12 months on all real estate owned"
+   ],
+   "if_it_fails": "Ineligible under the guide. The guide names no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Mortgage payment history is not on the file.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "JE",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  }
+ ]
+}

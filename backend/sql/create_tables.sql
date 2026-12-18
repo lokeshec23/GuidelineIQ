@@ -174,3 +174,73 @@ BEGIN
     CREATE INDEX ix_dscr_parameters_investor_id ON dscr_parameters (investor_id);
     CREATE INDEX ix_dscr_params_investor_cat_name ON dscr_parameters (investor_id, category, parameter);
 END;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'glr_registries')
+BEGIN
+    CREATE TABLE glr_registries (
+        id NVARCHAR(64) NOT NULL PRIMARY KEY,
+        guideline_id NVARCHAR(255) NOT NULL,
+        guideline_name NVARCHAR(500) NOT NULL,
+        version_label NVARCHAR(255) NULL,
+        lender NVARCHAR(255) NULL,
+        prompt_version NVARCHAR(64) NULL,
+        registry_json NVARCHAR(MAX) NOT NULL,
+        rejected_json NVARCHAR(MAX) NULL,
+        log_json NVARCHAR(MAX) NULL,
+        created_by NVARCHAR(255) NULL,
+        created_at DATETIMEOFFSET NULL DEFAULT SYSDATETIMEOFFSET(),
+        updated_at DATETIMEOFFSET NULL DEFAULT SYSDATETIMEOFFSET()
+    );
+    CREATE INDEX ix_glr_registries_guideline_id ON glr_registries (guideline_id);
+END;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'glr_rule_reviews')
+BEGIN
+    CREATE TABLE glr_rule_reviews (
+        id NVARCHAR(36) NOT NULL PRIMARY KEY,
+        registry_id NVARCHAR(64) NOT NULL,
+        rule_id NVARCHAR(128) NOT NULL,
+        from_status NVARCHAR(64) NULL,
+        to_status NVARCHAR(64) NOT NULL,
+        changed_by NVARCHAR(255) NOT NULL,
+        changed_at DATETIMEOFFSET NULL DEFAULT SYSDATETIMEOFFSET(),
+        comment NVARCHAR(MAX) NULL,
+        CONSTRAINT fk_glr_rule_reviews_registry FOREIGN KEY (registry_id) REFERENCES glr_registries(id) ON DELETE CASCADE
+    );
+    CREATE INDEX ix_glr_rule_reviews_reg_rule ON glr_rule_reviews (registry_id, rule_id);
+END;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'glr_runs')
+BEGIN
+    CREATE TABLE glr_runs (
+        id NVARCHAR(64) NOT NULL PRIMARY KEY,
+        registry_id NVARCHAR(64) NOT NULL,
+        tape_filename NVARCHAR(500) NOT NULL,
+        started_by NVARCHAR(255) NULL,
+        started_at DATETIMEOFFSET NULL DEFAULT SYSDATETIMEOFFSET(),
+        status NVARCHAR(64) NOT NULL DEFAULT 'completed',
+        summary_json NVARCHAR(MAX) NOT NULL,
+        loan_list_json NVARCHAR(MAX) NOT NULL,
+        loan_list_xlsx_path NVARCHAR(1000) NULL,
+        CONSTRAINT fk_glr_runs_registry FOREIGN KEY (registry_id) REFERENCES glr_registries(id) ON DELETE CASCADE
+    );
+    CREATE INDEX ix_glr_runs_registry_id ON glr_runs (registry_id);
+END;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'glr_run_loans')
+BEGIN
+    CREATE TABLE glr_run_loans (
+        id NVARCHAR(36) NOT NULL PRIMARY KEY,
+        run_id NVARCHAR(64) NOT NULL,
+        loan_ref NVARCHAR(128) NOT NULL,
+        outcome NVARCHAR(32) NOT NULL,
+        fail_count INT NOT NULL DEFAULT 0,
+        review_count INT NOT NULL DEFAULT 0,
+        pass_count INT NOT NULL DEFAULT 0,
+        data_missing_count INT NOT NULL DEFAULT 0,
+        detail_json NVARCHAR(MAX) NOT NULL,
+        pdf_path NVARCHAR(1000) NULL,
+        CONSTRAINT fk_glr_run_loans_run FOREIGN KEY (run_id) REFERENCES glr_runs(id) ON DELETE CASCADE
+    );
+    CREATE INDEX ix_glr_run_loans_run_outcome ON glr_run_loans (run_id, outcome);
+END;

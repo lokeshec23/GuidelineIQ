@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: GuidelineIQ rules module (proposed contract)
+  version: 0.1.0
+  description: >
+    A PROPOSED contract for the new module. It does not describe any existing GuidelineIQ endpoint, and no existing endpoint is assumed.
+    Paths, auth and error format should follow GuidelineIQ's conventions; change them freely. The behaviour behind each operation is the function named in x-service.
+paths:
+  /guideline-versions/{guidelineVersionId}/rule-extraction:
+    post:
+      summary: Start rule extraction for an ingested guideline version
+      x-service: glrules.api.service.extract_for_guideline_version
+      parameters: [{name: guidelineVersionId, in: path, required: true, schema: {type: string}}]
+      responses: {"202": {description: Accepted. Body has the registry id to poll.}}
+  /registries/{registryId}:
+    get:
+      summary: The registry (documents, data elements, rules in human and machine form)
+      x-service: glrules.api.service.get_registry
+      parameters: [{name: registryId, in: path, required: true, schema: {type: string}}]
+      responses: {"200": {description: registry.schema.json}}
+  /registries/{registryId}/rules/{ruleId}:
+    patch:
+      summary: Maker edits a rule (returns it to draft)
+      x-service: glrules.api.service.edit_rule
+      responses: {"200": {description: The updated rule}, "422": {description: Machine form failed validation}}
+  /registries/{registryId}/rules/{ruleId}/advance:
+    post:
+      summary: Checker marks checked; a different person signs off
+      x-service: glrules.api.service.advance_rule
+      responses: {"200": {description: The updated rule}, "403": {description: Same person as maker or checker}}
+  /registries/export.xlsx:
+    get:
+      summary: Rule repository workbook for one or more registries
+      x-service: glrules.api.service.registry_workbook
+      parameters: [{name: registryId, in: query, required: true, schema: {type: array, items: {type: string}}}]
+      responses: {"200": {description: Excel file}}
+  /runs:
+    post:
+      summary: Upload a PII-masked tape workbook and apply a registry's rules
+      x-service: glrules.api.service.run_on_tape
+      requestBody: {content: {multipart/form-data: {schema: {type: object, properties: {registryId: {type: string}, tape: {type: string, format: binary}}}}}}
+      responses: {"201": {description: Run id}, "422": {description: Not masked, or wrong layout. The message says which column or check failed.}}
+  /runs/{runId}/loan-list:
+    get:
+      summary: Loan list JSON (feeds ui/LoanList.jsx)
+      x-service: glrules.api.service.loan_list
+      responses: {"200": {description: loan_list.schema.json}}
+  /runs/{runId}/loans/{ref}/report.pdf:
+    get:
+      summary: Rule trace report for one loan
+      x-service: glrules.api.service.loan_report_pdf
+      responses: {"200": {description: PDF}}
+  /runs/{runId}/loan-list.xlsx:
+    get:
+      summary: Loan list workbook (Loan_List and Rule_Detail sheets)
+      responses: {"200": {description: Excel file}}

@@ -1,0 +1,1993 @@
+{
+ "schema_version": "glr-0.1",
+ "guideline": {
+  "id": "BHC",
+  "name": "Better HELOC & CES Underwriting Guidelines (JPM copy)",
+  "file": "Better HELOC & CES Guidelines 1.22.25 (JPM).pdf",
+  "path": "JPM/CES FLOW/JPM_CES_FLOW_202511/Guidelines/",
+  "lender": "Better Mortgage Corporation (BMC)",
+  "effective": "2025-01-22",
+  "pages": 32,
+  "lien": "Second lien (HELOC and closed-end second; first-lien HELOC also described)",
+  "supplement": "Refers to a separate 'BMC HELOC and CES Matrix' (LTV, CLTV, DTI, credit score by tier). The matrix was not found in the folder, so tier limits are NOT in this POC."
+ },
+ "documents": [
+  {
+   "id": "CreditReport",
+   "name": "Credit report (tri-merged)",
+   "sections": "BHC Allowable Age of Credit Documents; ADN 6.2, 6.5",
+   "holds": "Scores, tradelines, derogatory events, collections",
+   "age_or_validity": "BHC: <=120 days old at note date. ADN: <=60 days before submission and <=120 days before note date"
+  },
+  {
+   "id": "LoanApplication",
+   "name": "Loan application (1003 / URLA)",
+   "sections": "BHC Eligibility, Underwriting Borrowers; ADN 3, 4, 6.7",
+   "holds": "Borrower, occupancy, purpose, income, debts, properties owned",
+   "age_or_validity": ""
+  },
+  {
+   "id": "Note",
+   "name": "Promissory note / loan agreement",
+   "sections": "BHC Lien Position; ADN 2.6",
+   "holds": "Note date, balance, rate, prepayment terms",
+   "age_or_validity": ""
+  },
+  {
+   "id": "HELOCAgreement",
+   "name": "HELOC agreement and draw schedule",
+   "sections": "BHC HELOC Draw Terms",
+   "holds": "Credit limit, initial draw, draw terms",
+   "age_or_validity": ""
+  },
+  {
+   "id": "Appraisal",
+   "name": "Appraisal (or AVM / desktop / hybrid / exterior)",
+   "sections": "BHC Property Valuation, Appraisal Age; ADN 6.2, 7",
+   "holds": "Value, effective date, property type, units, condition and quality ratings",
+   "age_or_validity": "BHC: within 12 months of note, update needed if >4 months. ADN: <=120 days before note"
+  },
+  {
+   "id": "AppraisalUpdate1004D",
+   "name": "Appraisal update / completion report (Form 1004D)",
+   "sections": "BHC Age of Appraisal and Appraisal Update",
+   "holds": "Whether value declined",
+   "age_or_validity": "Within 4 months before note"
+  },
+  {
+   "id": "AssetStatements",
+   "name": "Bank, investment and retirement statements",
+   "sections": "BHC Verification of Deposits and Assets; ADN 6.8",
+   "holds": "Balances, reserves, source of funds",
+   "age_or_validity": "BHC: latest statement within 45 days of application. ADN: <=120 days before note"
+  },
+  {
+   "id": "PaystubW2VOE",
+   "name": "Paystub, W-2, verification of employment",
+   "sections": "BHC Base Pay, Bonus, Overtime; ADN 6.6",
+   "holds": "Employment and income history",
+   "age_or_validity": "ADN: <=120 days before note"
+  },
+  {
+   "id": "TaxReturns",
+   "name": "Federal tax returns, K-1, 4506-C",
+   "sections": "BHC Self Employment, K-1; ADN 6.6.6, 6.6.7",
+   "holds": "Income, rental income (Schedule E)",
+   "age_or_validity": ""
+  },
+  {
+   "id": "BankStatementsIncome",
+   "name": "Business or personal bank statements (income)",
+   "sections": "BHC Bank Statement Program; ADN 6.6.8",
+   "holds": "Average deposits, expense ratio, ownership",
+   "age_or_validity": ""
+  },
+  {
+   "id": "ProfitAndLoss",
+   "name": "Profit and loss statement",
+   "sections": "BHC Self Employment; ADN 6.6.9",
+   "holds": "Business income",
+   "age_or_validity": ""
+  },
+  {
+   "id": "RentalAnalysis",
+   "name": "Lease, market rent (Form 1007), short-term rental estimate",
+   "sections": "BHC Rental Income; ADN 6.6.13",
+   "holds": "Gross rent, PITIA, DSCR",
+   "age_or_validity": ""
+  },
+  {
+   "id": "VerificationOfMortgage",
+   "name": "Verification of mortgage / rent, mortgage statements",
+   "sections": "BHC Housing History; ADN 6.5.7",
+   "holds": "Mortgage lates (e.g. 0x30x12)",
+   "age_or_validity": "12 or 24 months"
+  },
+  {
+   "id": "TitleReport",
+   "name": "Title commitment / Owner and Encumbrance report",
+   "sections": "BHC Title Insurance; ADN 6.2",
+   "holds": "Vesting, liens, taxes, judgments",
+   "age_or_validity": "ADN: <=60 days before note"
+  },
+  {
+   "id": "HazardInsurance",
+   "name": "Hazard insurance policy",
+   "sections": "BHC Insurance; ADN 8",
+   "holds": "Coverage, deductible, perils",
+   "age_or_validity": ""
+  },
+  {
+   "id": "FloodDocuments",
+   "name": "Flood determination and flood insurance",
+   "sections": "BHC Flood Insurance; ADN 2.8",
+   "holds": "Zone, coverage amount",
+   "age_or_validity": ""
+  },
+  {
+   "id": "CondoProjectDocs",
+   "name": "Condo project approval, master insurance",
+   "sections": "BHC Condominium Warranty; ADN 7.1.1",
+   "holds": "Project eligibility",
+   "age_or_validity": ""
+  },
+  {
+   "id": "EntityDocuments",
+   "name": "Entity / ownership documents (operating agreement, articles)",
+   "sections": "BHC Bank Statement Program; ADN 3.3",
+   "holds": "Ownership percentage",
+   "age_or_validity": ""
+  }
+ ],
+ "data_elements": [
+  {
+   "id": "Loan.LienPosition",
+   "document": "Note",
+   "name": "LienPosition",
+   "type": "enum",
+   "unit": "1,2",
+   "source_field": "Lien Position",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    99
+   ],
+   "note": "Appendix M: 1, 2, 99 (99 = not captured)"
+  },
+  {
+   "id": "Loan.IsHELOC",
+   "document": "HELOCAgreement",
+   "name": "IsHELOC",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": "Is Heloc",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    99
+   ],
+   "note": ""
+  },
+  {
+   "id": "Note.NoteDate",
+   "document": "Note",
+   "name": "NoteDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "Orign Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Tape calls it Orign Date; treated as the note date"
+  },
+  {
+   "id": "Note.OriginalBalance",
+   "document": "Note",
+   "name": "OriginalBalance",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Orign Loan Prin Bal",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Note.PrepaymentPenaltyTermMonths",
+   "document": "Note",
+   "name": "PrepaymentPenaltyTermMonths",
+   "type": "number",
+   "unit": "months",
+   "source_field": "Prepayment Penalty Total Term",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Values 12, 24, 36, 60 suggest months"
+  },
+  {
+   "id": "HELOCAgreement.CreditLimit",
+   "document": "HELOCAgreement",
+   "name": "CreditLimit",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "HELOC Limit",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "HELOCAgreement.InitialDrawPct",
+   "document": "HELOCAgreement",
+   "name": "InitialDrawPct",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": null,
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "DERIVED: Orign Loan Prin Bal / HELOC Limit. Assumes the tape balance is the initial draw"
+  },
+  {
+   "id": "CreditReport.RepresentativeScore",
+   "document": "CreditReport",
+   "name": "RepresentativeScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Combined FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.PrimaryBorrowerScore",
+   "document": "CreditReport",
+   "name": "PrimaryBorrowerScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Primary Borrower FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.CoBorrowerScore",
+   "document": "CreditReport",
+   "name": "CoBorrowerScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Co-Borrower FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.CoBorrower2Score",
+   "document": "CreditReport",
+   "name": "CoBorrower2Score",
+   "type": "number",
+   "unit": "score",
+   "source_field": "Orign Co-Borrower 2 FICO Score",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "CreditReport.ReportDate",
+   "document": "CreditReport",
+   "name": "ReportDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "Orign FICO Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Treated as the credit report date"
+  },
+  {
+   "id": "CreditReport.BankruptcyDischargeDate",
+   "document": "CreditReport",
+   "name": "BankruptcyDischargeDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "BK Discharge Date",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Empty for all 99 loans"
+  },
+  {
+   "id": "CreditReport.ForeclosureSaleDate",
+   "document": "CreditReport",
+   "name": "ForeclosureSaleDate",
+   "type": "date",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "Tape column FC Sale Date is NOT used: its 7 values fall within months of (or after) the note date, so it looks like servicing data for the loan itself, not a borrower foreclosure on the credit report"
+  },
+  {
+   "id": "LoanApplication.ApplicationDate",
+   "document": "LoanApplication",
+   "name": "ApplicationDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "Application Date",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "LoanApplication.OccupancyType",
+   "document": "LoanApplication",
+   "name": "OccupancyType",
+   "type": "enum",
+   "unit": "1=Primary, 2=Second home, 3=Investment",
+   "source_field": "Occupancy",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [
+    98,
+    99
+   ],
+   "note": "Appendix D. Meaning inferred: code 3 appears on every DSCR loan"
+  },
+  {
+   "id": "LoanApplication.LoanPurpose",
+   "document": "LoanApplication",
+   "name": "LoanPurpose",
+   "type": "enum",
+   "unit": "1=Purchase, 2=Rate/term, 3=Cash-out",
+   "source_field": "Loan Purpose",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [
+    98,
+    99
+   ],
+   "note": "Appendix A. Meaning inferred: code 3 appears only with cash-out amount > 0"
+  },
+  {
+   "id": "LoanApplication.NumberOfMortgagedProperties",
+   "document": "LoanApplication",
+   "name": "NumberOfMortgagedProperties",
+   "type": "number",
+   "unit": "count",
+   "source_field": "Number of Mortgaged Properties",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Treated as financed properties for the borrower"
+  },
+  {
+   "id": "LoanApplication.BorrowerType",
+   "document": "LoanApplication",
+   "name": "BorrowerType",
+   "type": "text",
+   "unit": "",
+   "source_field": "Borrower Type",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Natural Person / LLC / Trust"
+  },
+  {
+   "id": "LoanApplication.TotalMonthlyIncome",
+   "document": "LoanApplication",
+   "name": "TotalMonthlyIncome",
+   "type": "number",
+   "unit": "USD per month",
+   "source_field": "All Borrower Total Income",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Monthly assumed from magnitude"
+  },
+  {
+   "id": "LoanApplication.BackEndDTI",
+   "document": "LoanApplication",
+   "name": "BackEndDTI",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": "Back DTI at Orign",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "0 on the tape means not captured, or 'No DTI' for DSCR"
+  },
+  {
+   "id": "LoanApplication.PrimaryBorrowerSSNPresent",
+   "document": "LoanApplication",
+   "name": "PrimaryBorrowerSSNPresent",
+   "type": "flag",
+   "unit": "",
+   "source_field": "Primary Borrower SSN",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Presence check only; the value is never read into results"
+  },
+  {
+   "id": "LoanApplication.BusinessPurposeFlag",
+   "document": "LoanApplication",
+   "name": "BusinessPurposeFlag",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": "Business or Commercial Purpose",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    99
+   ],
+   "note": ""
+  },
+  {
+   "id": "LoanApplication.DocType",
+   "document": "LoanApplication",
+   "name": "DocType",
+   "type": "text",
+   "unit": "",
+   "source_field": "Doc Type",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "LoanApplication.BuydownFlag",
+   "document": "LoanApplication",
+   "name": "BuydownFlag",
+   "type": "flag",
+   "unit": "0/1",
+   "source_field": "Buydown Flag",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [
+    99
+   ],
+   "note": ""
+  },
+  {
+   "id": "LoanApplication.Originator",
+   "document": "LoanApplication",
+   "name": "Originator",
+   "type": "text",
+   "unit": "",
+   "source_field": "Originator",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Used only to tag originator match"
+  },
+  {
+   "id": "Appraisal.CLTV",
+   "document": "Appraisal",
+   "name": "CLTV",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": "Orign Combined LTV",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Computed from value; stored here as the tape's CLTV"
+  },
+  {
+   "id": "Appraisal.EffectiveDate",
+   "document": "Appraisal",
+   "name": "EffectiveDate",
+   "type": "date",
+   "unit": "",
+   "source_field": "Orign Property Val Date",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Treated as the valuation effective date"
+  },
+  {
+   "id": "Appraisal.ValuationType",
+   "document": "Appraisal",
+   "name": "ValuationType",
+   "type": "enum",
+   "unit": "Appendix E code",
+   "source_field": "Orign Property Val Type",
+   "mapping_status": "NONE",
+   "not_captured_codes": [
+    98,
+    99
+   ],
+   "note": "Code meanings not supplied, so valuation-product rules are not testable"
+  },
+  {
+   "id": "Appraisal.PropertyType",
+   "document": "Appraisal",
+   "name": "PropertyType",
+   "type": "enum",
+   "unit": "Appendix C code",
+   "source_field": "Property Type",
+   "mapping_status": "NONE",
+   "not_captured_codes": [
+    98,
+    99
+   ],
+   "note": "Code meanings not supplied, so property-type rules are not testable"
+  },
+  {
+   "id": "Appraisal.UnitCount",
+   "document": "Appraisal",
+   "name": "UnitCount",
+   "type": "number",
+   "unit": "units",
+   "source_field": "Units",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Appraisal.PropertyState",
+   "document": "Appraisal",
+   "name": "PropertyState",
+   "type": "text",
+   "unit": "state code",
+   "source_field": "Property State",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "ClosingDisclosure.CashOutAmount",
+   "document": "ClosingDisclosure",
+   "name": "CashOutAmount",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Cash Out Amt at Orign",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Treated as cash to borrower"
+  },
+  {
+   "id": "ClosingDisclosure.PITIA",
+   "document": "ClosingDisclosure",
+   "name": "PITIA",
+   "type": "number",
+   "unit": "USD per month",
+   "source_field": "Orign PITIA",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "ClosingDisclosure.TotalLoanCosts",
+   "document": "ClosingDisclosure",
+   "name": "TotalLoanCosts",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Total Loan Costs",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "No rule uses it in these two guidelines"
+  },
+  {
+   "id": "ClosingDisclosure.OriginationCharges",
+   "document": "ClosingDisclosure",
+   "name": "OriginationCharges",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Origination Charges",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "No rule uses it in these two guidelines"
+  },
+  {
+   "id": "ClosingDisclosure.DiscountPoints",
+   "document": "ClosingDisclosure",
+   "name": "DiscountPoints",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Discount Points",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "No rule uses it in these two guidelines"
+  },
+  {
+   "id": "ClosingDisclosure.LenderCredits",
+   "document": "ClosingDisclosure",
+   "name": "LenderCredits",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Lender Credits",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "No rule uses it in these two guidelines"
+  },
+  {
+   "id": "ClosingDisclosure.PointsAndFees",
+   "document": "ClosingDisclosure",
+   "name": "PointsAndFees",
+   "type": "number",
+   "unit": "USD",
+   "source_field": "Points and Fees at Orign",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "Empty for all 99 loans"
+  },
+  {
+   "id": "AssetStatements.LiquidReserves",
+   "document": "AssetStatements",
+   "name": "LiquidReserves",
+   "type": "number",
+   "unit": "months (inferred)",
+   "source_field": "Liquid Cash Reserves at Orign",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Unit not stated. 80 of 85 values are 0 to 470 with median 14, which reads as months of reserves; 6 values (1,780 to 221,447) look like dollars and 15 are 0. Zero and values over 1,000 are treated as not captured. Confirm the unit with the extraction team"
+  },
+  {
+   "id": "AssetStatements.ReserveMonths",
+   "document": "AssetStatements",
+   "name": "ReserveMonths",
+   "type": "number",
+   "unit": "months of PITIA",
+   "source_field": null,
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "Months of reserves taken straight from Liquid Cash Reserves at Orign (see its note); no division by PITIA"
+  },
+  {
+   "id": "RentalAnalysis.GrossRent",
+   "document": "RentalAnalysis",
+   "name": "GrossRent",
+   "type": "number",
+   "unit": "USD per month",
+   "source_field": "DSCR Numerator",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "RentalAnalysis.PITIA",
+   "document": "RentalAnalysis",
+   "name": "PITIA",
+   "type": "number",
+   "unit": "USD per month",
+   "source_field": "DSCR Denominator",
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "RentalAnalysis.DSCR",
+   "document": "RentalAnalysis",
+   "name": "DSCR",
+   "type": "ratio",
+   "unit": "x",
+   "source_field": "DSCR at Orign",
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": ""
+  },
+  {
+   "id": "Loan.Program",
+   "document": "LoanApplication",
+   "name": "Program",
+   "type": "enum",
+   "unit": "DSCR / Prime",
+   "source_field": null,
+   "mapping_status": "INFERRED",
+   "not_captured_codes": [],
+   "note": "DERIVED: DocType = DSCR then DSCR, otherwise Prime. Super Prime cannot be told apart on this tape"
+  },
+  {
+   "id": "Loan.RepresentativeScoreCheck",
+   "document": "CreditReport",
+   "name": "LowestBorrowerScore",
+   "type": "number",
+   "unit": "score",
+   "source_field": null,
+   "mapping_status": "VERIFIED",
+   "not_captured_codes": [],
+   "note": "DERIVED: lowest of the borrower scores"
+  },
+  {
+   "id": "CreditReport.MortgageLates12m",
+   "document": "VerificationOfMortgage",
+   "name": "MortgageLates12m",
+   "type": "text",
+   "unit": "e.g. 0x30x12",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "Guideline needs mortgage payment history; no tape column"
+  },
+  {
+   "id": "CreditReport.TradelineCount",
+   "document": "CreditReport",
+   "name": "TradelineCount",
+   "type": "number",
+   "unit": "count",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "CreditReport.CollectionsChargeOffBalance",
+   "document": "CreditReport",
+   "name": "CollectionsChargeOffBalance",
+   "type": "number",
+   "unit": "USD",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.ConditionRating",
+   "document": "Appraisal",
+   "name": "ConditionRating",
+   "type": "enum",
+   "unit": "C1-C6",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.QualityRating",
+   "document": "Appraisal",
+   "name": "QualityRating",
+   "type": "enum",
+   "unit": "Q1-Q6",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.Acreage",
+   "document": "Appraisal",
+   "name": "Acreage",
+   "type": "number",
+   "unit": "acres",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Appraisal.GrossLivingArea",
+   "document": "Appraisal",
+   "name": "GrossLivingArea",
+   "type": "number",
+   "unit": "sq ft",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "Note.FundingDate",
+   "document": "Note",
+   "name": "FundingDate",
+   "type": "date",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "LoanApplication.BorrowerResidencyStatus",
+   "document": "LoanApplication",
+   "name": "BorrowerResidencyStatus",
+   "type": "enum",
+   "unit": "Appendix R code",
+   "source_field": "Primary Borrower Residency Status",
+   "mapping_status": "NONE",
+   "not_captured_codes": [
+    99
+   ],
+   "note": "Code meanings not supplied"
+  },
+  {
+   "id": "LoanApplication.SelfEmployedIncomeShare",
+   "document": "LoanApplication",
+   "name": "SelfEmployedIncomeShare",
+   "type": "ratio",
+   "unit": "fraction",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "TitleReport.SeniorLienCharacteristics",
+   "document": "TitleReport",
+   "name": "SeniorLienCharacteristics",
+   "type": "text",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  },
+  {
+   "id": "LoanApplication.LawsuitIndicator",
+   "document": "LoanApplication",
+   "name": "LawsuitIndicator",
+   "type": "flag",
+   "unit": "",
+   "source_field": null,
+   "mapping_status": "NONE",
+   "not_captured_codes": [],
+   "note": "No tape column"
+  }
+ ],
+ "rules": [
+  {
+   "id": "BHC-001",
+   "section": "Underwriting Borrowers: Maximum DTI Ratios",
+   "pages": [
+    25
+   ],
+   "category": "Capacity",
+   "title": "Maximum back-end DTI 50%",
+   "human_readable": "Back-end debt-to-income must not exceed 50%.",
+   "applies_to": "All Better HELOC and CES loans",
+   "check_in": [
+    "LoanApplication.BackEndDTI"
+   ],
+   "threshold": "DTI <= 50%",
+   "source_quotes": [
+    "The maximum allowable DTI ratio is 50%."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "nz",
+      "args": [
+       {
+        "dp": "LoanApplication.BackEndDTI"
+       }
+      ]
+     },
+     "r": {
+      "const": 0.5
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 2",
+    "test": "nz(LoanApplication.BackEndDTI) <= 0.5",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-002",
+   "section": "Introduction: Allowable Age of Credit Documents",
+   "pages": [
+    5
+   ],
+   "category": "Documentation",
+   "title": "Credit report no older than 120 days at note date",
+   "human_readable": "The credit report must be no more than 120 days old on the note date. If older, it must be updated.",
+   "applies_to": "All loans",
+   "check_in": [
+    "CreditReport.ReportDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Note date minus credit report date <= 120 days",
+   "source_quotes": [
+    "the credit documents must be no more than 120 days old on the note date"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "days_between",
+      "args": [
+       {
+        "dp": "CreditReport.ReportDate"
+       },
+       {
+        "dp": "Note.NoteDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 120
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 2",
+    "test": "days_between(CreditReport.ReportDate, Note.NoteDate) <= 120",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-003",
+   "section": "Introduction: HELOC Draw Terms",
+   "pages": [
+    5
+   ],
+   "category": "Product",
+   "title": "HELOC initial draw at least 75% of the line",
+   "human_readable": "The initial draw at funding must be at least 75% of the total line amount.",
+   "applies_to": "HELOCs",
+   "check_in": [
+    "HELOCAgreement.InitialDrawPct"
+   ],
+   "threshold": "Initial draw / line >= 75%",
+   "source_quotes": [
+    "Initial draw at time of funding must represent at least 75% of the total line amount."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 2
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.IsHELOC"
+       },
+       "r": {
+        "const": 1
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "HELOCAgreement.InitialDrawPct"
+     },
+     "r": {
+      "const": 0.75
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 2 AND Loan.IsHELOC == 1)",
+    "test": "HELOCAgreement.InitialDrawPct >= 0.75",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-004",
+   "section": "Introduction: HELOC Draw Terms",
+   "pages": [
+    5
+   ],
+   "category": "Product",
+   "title": "Subsequent HELOC draws at least $1,000 and not before 90 days",
+   "human_readable": "Later draws must be at least $1,000 (or the state minimum if higher), within the credit limit, and only 90 days or more after the initial disbursement.",
+   "applies_to": "HELOCs",
+   "check_in": [
+    "HELOCAgreement.CreditLimit"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Subsequent draws must be in amounts no less than $1,000 or the minimum allowable by state law, whichever is greater"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Draw history is not on the tape (it holds only origination values).",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-005",
+   "section": "Eligibility: Lien Position",
+   "pages": [
+    9,
+    9
+   ],
+   "category": "Eligibility",
+   "title": "Lien must be first or second; closed-end seconds must be second",
+   "human_readable": "The lien must be in first or second position. A closed-end second must be in second position.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Loan.LienPosition",
+    "Loan.IsHELOC"
+   ],
+   "threshold": "Lien position 1 or 2; CES = 2",
+   "source_quotes": [
+    "The lien associated with the Product must reside in first or second position*.",
+    "Closed end seconds must reside in second position"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "any": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 2
+       }
+      },
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.IsHELOC"
+       },
+       "r": {
+        "const": 1
+       }
+      }
+     ]
+    },
+    "test": {
+     "all": [
+      {
+       "op": "in",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": [
+        1,
+        2
+       ]
+      },
+      {
+       "if": {
+        "op": "==",
+        "l": {
+         "dp": "Loan.IsHELOC"
+        },
+        "r": {
+         "const": 0
+        }
+       },
+       "then": {
+        "op": "==",
+        "l": {
+         "dp": "Loan.LienPosition"
+        },
+        "r": {
+         "const": 2
+        }
+       }
+      }
+     ]
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 2 OR Loan.IsHELOC == 1)",
+    "test": "(Loan.LienPosition in [1, 2] AND IF Loan.IsHELOC == 0 THEN Loan.LienPosition == 2)",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-006",
+   "section": "Eligibility: Lien Position",
+   "pages": [
+    9
+   ],
+   "category": "Eligibility",
+   "title": "Senior lien must not be a tax or judgment lien, balloon, reverse mortgage or negative amortization",
+   "human_readable": "If there is a senior lien, it must not be a tax or judgment lien, a balloon mortgage, a reverse mortgage, or one that allows negative amortization.",
+   "applies_to": "Loans with a senior lien",
+   "check_in": [
+    "TitleReport.SeniorLienCharacteristics"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "a mortgage which allows negative amortization"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "The tape has senior balance and rate but not the senior lien's characteristics.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-007",
+   "section": "Eligibility: General Borrower Eligibility Requirements",
+   "pages": [
+    6
+   ],
+   "category": "Eligibility",
+   "title": "Borrowers must be natural persons",
+   "human_readable": "Borrowers must be natural persons. Loans to entities or trusts are not eligible.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.BorrowerType"
+   ],
+   "threshold": "Borrower type = Natural Person",
+   "source_quotes": [
+    "borrowers who are natural persons"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "LoanApplication.BorrowerType"
+     },
+     "r": {
+      "const": "Natural Person"
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 2",
+    "test": "LoanApplication.BorrowerType == \"Natural Person\"",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-008",
+   "section": "Eligibility: Non-U.S. Citizen Borrower Eligibility",
+   "pages": [
+    7
+   ],
+   "category": "Eligibility",
+   "title": "Foreign nationals ineligible",
+   "human_readable": "Foreign nationals are not eligible. Non-permanent residents need work authorization and a two-year US employment history.",
+   "applies_to": "Non-US borrowers",
+   "check_in": [
+    "LoanApplication.BorrowerResidencyStatus"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Foreign Nationals are ineligible for lending by Better Mortgage."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Residency status codes (Appendix R) have no meanings on the tape, so foreign national cannot be identified.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-009",
+   "section": "Eligibility: Non-U.S. Citizen Borrower Eligibility",
+   "pages": [
+    7
+   ],
+   "category": "Documentation",
+   "title": "All borrowers signing the note must have a valid SSN",
+   "human_readable": "Every borrower who signs the note must have a valid Social Security number on file.",
+   "applies_to": "All loans",
+   "check_in": [
+    "LoanApplication.PrimaryBorrowerSSNPresent"
+   ],
+   "threshold": "Primary borrower SSN present (presence only; validity is not checked)",
+   "source_quotes": [
+    "All borrowers signing the Note must have a valid Social Security number."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "LoanApplication.PrimaryBorrowerSSNPresent"
+     },
+     "r": {
+      "const": true
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 2",
+    "test": "LoanApplication.PrimaryBorrowerSSNPresent == true",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-010",
+   "section": "Eligibility: Acceptable Dwelling Types",
+   "pages": [
+    9
+   ],
+   "category": "Collateral",
+   "title": "Ineligible property types",
+   "human_readable": "Not eligible: co-ops, manufactured homes, land, commercial or mixed use, condo hotels, timeshares, deed-restricted, non-warrantable condos, log homes, C5/C6 condition, Q6 quality, more than 20 acres, and agricultural features.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.PropertyType",
+    "Appraisal.ConditionRating",
+    "Appraisal.QualityRating",
+    "Appraisal.Acreage"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Properties with a Condition rating of C5 or C6 on any appraisal product"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Property type codes have no meanings on the tape, and condition rating, quality rating and acreage are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-011",
+   "section": "Underwriting Borrowers: Multiple Financed Properties",
+   "pages": [
+    12
+   ],
+   "category": "Capacity",
+   "title": "Second home or investment: at most 10 financed properties",
+   "human_readable": "A second home or investment property borrower may have at most 10 financed properties. Principal residence has no limit.",
+   "applies_to": "Second home or investment",
+   "check_in": [
+    "LoanApplication.NumberOfMortgagedProperties",
+    "LoanApplication.OccupancyType"
+   ],
+   "threshold": "Financed properties <= 10",
+   "source_quotes": [
+    "Second home or Investment property 10*"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 2
+       }
+      },
+      {
+       "op": "in",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": [
+        2,
+        3
+       ]
+      }
+     ]
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "dp": "LoanApplication.NumberOfMortgagedProperties"
+     },
+     "r": {
+      "const": 10
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 2 AND LoanApplication.OccupancyType in [2, 3])",
+    "test": "LoanApplication.NumberOfMortgagedProperties <= 10",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-012",
+   "section": "Underwriting Borrowers: Multiple Financed Properties",
+   "pages": [
+    12
+   ],
+   "category": "Credit",
+   "title": "Seven to ten financed properties need a score of 720",
+   "human_readable": "If the borrower will have seven to ten financed properties, the representative credit score must be at least 720.",
+   "applies_to": "Second home or investment with 7 to 10 financed properties",
+   "check_in": [
+    "LoanApplication.NumberOfMortgagedProperties",
+    "CreditReport.RepresentativeScore"
+   ],
+   "threshold": "Score >= 720",
+   "source_quotes": [
+    "If the borrower will have seven to ten financed properties, the mortgage loan must have a minimum representative credit score of 720"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 2
+       }
+      },
+      {
+       "op": "in",
+       "l": {
+        "dp": "LoanApplication.OccupancyType"
+       },
+       "r": [
+        2,
+        3
+       ]
+      },
+      {
+       "op": ">=",
+       "l": {
+        "dp": "LoanApplication.NumberOfMortgagedProperties"
+       },
+       "r": {
+        "const": 7
+       }
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "dp": "CreditReport.RepresentativeScore"
+     },
+     "r": {
+      "const": 720
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 2 AND LoanApplication.OccupancyType in [2, 3] AND LoanApplication.NumberOfMortgagedProperties >= 7)",
+    "test": "CreditReport.RepresentativeScore >= 720",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-013",
+   "section": "Underwriting Borrowers: Ownership Seasoning",
+   "pages": [
+    12
+   ],
+   "category": "Eligibility",
+   "title": "Ownership seasoning",
+   "human_readable": "At least one borrower must be on the existing mortgage, or have held title for 6 months, or since acquisition.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.PropertyType"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Have held title to the subject property for the most recent 6-month period;"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Title history is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-014",
+   "section": "Credit Eligibility: Housing History",
+   "pages": [
+    12
+   ],
+   "category": "Credit",
+   "title": "Housing history 0x30x12",
+   "human_readable": "All mortgage and rental payments in the prior 12 months must be paid as agreed (no 30-day lates). If 12 months of history is not available (free and clear), a score of 720 with DTI of 45% or less, or a score of 680 with 12 months of tax payments, is required.",
+   "applies_to": "All loans",
+   "check_in": [
+    "CreditReport.MortgageLates12m"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "All mortgage and rental payments in the prior 12 months must be verified paid as agreed"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Mortgage payment history is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-015",
+   "section": "Credit Eligibility: Minimum Tradeline Requirements",
+   "pages": [
+    13
+   ],
+   "category": "Credit",
+   "title": "Minimum tradelines (three options)",
+   "human_readable": "Each borrower needs two tradelines with 24 months, or three with 12 months (one active with 6 months), or a current mortgage paid as agreed for 12 months. Authorized user accounts do not count.",
+   "applies_to": "All borrowers",
+   "check_in": [
+    "CreditReport.TradelineCount"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "A minimum of two tradelines with 24 months of history is required for each borrower."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Tradeline detail is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-016",
+   "section": "Credit Eligibility: Significant Derogatory Credit Events",
+   "pages": [
+    14
+   ],
+   "category": "Credit",
+   "title": "Bankruptcy: 7 years since the event",
+   "human_readable": "A bankruptcy needs a 7-year waiting period.",
+   "applies_to": "Borrowers with a bankruptcy",
+   "check_in": [
+    "CreditReport.BankruptcyDischargeDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Note date minus discharge date >= 84 months",
+   "source_quotes": [
+    "Bankruptcy 7 Years"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "all": [
+      {
+       "op": "==",
+       "l": {
+        "dp": "Loan.LienPosition"
+       },
+       "r": {
+        "const": 2
+       }
+      },
+      {
+       "op": "populated",
+       "l": {
+        "dp": "CreditReport.BankruptcyDischargeDate"
+       },
+       "r": null
+      }
+     ]
+    },
+    "test": {
+     "op": ">=",
+     "l": {
+      "fn": "months_between",
+      "args": [
+       {
+        "dp": "CreditReport.BankruptcyDischargeDate"
+       },
+       {
+        "dp": "Note.NoteDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 84
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "(Loan.LienPosition == 2 AND CreditReport.BankruptcyDischargeDate is populated)",
+    "test": "months_between(CreditReport.BankruptcyDischargeDate, Note.NoteDate) >= 84",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-017",
+   "section": "Credit Eligibility: Significant Derogatory Credit Events",
+   "pages": [
+    14
+   ],
+   "category": "Credit",
+   "title": "Foreclosure: 7 years since the event",
+   "human_readable": "A foreclosure needs a 7-year waiting period.",
+   "applies_to": "Borrowers with a foreclosure",
+   "check_in": [
+    "CreditReport.ForeclosureSaleDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Note date minus foreclosure sale date >= 84 months",
+   "source_quotes": [
+    "Foreclosure 7 Years"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "No borrower foreclosure date on the tape. The FC Sale Date column looks like servicing data for the loan itself, so it is not used.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-018",
+   "section": "Credit Eligibility: Past-Due, Collection, and Charge-Off",
+   "pages": [
+    14
+   ],
+   "category": "Credit",
+   "title": "Collections and charge-offs: payoff thresholds",
+   "human_readable": "Investment properties: individual collections or charge-offs of $250 or more, or a total over $1,000, must be paid at or before closing. Two- to four-unit and second homes: totals over $5,000 must be paid. One-unit principal residence: no payoff required. Medical collections are excluded.",
+   "applies_to": "Depends on occupancy",
+   "check_in": [
+    "CreditReport.CollectionsChargeOffBalance"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "For investment properties, individual collection and non-mortgage charge-off accounts equal to or greater than $250 and accounts that total more than $1,000 must be paid in full prior to or at closing."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Collection and charge-off balances are not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-019",
+   "section": "Credit Eligibility: Borrowers Party to a Lawsuit",
+   "pages": [
+    15
+   ],
+   "category": "Credit",
+   "title": "Borrowers party to a lawsuit are ineligible",
+   "human_readable": "A borrower who is party to a lawsuit is not eligible.",
+   "applies_to": "All borrowers",
+   "check_in": [
+    "LoanApplication.LawsuitIndicator"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Ineligible for the Product."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "No lawsuit indicator on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-020",
+   "section": "Underwriting Borrowers: Determining the Representative Credit Score",
+   "pages": [
+    24
+   ],
+   "category": "Credit",
+   "title": "Representative score is the lowest borrower score",
+   "human_readable": "Pick one score per borrower (lower of two, middle of three). The loan's representative score is the lowest of the borrowers' scores.",
+   "applies_to": "All loans",
+   "check_in": [
+    "CreditReport.RepresentativeScore",
+    "CreditReport.PrimaryBorrowerScore",
+    "CreditReport.CoBorrowerScore"
+   ],
+   "threshold": "Representative score = lowest borrower score",
+   "source_quotes": [
+    "select the lowest applicable score from the group as the representative credit score for the loan."
+   ],
+   "if_it_fails": "Representative score on the tape does not match the borrower scores: correct the data before using the score.",
+   "testable_on_tape": true,
+   "mapping_status": "VERIFIED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "==",
+     "l": {
+      "dp": "CreditReport.RepresentativeScore"
+     },
+     "r": {
+      "dp": "Loan.RepresentativeScoreCheck"
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 2",
+    "test": "CreditReport.RepresentativeScore == Loan.RepresentativeScoreCheck",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-021",
+   "section": "Underwriting Borrowers: Qualifying Terms",
+   "pages": [
+    24
+   ],
+   "category": "Capacity",
+   "title": "HELOC qualifying payment",
+   "human_readable": "HELOC: qualify at the fully indexed rate plus 2% on the full line amount over the full term. CES: qualify at the note rate on the loan amount.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Note.OriginalBalance"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Qualifying Rate - Fully Indexed Rate + 2%"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "The qualifying payment is a calculation of the DTI numerator and is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-022",
+   "section": "Underwriting Property: Property Valuation Requirements",
+   "pages": [
+    25
+   ],
+   "category": "Collateral",
+   "title": "Valuation product by loan amount and HCLTV",
+   "human_readable": "First lien HELOCs over $400,000 or HCLTV over 65% need a full interior appraisal. Smaller loans and second liens may use an AVM, prior appraisal, exterior, desktop, hybrid or full appraisal.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.ValuationType",
+    "Note.OriginalBalance",
+    "Appraisal.CLTV"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "First lien HELOCs with loan amounts greater than $400,000 or with HCLTV > 65% require a full interior appraisal."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Valuation type codes (Appendix E) have no meanings on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-023",
+   "section": "Underwriting Property: Age of Appraisal",
+   "pages": [
+    26
+   ],
+   "category": "Collateral",
+   "title": "Appraisal within 12 months of the note",
+   "human_readable": "The property must be appraised within the 12 months before the note date. A new appraisal is required beyond 12 months.",
+   "applies_to": "Loans with an appraisal",
+   "check_in": [
+    "Appraisal.EffectiveDate",
+    "Note.NoteDate"
+   ],
+   "threshold": "Note date minus appraisal date <= 12 months",
+   "source_quotes": [
+    "the property must be appraised within the 12 months prior to the date of the note and mortgage."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "months_between",
+      "args": [
+       {
+        "dp": "Appraisal.EffectiveDate"
+       },
+       {
+        "dp": "Note.NoteDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 12
+     }
+    }
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 2",
+    "test": "months_between(Appraisal.EffectiveDate, Note.NoteDate) <= 12",
+    "fail_status": "FAIL"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-024",
+   "section": "Underwriting Property: Age of Appraisal",
+   "pages": [
+    26
+   ],
+   "category": "Collateral",
+   "title": "Appraisal older than 4 months needs an update (Form 1004D)",
+   "human_readable": "If the appraisal is more than four months and less than 12 months old at the note date, an appraisal update (Form 1004D) completed within four months of the note date is required.",
+   "applies_to": "Loans with an appraisal",
+   "check_in": [
+    "Appraisal.EffectiveDate",
+    "Note.NoteDate",
+    "AppraisalUpdate1004D"
+   ],
+   "threshold": "Appraisal age <= 4 months, else 1004D needed (file check)",
+   "source_quotes": [
+    "The appraisal update must occur within four months prior to the date of the note and mortgage."
+   ],
+   "if_it_fails": "Confirm a Form 1004D within four months of the note date is in the file.",
+   "testable_on_tape": true,
+   "mapping_status": "INFERRED",
+   "not_testable_reason": null,
+   "guide_conflict": null,
+   "machine": {
+    "scope": {
+     "op": "==",
+     "l": {
+      "dp": "Loan.LienPosition"
+     },
+     "r": {
+      "const": 2
+     }
+    },
+    "test": {
+     "op": "<=",
+     "l": {
+      "fn": "months_between",
+      "args": [
+       {
+        "dp": "Appraisal.EffectiveDate"
+       },
+       {
+        "dp": "Note.NoteDate"
+       }
+      ]
+     },
+     "r": {
+      "const": 4
+     }
+    },
+    "fail_status": "REVIEW"
+   },
+   "guideline": "BHC",
+   "machine_text": {
+    "scope": "Loan.LienPosition == 2",
+    "test": "months_between(Appraisal.EffectiveDate, Note.NoteDate) <= 4",
+    "fail_status": "REVIEW"
+   },
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-025",
+   "section": "Underwriting Property: Appraisal Waivers",
+   "pages": [
+    28
+   ],
+   "category": "Collateral",
+   "title": "Appraisal waivers not eligible",
+   "human_readable": "Appraisal waivers cannot be used.",
+   "applies_to": "All loans",
+   "check_in": [
+    "Appraisal.ValuationType"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Appraisal waivers are not eligible for use under this product"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Valuation type codes (Appendix E) have no meanings on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-026",
+   "section": "Underwriting Borrowers: Bank Statement Program",
+   "pages": [
+    18
+   ],
+   "category": "Income",
+   "title": "Bank statement program: self-employment at least 30% of income",
+   "human_readable": "Bank statement income requires a self-employed borrower whose self-employment income is at least 30% of qualifying income.",
+   "applies_to": "Bank statement loans",
+   "check_in": [
+    "LoanApplication.SelfEmployedIncomeShare"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Self-employment income must account for >= 30% of the total qualifying income."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Income by source is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-027",
+   "section": "Underwriting Borrowers: Other Sources of Income",
+   "pages": [
+    22
+   ],
+   "category": "Income",
+   "title": "Non-occupant borrower income is ineligible",
+   "human_readable": "Income from a non-occupant borrower cannot be used.",
+   "applies_to": "Loans with non-occupant borrowers",
+   "check_in": [
+    "LoanApplication.TotalMonthlyIncome"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "Non-Occupant Borrower Income is ineligible for qualifying under this product."
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Occupancy of each borrower is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  },
+  {
+   "id": "BHC-028",
+   "section": "Insurance: Title Insurance and Owner and Encumbrance Property Reports",
+   "pages": [
+    32
+   ],
+   "category": "Documentation",
+   "title": "Title product by lien position",
+   "human_readable": "First lien HELOCs need a full ALTA title policy. Second lien HELOCs and CESs need an Owner and Encumbrance report instead.",
+   "applies_to": "All loans",
+   "check_in": [
+    "TitleReport.SeniorLienCharacteristics"
+   ],
+   "threshold": "",
+   "source_quotes": [
+    "First lien HELOC originations require a full ALTA title insurance policy"
+   ],
+   "if_it_fails": "Ineligible. The guide gives no exception route, so refer to the underwriter.",
+   "testable_on_tape": false,
+   "mapping_status": "n/a",
+   "not_testable_reason": "Title product is not on the tape.",
+   "guide_conflict": null,
+   "machine": null,
+   "guideline": "BHC",
+   "machine_text": null,
+   "review_status": "poc_unreviewed"
+  }
+ ]
+}

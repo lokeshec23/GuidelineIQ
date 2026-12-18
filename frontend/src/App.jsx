@@ -16,6 +16,7 @@ const DashboardPage = lazy(() => import("./pages/Dashboard/DashboardPage"));
 const DashboardPreviewPage = lazy(() => import("./pages/Dashboard/DashboardPreviewPage"));
 const IngestPage = lazy(() => import("./pages/Ingest/IngestPage"));
 const ComparePage = lazy(() => import("./pages/Compare/ComparePage"));
+const GuidelineRulesPage = lazy(() => import("./pages/Rules/GuidelineRulesPage"));
 const SettingsPage = lazy(() => import("./pages/Settings/SettingsPage"));
 const AccountSettingsPage = lazy(() => import("./pages/Settings/AccountSettingsPage"));
 const PromptsPage = lazy(() => import("./pages/Prompts/PromptsPage"));
@@ -124,6 +125,7 @@ function AppRoutes() {
         <Route path="/dashboard/compare/:encryptedId" element={<DashboardPreviewPage mode="compare" />} />
         <Route path="/ingest" element={<IngestPage />} />
         <Route path="/compare" element={<ComparePage />} />
+        <Route path="/rules" element={<GuidelineRulesPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/account-settings" element={<AccountSettingsPage />} />
         <Route path="/prompts" element={<PromptsPage />} />

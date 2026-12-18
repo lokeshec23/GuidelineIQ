@@ -31,6 +31,7 @@ const ROUTE_PRELOADERS = {
   "/dashboard": () => import("../../pages/Dashboard/DashboardPage"),
   "/ingest": () => import("../../pages/Ingest/IngestPage"),
   "/compare": () => import("../../pages/Compare/ComparePage"),
+  "/rules": () => import("../../pages/Rules/GuidelineRulesPage"),
   "/config-parameters": () => import("../../pages/Settings/ConfigParametersPage"),
   "/management": () => import("../../pages/Management/ManagementPage"),
 };
@@ -39,13 +40,14 @@ const ROUTE_ORDER = {
   "/dashboard": 0,
   "/ingest": 1,
   "/compare": 2,
-  "/config-parameters": 3,
-  "/management": 4,
-  "/prompts": 5,
-  "/ingestion-prompt": 6,
-  "/comparison-prompt": 7,
-  "/settings": 8,
-  "/account-settings": 9,
+  "/rules": 3,
+  "/config-parameters": 4,
+  "/management": 5,
+  "/prompts": 6,
+  "/ingestion-prompt": 7,
+  "/comparison-prompt": 8,
+  "/settings": 9,
+  "/account-settings": 10,
 };
 
 const getRouteOrder = (pathname) => {
@@ -124,6 +126,7 @@ const MainLayout = ({ children }) => {
     "/dashboard": { title: "", subtitle: "" }, // Rendered inside DashboardPage (Ratelock style)
     "/ingest": { title: "", subtitle: "" }, // Rendered inside IngestPage (Ratelock style)
     "/compare": { title: "", subtitle: "" }, // Rendered inside ComparePage (Ratelock style)
+    "/rules": { title: "", subtitle: "" },
     "/prompts": {
       title: "Prompts",
       subtitle: "Manage system and user prompts",
@@ -356,6 +359,11 @@ const MainLayout = ({ children }) => {
         key: "/compare",
         icon: <GitCompare size={16} />,
         label: "Compare Guidelines",
+      },
+      {
+        key: "/rules",
+        icon: <Shield size={16} />,
+        label: "Guideline Rules",
       },
       {
         key: "/config-parameters",

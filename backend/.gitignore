@@ -97,4 +97,14 @@ results/
 qdrant_db/
 faiss_db/
 
-results/
+# Application logs (including rotated backups like app.log.1)
+logs/
+
+# Guideline rules (glrules) runtime & generated outputs
+results/glrules/
+loan_reports/
+*.rejected.json
+glr_tape_*/
+
+# Office / Excel temporary lock files
+~$*
