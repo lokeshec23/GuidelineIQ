@@ -35,9 +35,11 @@ export default function GuidelineRulesPage() {
   const [loadingRuns, setLoadingRuns] = useState(false);
   const [runsError, setRunsError] = useState(null);
 
-  // Search state per tab
+  // Search & pagination state per tab
   const [registrySearch, setRegistrySearch] = useState("");
   const [runSearch, setRunSearch] = useState("");
+  const [registryPagination, setRegistryPagination] = useState({ current: 1, pageSize: 10 });
+  const [runPagination, setRunPagination] = useState({ current: 1, pageSize: 10 });
 
   // Extraction drawer & form
   const [extractDrawerOpen, setExtractDrawerOpen] = useState(false);
@@ -183,6 +185,38 @@ export default function GuidelineRulesPage() {
         .includes(q);
     });
   }, [runsList, runSearch, registryMap]);
+
+  const safeRegistryPagination = useMemo(() => {
+    const pageSize = Math.max(1, registryPagination.pageSize || 10);
+    const maxPage = Math.max(1, Math.ceil(filteredRegistries.length / pageSize));
+    return {
+      current: Math.min(Math.max(1, registryPagination.current || 1), maxPage),
+      pageSize,
+    };
+  }, [registryPagination, filteredRegistries.length]);
+
+  const safeRunPagination = useMemo(() => {
+    const pageSize = Math.max(1, runPagination.pageSize || 10);
+    const maxPage = Math.max(1, Math.ceil(filteredRuns.length / pageSize));
+    return {
+      current: Math.min(Math.max(1, runPagination.current || 1), maxPage),
+      pageSize,
+    };
+  }, [runPagination, filteredRuns.length]);
+
+  const handleRegistryTableChange = useCallback((pag) => {
+    setRegistryPagination((prev) => ({
+      current: pag?.current || 1,
+      pageSize: pag?.pageSize || prev.pageSize,
+    }));
+  }, []);
+
+  const handleRunTableChange = useCallback((pag) => {
+    setRunPagination((prev) => ({
+      current: pag?.current || 1,
+      pageSize: pag?.pageSize || prev.pageSize,
+    }));
+  }, []);
 
   const handleViewRegistry = useCallback(
     (record) => {
@@ -510,7 +544,8 @@ export default function GuidelineRulesPage() {
         title: "S.no",
         key: "index",
         width: 75,
-        render: (_, __, index) => index + 1,
+        render: (_, __, index) =>
+          (safeRegistryPagination.current - 1) * safeRegistryPagination.pageSize + index + 1,
       },
       {
         title: "Guideline Name",
@@ -624,7 +659,7 @@ export default function GuidelineRulesPage() {
         ),
       },
     ],
-    [handleViewRegistry]
+    [handleViewRegistry, safeRegistryPagination]
   );
 
   const runColumns = useMemo(
@@ -633,7 +668,8 @@ export default function GuidelineRulesPage() {
         title: "S.no",
         key: "index",
         width: 75,
-        render: (_, __, index) => index + 1,
+        render: (_, __, index) =>
+          (safeRunPagination.current - 1) * safeRunPagination.pageSize + index + 1,
       },
       {
         title: "Loan Tape File",
@@ -755,11 +791,22 @@ export default function GuidelineRulesPage() {
         ),
       },
     ],
-    [registryMap, handleViewRun]
+    [registryMap, handleViewRun, safeRunPagination]
   );
 
   const activeSearchValue = activeTab === "rules" ? registrySearch : runSearch;
-  const setActiveSearchValue = activeTab === "rules" ? setRegistrySearch : setRunSearch;
+  const setActiveSearchValue = useCallback(
+    (value) => {
+      if (activeTab === "rules") {
+        setRegistrySearch(value);
+        setRegistryPagination((prev) => ({ ...prev, current: 1 }));
+      } else {
+        setRunSearch(value);
+        setRunPagination((prev) => ({ ...prev, current: 1 }));
+      }
+    },
+    [activeTab]
+  );
   const activeCount = activeTab === "rules" ? registries.length : runsList.length;
 
   const extractSourceLabel = useMemo(() => {
@@ -923,7 +970,7 @@ export default function GuidelineRulesPage() {
 
       {/* 3. Tab Body: Dashboard-style Data Tables */}
       {activeTab === "rules" ? (
-        <div className="flex-1 overflow-hidden">
+        <div className="glr-table-section">
           {registriesError && (
             <Alert
               type="error"
@@ -943,8 +990,10 @@ export default function GuidelineRulesPage() {
             columns={registryColumns}
             dataSource={filteredRegistries}
             rowKey="id"
-            pagination={{ pageSize: 10 }}
-            scroll={{ x: "max-content", y: "calc(100vh - 410px)" }}
+            serverSide={false}
+            pagination={safeRegistryPagination}
+            onChange={handleRegistryTableChange}
+            scroll={{ x: "max-content", y: "calc(100dvh - 320px)" }}
             className="history-table responsive-table"
             loading={loadingRegistries}
           />
@@ -1016,7 +1065,7 @@ export default function GuidelineRulesPage() {
             )}
           </div>
 
-          <div className="flex-1 overflow-hidden">
+          <div className="glr-table-section">
             {runsError && (
               <Alert
                 type="error"
@@ -1036,8 +1085,10 @@ export default function GuidelineRulesPage() {
               columns={runColumns}
               dataSource={filteredRuns}
               rowKey="id"
-              pagination={{ pageSize: 10 }}
-              scroll={{ x: "max-content", y: "calc(100vh - 480px)" }}
+              serverSide={false}
+              pagination={safeRunPagination}
+              onChange={handleRunTableChange}
+              scroll={{ x: "max-content", y: "calc(100dvh - 440px)" }}
               className="history-table responsive-table"
               loading={loadingRuns}
             />

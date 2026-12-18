@@ -21,6 +21,7 @@
   color: var(--ld-gray-dark);
   border-right: 1px solid var(--ld-gray-border);
   height: calc(100vh - 60px);
+  height: calc(100dvh - 60px);
   position: fixed;
   top: 60px;
   left: 0;
@@ -216,6 +217,7 @@
 .ld-app-shell-content {
   background: var(--ld-body-bg);
   height: calc(100vh - 60px);
+  height: calc(100dvh - 60px);
   margin-top: 60px;
   overflow-y: auto;
   overflow-x: hidden;

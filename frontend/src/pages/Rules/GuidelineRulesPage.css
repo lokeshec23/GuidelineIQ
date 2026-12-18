@@ -5,11 +5,14 @@
 }
 
 .glr-dashboard-container {
-  height: auto;
+  height: calc(100vh - 100px);
+  height: calc(100dvh - 100px);
+  min-height: 460px;
   display: flex;
   flex-direction: column;
   padding: 0;
   gap: 14px;
+  overflow: hidden;
 }
 
 .glr-table-primary {
@@ -18,9 +21,60 @@
 }
 
 .glr-tape-tab-stack {
+  flex: 1 1 0%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.glr-table-section {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.glr-table-section .dt-table-shell {
+  flex: 1 1 0%;
+  min-height: 0;
+  height: 100%;
+}
+
+.glr-table-section .dt-grid-with-settings {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.glr-table-section .dt-grid-main,
+.glr-table-section .ant-table-wrapper,
+.glr-table-section .ant-spin-nested-loading,
+.glr-table-section .ant-spin-container,
+.glr-table-section .ant-table,
+.glr-table-section .ant-table-container {
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.glr-table-section .ant-table-header {
+  flex-shrink: 0;
+}
+
+.glr-table-section .ant-table-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: auto !important;
+}
+
+.glr-table-section .dt-pagination-bar {
+  flex-shrink: 0;
 }
 
 .glr-run-launcher {
@@ -1513,6 +1567,17 @@
 }
 
 @media (max-width: 768px) {
+  .glr-dashboard-container {
+    height: auto;
+    min-height: calc(100vh - 100px);
+    min-height: calc(100dvh - 100px);
+    overflow: visible;
+  }
+
+  .glr-table-section {
+    min-height: 55dvh;
+  }
+
   .glr-header-controls,
   .glr-registry-select,
   .glr-past-run-select,

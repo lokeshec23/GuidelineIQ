@@ -925,11 +925,12 @@ const DataTable = ({
   const [colSearch, setColSearch] = useState("");
   const [dragColKey, setDragColKey] = useState(null);
 
-  // Local pagination state fallback when pagination prop is not server-controlled
+  // Local pagination & sort state fallback when pagination is not server-controlled
   const [localPage, setLocalPage] = useState(1);
   const [localPageSize, setLocalPageSize] = useState(
-    (pagination && typeof pagination === "object" && pagination.pageSize) || 10
+    (pagination && typeof pagination === "object" && (pagination.pageSize ?? pagination.defaultPageSize)) || 10
   );
+  const [localSorter, setLocalSorter] = useState(null);
 
   // Reconcile column keys if columns prop changes dynamically
   useEffect(() => {
@@ -987,14 +988,27 @@ const DataTable = ({
       : !isPaginationDisabled &&
         Boolean(pagination && typeof pagination === "object" && pagination.total !== undefined);
 
-  const currentPage =
-    !isPaginationDisabled && pagination && typeof pagination === "object" && pagination.current !== undefined
-      ? pagination.current
-      : localPage;
-  const currentPageSize =
-    !isPaginationDisabled && pagination && typeof pagination === "object" && pagination.pageSize !== undefined
-      ? pagination.pageSize
-      : localPageSize;
+  const hasPaginationConfig = !isPaginationDisabled && Boolean(pagination && typeof pagination === "object");
+  const hasPaginationHandler =
+    typeof onChange === "function" || (hasPaginationConfig && typeof pagination.onChange === "function");
+  const isPageControlled = hasPaginationConfig && pagination.current !== undefined;
+  const isPageSizeControlled =
+    hasPaginationConfig &&
+    pagination.pageSize !== undefined &&
+    (isServerPaginated || (isPageControlled && hasPaginationHandler));
+
+  const propPageSize = hasPaginationConfig ? pagination.pageSize : undefined;
+  useEffect(() => {
+    if (propPageSize !== undefined && !isPageSizeControlled) {
+      setLocalPageSize(propPageSize);
+    }
+  }, [propPageSize, isPageSizeControlled]);
+
+  const rawCurrentPage = isPageControlled ? pagination.current : localPage;
+  const currentPageSize = Math.max(
+    1,
+    Number(isPageSizeControlled ? pagination.pageSize : localPageSize) || 10
+  );
 
   // Convert local customFilters keyed by colKey -> server filter payload keyed by dataIndex
   const buildServerFiltersPayload = useCallback(
@@ -1019,17 +1033,28 @@ const DataTable = ({
       customFiltersRef.current = next;
       setCustomFilters(next);
 
-      if (isServerPaginated && onChange) {
+      if (!isPageControlled) {
+        setLocalPage(1);
+      }
+      if (onChange && (isServerPaginated || isPageControlled)) {
         onChange(
           { current: 1, pageSize: currentPageSize },
           buildServerFiltersPayload(next),
           lastSorterRef.current
         );
-      } else {
-        setLocalPage(1);
+      } else if (hasPaginationConfig && typeof pagination?.onChange === "function") {
+        pagination.onChange(1, currentPageSize);
       }
     },
-    [isServerPaginated, onChange, currentPageSize, buildServerFiltersPayload]
+    [
+      isServerPaginated,
+      isPageControlled,
+      hasPaginationConfig,
+      pagination,
+      onChange,
+      currentPageSize,
+      buildServerFiltersPayload,
+    ]
   );
 
   // Build cascading/dependent unique values for the currently open column filter modal
@@ -1100,6 +1125,20 @@ const DataTable = ({
     if (isServerPaginated) return dataSource || [];
     return (dataSource || []).filter((row) => rowMatchesFilters(row, customFilters, colMap));
   }, [isServerPaginated, dataSource, customFilters, colMap]);
+
+  // Apply client-side sorting across all filtered rows before slicing for pagination
+  const sortedData = useMemo(() => {
+    if (isServerPaginated) return filteredData;
+    const activeSorter = Array.isArray(localSorter) ? localSorter[0] : localSorter;
+    if (!activeSorter || !activeSorter.order) return filteredData;
+    const sortKey = activeSorter.columnKey !== undefined ? String(activeSorter.columnKey) : null;
+    const sortCol =
+      (sortKey && colMap[sortKey]) ||
+      Object.values(colMap).find((c) => c.dataIndex === activeSorter.field);
+    if (!sortCol || typeof sortCol.sorter !== "function") return filteredData;
+    const factor = activeSorter.order === "ascend" ? 1 : -1;
+    return [...filteredData].sort((a, b) => factor * sortCol.sorter(a, b, activeSorter.order));
+  }, [isServerPaginated, filteredData, localSorter, colMap]);
 
   // Resize handler
   const handleResize = useCallback((colKey, nextWidth) => {
@@ -1222,25 +1261,44 @@ const DataTable = ({
     handleResize,
   ]);
 
-  const effectiveTotal = isServerPaginated ? pagination.total : filteredData.length;
+  const effectiveTotal = isServerPaginated ? pagination.total : sortedData.length;
+  const maxPage = Math.max(1, Math.ceil((effectiveTotal || 0) / currentPageSize));
+  const currentPage = isPaginationDisabled
+    ? 1
+    : isServerPaginated
+      ? rawCurrentPage
+      : Math.min(Math.max(1, Number(rawCurrentPage) || 1), maxPage);
+
+  useEffect(() => {
+    if (!isPaginationDisabled && !isServerPaginated && !isPageControlled && localPage > maxPage) {
+      setLocalPage(maxPage);
+    }
+  }, [isPaginationDisabled, isServerPaginated, isPageControlled, localPage, maxPage]);
 
   const paginatedRows = useMemo(() => {
-    if (isPaginationDisabled || isServerPaginated) return filteredData;
+    if (isPaginationDisabled || isServerPaginated) return sortedData;
     const start = (currentPage - 1) * currentPageSize;
-    return filteredData.slice(start, start + currentPageSize);
-  }, [filteredData, isPaginationDisabled, isServerPaginated, currentPage, currentPageSize]);
+    return sortedData.slice(start, start + currentPageSize);
+  }, [sortedData, isPaginationDisabled, isServerPaginated, currentPage, currentPageSize]);
 
   const handlePageOrSizeChange = (nextPage, nextSize) => {
-    const resolvedSize = nextSize === "All" ? Math.max(effectiveTotal, 10000) : Number(nextSize);
-    if (isServerPaginated && onChange) {
+    const resolvedSize =
+      nextSize === "All" ? Math.max(effectiveTotal, 10000) : Math.max(1, Number(nextSize) || 10);
+    if (!isPageControlled) {
+      setLocalPage(nextPage);
+    }
+    if (!isPageSizeControlled) {
+      setLocalPageSize(resolvedSize);
+    }
+    if (hasPaginationConfig && typeof pagination.onChange === "function") {
+      pagination.onChange(nextPage, resolvedSize);
+    }
+    if (onChange && (isServerPaginated || isPageControlled || isPageSizeControlled)) {
       onChange(
         { current: nextPage, pageSize: resolvedSize },
         buildServerFiltersPayload(customFilters),
         lastSorterRef.current
       );
-    } else {
-      setLocalPage(nextPage);
-      setLocalPageSize(resolvedSize);
     }
   };
 
@@ -1325,10 +1383,16 @@ const DataTable = ({
             pagination={false}
             onChange={(pag, _antFilters, sorter) => {
               lastSorterRef.current = sorter;
+              if (!isServerPaginated) {
+                setLocalSorter(sorter);
+                if (!isPageControlled) {
+                  setLocalPage(1);
+                }
+              }
               if (onChange) {
                 onChange(
                   {
-                    current: currentPage,
+                    current: isServerPaginated ? currentPage : 1,
                     pageSize: currentPageSize,
                     ...pag,
                   },
