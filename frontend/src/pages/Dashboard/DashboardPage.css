@@ -44,19 +44,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
+  background: var(--ld-surface);
+  border: 1px solid var(--ld-gray-border);
   border-left-width: 4px;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08);
+  box-shadow: var(--ld-card-shadow);
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
   text-align: left;
 }
 
 .ld-stat-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  background: var(--ld-surface-elevated);
+  box-shadow: var(--ld-card-shadow);
 }
 
 .ld-stat-card--selected {
@@ -64,6 +65,12 @@
   border-color: #1a729d !important;
   border-left-color: #24a1dd !important;
   color: #ffffff !important;
+}
+
+[data-theme="dark"] .ld-stat-card--selected {
+  background: linear-gradient(135deg, #133e59 0%, #174b6b 100%) !important;
+  border-color: #24a1dd !important;
+  border-left-color: #38b6f2 !important;
 }
 
 .ld-stat-card__icon {
@@ -76,9 +83,19 @@
   flex-shrink: 0;
 }
 
+.ld-stat-card__icon--ingest {
+  background: var(--ld-primary-subtle);
+  color: var(--ld-primary-hover);
+}
+
+.ld-stat-card__icon--compare {
+  background: var(--ld-teal-bg);
+  color: var(--ld-teal);
+}
+
 .ld-stat-card--selected .ld-stat-card__icon {
-  background: #e9f6fc !important;
-  color: #1a729d !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
 }
 
 .ld-stat-card__title {
@@ -89,11 +106,19 @@
   white-space: nowrap;
 }
 
+.ld-stat-card__title--ingest {
+  color: var(--ld-primary-hover);
+}
+
+.ld-stat-card__title--compare {
+  color: var(--ld-teal);
+}
+
 .ld-stat-card__value {
   font-size: 18px;
   font-weight: 700;
   line-height: 22px;
-  color: #141414;
+  color: var(--ld-gray-dark);
 }
 
 .ld-stat-card--selected .ld-stat-card__title,
@@ -104,7 +129,7 @@
 
 .ld-stat-card__sub {
   font-size: 10px;
-  color: rgba(48, 48, 48, 0.7);
+  color: var(--ld-gray-muted);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -136,21 +161,21 @@
   font-size: 11px;
   font-weight: 500;
   line-height: 15px;
-  background: #ffffff;
-  color: #141414;
-  border: 1px solid #e0e0e0;
+  background: var(--ld-surface);
+  color: var(--ld-gray-dark);
+  border: 1px solid var(--ld-gray-border);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .ld-stat-pill:hover {
-  background: #f9fafb;
+  background: var(--ld-surface-hover);
 }
 
 .ld-stat-pill--active {
-  background: #e9f6fc !important;
-  color: #1a729d !important;
-  border-color: #1a729d !important;
+  background: var(--ld-primary-subtle) !important;
+  color: var(--ld-primary-hover) !important;
+  border-color: var(--ld-primary) !important;
   font-weight: 600;
 }
 
@@ -181,14 +206,15 @@
   width: 220px !important;
   height: 32px !important;
   border-radius: 5px !important;
-  border: 1px solid #e0e0e0 !important;
+  border: 1px solid var(--ld-gray-border) !important;
+  background: var(--ld-surface-elevated) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
   font-size: 12px !important;
 }
 
 .ld-search-box:hover,
 .ld-search-box:focus-within {
-  border-color: #24a1dd !important;
+  border-color: var(--ld-primary) !important;
 }
 
 /* File Tags */
@@ -197,9 +223,9 @@
   font-weight: 500 !important;
   font-size: 11px !important;
   padding: 1px 7px !important;
-  background: #e9f6fc !important;
-  color: #1a729d !important;
-  border: 1px solid rgba(36, 161, 221, 0.35) !important;
+  background: var(--ld-primary-subtle) !important;
+  color: var(--ld-primary-hover) !important;
+  border: 1px solid var(--ld-primary-border) !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
@@ -213,7 +239,7 @@
   font-family: "Creato Display", sans-serif;
   font-size: 11px;
   font-weight: 600;
-  color: #24a1dd;
+  color: var(--ld-primary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -222,16 +248,16 @@
 }
 
 .ld-table-action-link:hover {
-  color: #1a729d;
+  color: var(--ld-primary-hover);
   text-decoration: underline;
 }
 
 .ld-table-action-link--danger {
-  color: #dc2626;
+  color: var(--ld-red);
 }
 
 .ld-table-action-link--danger:hover {
-  color: #b91c1c;
+  color: var(--ld-red);
 }
 
 .ant-table-pagination.ant-pagination {

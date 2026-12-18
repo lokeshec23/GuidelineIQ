@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import { Form, Input, Button, Card, Typography, Checkbox } from "antd";
 import { UserOutlined, LockOutlined, LoginOutlined } from "@ant-design/icons";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { useNavigate, Link } from "react-router-dom";
 import { API_BASE_URL } from "../../services/api";
+import { Sun, Moon } from "../../components/common/LucideIcons";
 
 const { Title, Text } = Typography;
 
@@ -15,7 +17,7 @@ const Logo = () => (
     <img
       src="/gc_logo.svg"
       alt="GuidelineIQ Logo"
-      className="h-10 mx-auto" // Adjust height (h-10) as needed
+      className="ld-brand-logo h-10 mx-auto"
     />
   </div>
 );
@@ -24,6 +26,7 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
   const { login } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const handleSubmit = async (values) => {
@@ -54,13 +57,22 @@ const LoginPage = () => {
 
   return (
     <div className="auth-background">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className="ld-theme-toggle-btn fixed top-5 right-5 z-20"
+        title={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
+        aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
+      >
+        {isDark ? <Sun size={16} /> : <Moon size={16} />}
+      </button>
       <div className="circle circle-left"></div>
       <div className="circle circle-right"></div>
       <div className="bottom-curve"></div>
-      <Card className="w-full max-w-sm shadow-2xl rounded-xl login-card">
+      <Card className="w-full max-w-sm shadow-2xl rounded-xl login-card border-[var(--ld-gray-border)] bg-[var(--ld-surface)]">
         <Logo />
         <div className="text-center mb-4">
-          <Title level={3} className="!font-poppins text-gray-700">
+          <Title level={3} className="!font-poppins !text-[var(--ld-gray-dark)]">
             Log In
           </Title>
         </div>
@@ -106,7 +118,7 @@ const LoginPage = () => {
               <Form.Item name="remember" valuePropName="checked" noStyle>
                 <Checkbox>Remember me</Checkbox>
               </Form.Item>
-              <Link to="/forgot-password" className="text-blue-600 hover:text-blue-700 text-sm">
+              <Link to="/forgot-password" className="text-[var(--ld-primary)] hover:text-[var(--ld-primary-hover)] text-sm">
                 Forgot password?
               </Link>
             </div>
@@ -130,10 +142,10 @@ const LoginPage = () => {
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200"></div>
+              <div className="w-full border-t border-[var(--ld-gray-border)]"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500 uppercase tracking-widest text-[10px] font-bold">
+              <span className="px-2 bg-[var(--ld-surface)] text-[var(--ld-gray-muted)] uppercase tracking-widest text-[10px] font-bold">
                 OR LOG IN WITH
               </span>
             </div>
@@ -144,7 +156,7 @@ const LoginPage = () => {
             size="large"
             icon={<img src="/Microsoft_logo.png" alt="Microsoft" style={{ width: 18, marginRight: 8 }} />}
             onClick={handleMicrosoftLogin}
-            className="flex items-center justify-center border-gray-300 hover:border-blue-500 hover:text-blue-600 transition-all font-medium rounded-lg h-[45px]"
+            className="flex items-center justify-center transition-all font-medium rounded-lg h-[45px]"
           >
             Microsoft
           </Button>
@@ -154,7 +166,7 @@ const LoginPage = () => {
               Don't have an account?{" "}
               <Link
                 to="/register"
-                className="font-semibold text-blue-600 hover:underline"
+                className="font-semibold text-[var(--ld-primary)] hover:text-[var(--ld-primary-hover)] hover:underline"
               >
                 Register now
               </Link>

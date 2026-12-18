@@ -1,18 +1,18 @@
 /* ===== Professional Ingest & Compare Preview Table Styles ===== */
 
 .antd-excel-preview-table .ant-table-wrapper {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--ld-gray-border);
   border-radius: 8px;
   overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background: var(--ld-surface);
+  box-shadow: var(--ld-card-shadow);
 }
 
 /* Scrollbars */
 .antd-excel-preview-table .ant-table-body,
 .antd-excel-preview-table .ant-table-content {
   scrollbar-width: thin !important;
-  scrollbar-color: #cbd5e1 #f8fafc !important;
+  scrollbar-color: var(--ld-scroll-bg) transparent !important;
   overflow: auto !important;
 }
 
@@ -25,34 +25,34 @@
 
 .antd-excel-preview-table .ant-table-body::-webkit-scrollbar-track,
 .antd-excel-preview-table .ant-table-content::-webkit-scrollbar-track {
-  background: #f8fafc !important;
+  background: var(--ld-surface-subtle) !important;
   border-radius: 8px !important;
 }
 
 .antd-excel-preview-table .ant-table-body::-webkit-scrollbar-thumb,
 .antd-excel-preview-table .ant-table-content::-webkit-scrollbar-thumb {
-  background: #cbd5e1 !important;
+  background: var(--ld-scroll-bg) !important;
   border-radius: 8px !important;
-  border: 2px solid #f8fafc !important;
+  border: 2px solid var(--ld-surface-subtle) !important;
   min-height: 40px !important;
 }
 
 .antd-excel-preview-table .ant-table-body::-webkit-scrollbar-thumb:hover,
 .antd-excel-preview-table .ant-table-content::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8 !important;
+  background: var(--ld-primary) !important;
 }
 
 /* Header Styling */
 .antd-excel-preview-table .ant-table-thead > tr > th {
-  background: #1a729d !important;
-  color: #ffffff !important;
+  background: var(--ld-table-header-bg) !important;
+  color: var(--ld-table-header-color) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   line-height: 1.4 !important;
   letter-spacing: 0.02em;
   padding: 10px 14px !important;
-  border-bottom: 1px solid #155d81 !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.22) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
   text-align: left !important;
   white-space: normal !important;
   word-break: break-word;
@@ -60,7 +60,7 @@
 }
 
 .antd-excel-preview-table .ant-table-thead > tr > th.ant-table-cell-fix-left {
-  background: #155d81 !important;
+  background: var(--ld-table-header-hover) !important;
   text-align: center !important;
 }
 
@@ -68,10 +68,10 @@
 .antd-excel-preview-table .ant-table-tbody > tr > td {
   font-size: 13px !important;
   line-height: 1.6 !important;
-  color: #1e293b !important;
+  color: var(--ld-gray-dark) !important;
   padding: 11px 14px !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-  border-right: 1px solid #f1f5f9 !important;
+  border-bottom: 1px solid var(--ld-gray-border) !important;
+  border-right: 1px solid var(--ld-gray-border) !important;
   vertical-align: top !important;
   transition: background-color 0.15s ease;
 }
@@ -80,20 +80,20 @@
 .antd-excel-preview-table .ant-table-tbody > tr:nth-child(odd) > td,
 .antd-excel-preview-table .ant-table-tbody > tr:nth-child(odd) > td.ant-table-cell-fix-left,
 .antd-excel-preview-table .ant-table-tbody > tr:nth-child(odd) > td.ant-table-cell-fix-right {
-  background-color: #ffffff !important;
+  background-color: var(--ld-surface) !important;
 }
 
 .antd-excel-preview-table .ant-table-tbody > tr:nth-child(even) > td,
 .antd-excel-preview-table .ant-table-tbody > tr:nth-child(even) > td.ant-table-cell-fix-left,
 .antd-excel-preview-table .ant-table-tbody > tr:nth-child(even) > td.ant-table-cell-fix-right {
-  background-color: #f8fafc !important;
+  background-color: var(--ld-table-row-even) !important;
 }
 
 /* Hover Highlight */
 .antd-excel-preview-table .ant-table-tbody > tr:hover > td,
 .antd-excel-preview-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left,
 .antd-excel-preview-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right {
-  background-color: #eff8fd !important;
+  background-color: var(--ld-table-row-hover) !important;
 }
 
 /* Fixed Columns Layering */
@@ -111,19 +111,19 @@
   text-align: center;
   font-weight: 600;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ld-gray-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .preview-cell-empty {
-  color: #94a3b8;
+  color: var(--ld-gray-muted);
   font-size: 13px;
   user-select: none;
 }
 
 .preview-cell-param {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ld-gray-dark);
   font-size: 13px;
   line-height: 1.5;
   word-break: break-word;
@@ -131,7 +131,7 @@
 
 .preview-cell-category {
   font-weight: 500;
-  color: #334155;
+  color: var(--ld-gray);
   font-size: 12.5px;
   line-height: 1.5;
   word-break: break-word;
@@ -140,7 +140,7 @@
 .preview-cell-text {
   font-size: 13px;
   line-height: 1.6;
-  color: #1e293b;
+  color: var(--ld-gray-dark);
   white-space: pre-line;
   word-break: break-word;
   overflow-wrap: anywhere;
@@ -159,7 +159,7 @@
   list-style-type: disc;
   font-size: 13px;
   line-height: 1.6;
-  color: #1e293b;
+  color: var(--ld-gray-dark);
 }
 
 .preview-cell-bullets li + li {
@@ -181,7 +181,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #0284c7;
+  color: var(--ld-primary-hover);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -189,14 +189,14 @@
 }
 
 .preview-cell-expand-btn:hover {
-  color: #0369a1;
+  color: var(--ld-primary);
   text-decoration: underline;
 }
 
 .preview-cell-notes {
-  border-left: 3px solid #bae6fd;
+  border-left: 3px solid var(--ld-primary-border);
   padding-left: 10px;
-  color: #334155;
+  color: var(--ld-gray);
 }
 
 .preview-cell-badge {
@@ -212,39 +212,39 @@
 }
 
 .preview-cell-badge--hard {
-  background: #fef2f2;
-  color: #b91c1c;
-  border-color: #fecaca;
+  background: var(--ld-red-bg);
+  color: var(--ld-red);
+  border-color: var(--ld-red-border);
 }
 
 .preview-cell-badge--soft {
-  background: #fffbeb;
-  color: #b45309;
-  border-color: #fde68a;
+  background: var(--ld-yellow-bg);
+  color: var(--ld-yellow);
+  border-color: var(--ld-yellow-border);
 }
 
 .preview-cell-badge--match {
-  background: #f0fdf4;
-  color: #15803d;
-  border-color: #bbf7d0;
+  background: var(--ld-green-bg);
+  color: var(--ld-green);
+  border-color: var(--ld-green-border);
 }
 
 .preview-cell-badge--diff {
-  background: #fff7ed;
-  color: #c2410c;
-  border-color: #fed7aa;
+  background: var(--ld-orange-bg);
+  color: var(--ld-orange);
+  border-color: var(--ld-orange-border);
 }
 
 .preview-cell-badge--added {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border-color: #bfdbfe;
+  background: var(--ld-blue-bg);
+  color: var(--ld-blue);
+  border-color: var(--ld-blue-border);
 }
 
 .preview-cell-badge--neutral {
-  background: #f1f5f9;
-  color: #475569;
-  border-color: #e2e8f0;
+  background: var(--ld-gray-bg);
+  color: var(--ld-gray-muted);
+  border-color: var(--ld-gray-border);
 }
 
 .preview-page-pill {
@@ -254,17 +254,18 @@
   border-radius: 6px;
   font-size: 12px;
   font-weight: 500;
-  color: #0369a1;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
+  color: var(--ld-primary-hover);
+  background: var(--ld-primary-subtle);
+  border: 1px solid var(--ld-primary-border);
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .preview-page-pill:hover {
-  background: #e0f2fe;
-  border-color: #7dd3fc;
+  background: var(--ld-primary);
+  color: #ffffff;
+  border-color: var(--ld-primary);
 }
 
 /* Tabs polish */

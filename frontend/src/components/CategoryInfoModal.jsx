@@ -86,7 +86,7 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
       dataIndex: "parameter",
       key: "parameter",
       sorter: true,
-      render: (text) => <span className="font-semibold text-gray-800 text-sm">{text}</span>
+      render: (text) => <span className="font-semibold text-[var(--ld-gray-dark)] text-sm">{text}</span>
     },
     {
       title: "Category",
@@ -94,7 +94,7 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
       key: "category",
       sorter: true,
       render: (text) => (
-        <Tag color="processing" className="text-[11px] px-2 rounded-full border-transparent bg-blue-50 text-blue-600">
+        <Tag color="processing" className="text-[11px] px-2 rounded-full border-[var(--ld-primary-border)] bg-[var(--ld-primary-subtle)] text-[var(--ld-primary-hover)]">
           {text}
         </Tag>
       )
@@ -104,7 +104,7 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
       dataIndex: "subcategory",
       key: "subcategory",
       sorter: true,
-      render: (text) => <span className="text-[11px] text-gray-500">{text || "—"}</span>
+      render: (text) => <span className="text-[11px] text-[var(--ld-gray-muted)]">{text || "—"}</span>
     }
   ], []);
 
@@ -132,14 +132,14 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
       className="category-info-modal"
       destroyOnClose
     >
-      <div className="filter-section-container mb-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
+      <div className="filter-section-container mb-6 p-4 bg-[var(--ld-surface-elevated)] rounded-xl border border-[var(--ld-gray-border)]">
          <Row gutter={[16, 16]}>
             <Col xs={24} md={8}>
               <div className="filter-item">
-                <span className="text-[12px] font-semibold text-gray-500 mb-1 block">Search</span>
+                <span className="text-[12px] font-semibold text-[var(--ld-gray-muted)] mb-1 block">Search</span>
                 <Input
                   placeholder="Parameter name..."
-                  prefix={<SearchOutlined className="text-gray-400" />}
+                  prefix={<SearchOutlined className="text-[var(--ld-gray-muted)]" />}
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                   allowClear
@@ -149,7 +149,7 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
             </Col>
             <Col xs={24} md={7}>
               <div className="filter-item">
-                <span className="text-[12px] font-semibold text-gray-500 mb-1 block">Category</span>
+                <span className="text-[12px] font-semibold text-[var(--ld-gray-muted)] mb-1 block">Category</span>
                 <Select
                   mode="multiple"
                   placeholder="All Categories"
@@ -168,7 +168,7 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
             </Col>
             <Col xs={24} md={7}>
               <div className="filter-item">
-                <span className="text-[12px] font-semibold text-gray-500 mb-1 block">Sub Category</span>
+                <span className="text-[12px] font-semibold text-[var(--ld-gray-muted)] mb-1 block">Sub Category</span>
                 <Select
                   mode="multiple"
                   placeholder="All Sub Categories"

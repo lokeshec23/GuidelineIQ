@@ -467,7 +467,7 @@ export default function GuidelineRulesPage() {
       render: (id, r) => (
         <div>
           <strong>{id}</strong>
-          <div style={{ fontSize: 11, color: "#6b7280" }}>
+          <div style={{ fontSize: 11, color: "var(--ld-gray-muted)" }}>
             p.{r.page ?? (Array.isArray(r.pages) && r.pages.length ? r.pages.join(", ") : "-")}
           </div>
         </div>
@@ -486,7 +486,7 @@ export default function GuidelineRulesPage() {
               {r.machine_text.test}
             </div>
           ) : (
-            <div style={{ fontSize: 12, color: "#6b7280", marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: "var(--ld-gray-muted)", marginTop: 4 }}>
               Human-only: {r.not_testable_reason || "Not machine testable"}
             </div>
           )}
@@ -931,7 +931,7 @@ export default function GuidelineRulesPage() {
                       <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>
                         Run Rules on PII-Masked Loan Tape
                       </h3>
-                      <span style={{ fontSize: 12, color: "#6b7280" }}>
+                      <span style={{ fontSize: 12, color: "var(--ld-gray-muted)" }}>
                         Filename must contain <code>_MASKED</code> and include a <code>PII_Mask_Log</code> sheet.
                       </span>
                     </div>

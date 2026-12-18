@@ -636,7 +636,7 @@ const ColumnFilterModal = ({
         <button
           type="button"
           onClick={onClose}
-          className="text-gray-400 hover:text-gray-700 border-0 bg-transparent cursor-pointer p-0.5 leading-none"
+          className="text-[var(--ld-gray-muted)] hover:text-[var(--ld-gray-dark)] border-0 bg-transparent cursor-pointer p-0.5 leading-none"
           aria-label="Close filter"
         >
           <CloseOutlined style={{ fontSize: 12 }} />
@@ -791,7 +791,7 @@ const ColumnFilterModal = ({
             )}
 
             {filteredOptions.length === 0 ? (
-              <span className="text-xs text-gray-400 py-3 text-center">
+              <span className="text-xs text-[var(--ld-gray-muted)] py-3 text-center">
                 {loadingOptions ? "Loading options..." : "No matching options"}
               </span>
             ) : (
@@ -834,7 +834,7 @@ const ColumnFilterModal = ({
               {loadingOptions ? (
                 "Searching..."
               ) : selectedValues.length > 0 ? (
-                <strong className="text-[#1a729d] font-semibold">
+                <strong className="text-[var(--ld-primary-hover)] font-semibold">
                   {selectedValues.length} selected
                 </strong>
               ) : (
@@ -1384,7 +1384,7 @@ const RateLockTable = ({
       {!isPaginationDisabled && showPaginationBar && (
         <div className="rl-pagination-bar">
           <div className="rl-pagination-left">
-            <span className="text-gray-500">Items per page:</span>
+            <span className="text-[var(--ld-gray-muted)]">Items per page:</span>
             <Select
               size="small"
               value={currentPageSize >= 10000 ? "All" : String(currentPageSize)}
@@ -1446,8 +1446,8 @@ const RateLockTable = ({
         title={
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <SettingOutlined className="text-[#1a729d]" />
-              <span className="font-bold text-[#141414]">Table Settings</span>
+              <SettingOutlined className="text-[var(--ld-primary)]" />
+              <span className="font-bold text-[var(--ld-gray-dark)]">Table Settings</span>
             </div>
             <div className="flex items-center gap-1">
               <Tooltip title={isMaximized ? "Restore width" : "Maximize"}>
@@ -1494,7 +1494,7 @@ const RateLockTable = ({
                     className="mb-3"
                   />
                   <div className="flex items-center justify-between mb-3 text-xs">
-                    <span className="font-semibold text-gray-600">
+                    <span className="font-semibold text-[var(--ld-gray-muted)]">
                       {visibleCount}/{defaultKeys.length} SELECTED
                     </span>
                     <Button
@@ -1537,8 +1537,8 @@ const RateLockTable = ({
                           className={`rl-col-item ${dragColKey === key ? "rl-col-item--dragging" : ""}`}
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <DragOutlined className="text-gray-400 cursor-grab" />
-                            <span className="text-xs font-medium text-gray-800 truncate">
+                            <DragOutlined className="text-[var(--ld-gray-muted)] cursor-grab" />
+                            <span className="text-xs font-medium text-[var(--ld-gray-dark)] truncate">
                               {title}
                             </span>
                           </div>

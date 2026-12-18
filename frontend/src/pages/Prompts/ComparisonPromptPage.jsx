@@ -151,7 +151,7 @@ const ComparisonPromptPage = () => {
         <Form form={form} layout="vertical">
           {/* Model Selection Dropdown */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-[var(--ld-gray)] mb-2">
               Select Model
             </label>
             <Select

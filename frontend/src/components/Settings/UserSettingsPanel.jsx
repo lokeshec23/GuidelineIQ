@@ -252,19 +252,19 @@ export const AppearanceSettingsContent = ({ singleColumn = false }) => {
                 )}
 
                 {option.id === "dark" && (
-                  <div className="h-full w-full bg-[#0f1419] flex flex-col">
-                    <div className="h-4 bg-[#161d24] border-b border-[#2a3441] px-2 flex items-center justify-between">
+                  <div className="h-full w-full bg-[#0b0f14] flex flex-col">
+                    <div className="h-4 bg-[#111720] border-b border-[#233042] px-2 flex items-center justify-between">
                       <div className="w-8 h-1.5 rounded bg-[#24a1dd]" />
                       <div className="w-2.5 h-2.5 rounded-full bg-[#24a1dd]" />
                     </div>
                     <div className="flex-1 flex">
-                      <div className="w-5 bg-[#1c242e] border-r border-[#2a3441] p-1 space-y-1">
+                      <div className="w-5 bg-[#151d28] border-r border-[#233042] p-1 space-y-1">
                         <div className="w-full h-1.5 rounded bg-[#24a1dd]" />
-                        <div className="w-full h-1.5 rounded bg-[#334155]" />
+                        <div className="w-full h-1.5 rounded bg-[#2c3a4e]" />
                       </div>
                       <div className="flex-1 p-2 space-y-1.5">
                         <div className="w-12 h-2 rounded bg-[#f1f5f9]/80" />
-                        <div className="w-full h-6 rounded bg-[#161d24] border border-[#2a3441]" />
+                        <div className="w-full h-6 rounded bg-[#111720] border border-[#233042]" />
                       </div>
                     </div>
                   </div>
@@ -281,13 +281,13 @@ export const AppearanceSettingsContent = ({ singleColumn = false }) => {
                         <div className="w-full h-5 rounded bg-[#f3f4f6] border border-[#e0e0e0]" />
                       </div>
                     </div>
-                    <div className="w-1/2 h-full bg-[#0f1419] flex flex-col">
-                      <div className="h-4 bg-[#161d24] border-b border-[#2a3441] px-1.5 flex items-center justify-end">
+                    <div className="w-1/2 h-full bg-[#0b0f14] flex flex-col">
+                      <div className="h-4 bg-[#111720] border-b border-[#233042] px-1.5 flex items-center justify-end">
                         <div className="w-2.5 h-2.5 rounded-full bg-[#24a1dd]" />
                       </div>
                       <div className="flex-1 p-1.5 space-y-1">
                         <div className="w-8 h-1.5 rounded bg-[#f1f5f9]/80" />
-                        <div className="w-full h-5 rounded bg-[#161d24] border border-[#2a3441]" />
+                        <div className="w-full h-5 rounded bg-[#111720] border border-[#233042]" />
                       </div>
                     </div>
                   </div>

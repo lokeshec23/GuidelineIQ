@@ -560,7 +560,7 @@ const ComparePage = () => {
         {/* 1. Top Page Header Row (RateLock Loan Product Search style) */}
         <div className="ld-compare-header">
           <div>
-            <h2 className="ld-font-jura text-[24px] font-bold leading-[30px] text-[#141414] m-0">
+            <h2 className="ld-font-jura text-[24px] font-bold leading-[30px] text-[var(--ld-gray-dark)] m-0">
               Compare Guidelines
             </h2>
             <p className="ld-compare-header__subtitle">
@@ -732,7 +732,7 @@ const ComparePage = () => {
             {/* Filter Pills & Search Toolbar (matches DashboardPage) */}
             <div className="ld-cmp-toolbar">
               <div className="ld-cmp-pills">
-                <h3 className="ld-font-jura text-[16px] font-bold text-[#141414] m-0 mr-2">
+                <h3 className="ld-font-jura text-[16px] font-bold text-[var(--ld-gray-dark)] m-0 mr-2">
                   Stored Guidelines
                 </h3>
                 <button
@@ -797,7 +797,7 @@ const ComparePage = () => {
               <Input
                 ref={searchInputRef}
                 placeholder="Search... (Ctrl+F)"
-                prefix={<Search size={14} className="text-[rgba(48,48,48,0.55)]" />}
+                prefix={<Search size={14} className="text-[var(--ld-gray-muted)]" />}
                 value={searchText}
                 onChange={(e) => {
                   setSearchText(e.target.value);
@@ -853,10 +853,10 @@ const ComparePage = () => {
                       <p className="ant-upload-drag-icon mb-2">
                         <InboxOutlined style={{ fontSize: "34px", color: "#24a1dd" }} />
                       </p>
-                      <p className="text-[14px] font-semibold text-[#141414] m-0">
+                      <p className="text-[14px] font-semibold text-[var(--ld-gray-dark)] m-0">
                         Click or drag Excel files (.xlsx / .xls) to compare
                       </p>
-                      <p className="text-[12px] text-[rgba(48,48,48,0.7)] mt-1 mb-0">
+                      <p className="text-[12px] text-[var(--ld-gray-muted)] mt-1 mb-0">
                         {files.length === 0
                           ? "Select 2 Excel guideline workbooks (File 1 and File 2)"
                           : "1 of 2 files added — select 1 more Excel file"}
@@ -865,8 +865,8 @@ const ComparePage = () => {
                   </Dragger>
                 </div>
               ) : (
-                <div className="flex items-center justify-between gap-3 bg-[#dcfce7] border border-[#bbf7d0] rounded-[6px] px-4 py-2.5">
-                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#15803d]">
+                <div className="flex items-center justify-between gap-3 bg-[var(--ld-green-bg)] border border-[var(--ld-green-border)] rounded-[6px] px-4 py-2.5">
+                  <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-[var(--ld-green)]">
                     <CheckCircleFilled />
                     <span>Both Excel files are attached and ready to compare</span>
                   </span>
@@ -892,11 +892,11 @@ const ComparePage = () => {
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="ld-pair-slot__tag">File {index + 1}</span>
-                            <p className="text-[13px] font-semibold text-[#141414] truncate m-0" title={f.name}>
+                            <p className="text-[13px] font-semibold text-[var(--ld-gray-dark)] truncate m-0" title={f.name}>
                               {f.name}
                             </p>
                           </div>
-                          <p className="text-[11px] text-[rgba(48,48,48,0.7)] m-0 mt-0.5">
+                          <p className="text-[11px] text-[var(--ld-gray-muted)] m-0 mt-0.5">
                             {(f.size / 1024 / 1024).toFixed(2)} MB
                           </p>
                         </div>
@@ -940,7 +940,7 @@ const ComparePage = () => {
               "100%": "#16a34a",
             }}
           />
-          <p className="mt-4 text-[rgba(48,48,48,0.85)] text-center m-0">{progressMessage}</p>
+          <p className="mt-4 text-[var(--ld-gray)] text-center m-0">{progressMessage}</p>
         </div>
       </Modal>
 

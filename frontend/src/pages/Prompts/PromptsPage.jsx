@@ -91,7 +91,7 @@ const PromptsPage = () => {
 
     return (
         <div className="">
-            <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="bg-[var(--ld-surface)] border border-[var(--ld-gray-border)] rounded-lg shadow-sm p-6">
                 <Form form={form} layout="vertical">
                     <Tabs
                         activeKey={activeTab}

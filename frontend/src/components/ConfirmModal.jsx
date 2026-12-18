@@ -75,13 +75,13 @@ const ConfirmModal = ({
                         fontSize: '16px',
                         fontWeight: 500,
                         marginBottom: '8px',
-                        color: 'rgba(0, 0, 0, 0.88)'
+                        color: 'var(--ld-gray-dark)'
                     }}>
                         {title}
                     </div>
                     <div style={{
                         fontSize: '14px',
-                        color: 'rgba(0, 0, 0, 0.65)',
+                        color: 'var(--ld-gray-muted)',
                         lineHeight: '1.5715'
                     }}>
                         {message}

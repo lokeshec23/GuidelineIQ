@@ -462,7 +462,7 @@ export const ExcelPreviewContent = ({
 
     const previewBody = (
         <>
-            <div className="flex justify-between items-center px-5 py-3 border-b border-gray-200 bg-white relative">
+            <div className="flex justify-between items-center px-5 py-3 border-b border-[var(--ld-gray-border)] bg-[var(--ld-surface)] relative">
                 <div className="flex items-center gap-3">
                     {asPage && onBack && (
                         <Button
@@ -472,15 +472,15 @@ export const ExcelPreviewContent = ({
                             Back
                         </Button>
                     )}
-                    <div className={`${iconBgColor} p-2 rounded-lg`}>
-                        <IconComponent className={`${iconColor} text-lg`} />
+                    <div className="bg-[var(--ld-green-bg)] p-2 rounded-lg border border-[var(--ld-green-border)]">
+                        <IconComponent className="text-[var(--ld-green)] text-lg" />
                     </div>
                     <div className="flex items-center gap-2.5">
-                        <h3 className="font-semibold text-base text-slate-900 m-0">
+                        <h3 className="font-semibold text-base text-[var(--ld-gray-dark)] m-0">
                             {title}
                         </h3>
                         {showRowCount && totalRowCount > 0 && (
-                            <span className="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full border border-slate-200">
+                            <span className="text-xs font-medium bg-[var(--ld-gray-bg)] text-[var(--ld-gray-muted)] px-2.5 py-0.5 rounded-full border border-[var(--ld-gray-border)]">
                                 {`${totalRowCount} row${totalRowCount === 1 ? "" : "s"}`}
                             </span>
                         )}
@@ -526,7 +526,7 @@ export const ExcelPreviewContent = ({
                 </Space>
             </div>
 
-                <div className="px-5 py-2 bg-slate-50 border-b border-gray-200 flex flex-wrap items-center gap-2.5">
+                <div className="px-5 py-2 bg-[var(--ld-surface-elevated)] border-b border-[var(--ld-gray-border)] flex flex-wrap items-center gap-2.5">
                     {!searchExpanded ? (
                         <Button
                             icon={<SearchOutlined />}
@@ -561,7 +561,7 @@ export const ExcelPreviewContent = ({
                         </Button>
                     </Tooltip>
                     {!showRowCount && (
-                        <span className="text-xs font-medium text-slate-500 ml-1">
+                        <span className="text-xs font-medium text-[var(--ld-gray-muted)] ml-1">
                             {`${totalRowCount} row${totalRowCount === 1 ? "" : "s"}`}
                         </span>
                     )}
@@ -576,11 +576,11 @@ export const ExcelPreviewContent = ({
                                     key: key,
                                     label: (
                                         <span className="flex items-center gap-1.5 px-2">
-                                            <FileExcelOutlined style={{ color: '#1d6f42' }} />
+                                            <FileExcelOutlined style={{ color: 'var(--ld-green)' }} />
                                             <span className="font-medium">
                                                 {`${investor.replace(/ /g, '_')}_${version.replace(/ /g, '_')}_${key.replace(/ /g, '')}`}
                                             </span>
-                                            <span className="text-[10px] bg-gray-200 text-gray-600 px-1.5 rounded-full">
+                                            <span className="text-[10px] bg-[var(--ld-gray-bg)] text-[var(--ld-gray)] px-1.5 rounded-full border border-[var(--ld-gray-border)]">
                                                 {data[key]?.length || 0}
                                             </span>
                                         </span>
@@ -592,7 +592,7 @@ export const ExcelPreviewContent = ({
                 </div>
 
                 <div
-                    className="p-3 pb-2 bg-slate-50 relative flex flex-col min-h-0"
+                    className="p-3 pb-2 bg-[var(--ld-body-bg)] relative flex flex-col min-h-0"
                     style={{ flex: 1, overflow: "hidden" }}
                 >
                     <div
@@ -617,7 +617,7 @@ export const ExcelPreviewContent = ({
                     </div>
 
                     <div className="flex justify-between items-center pt-2.5 px-1 gap-4">
-                        <span className="text-xs text-slate-500 font-medium">
+                        <span className="text-xs text-[var(--ld-gray-muted)] font-medium">
                             {totalRowCount > 0
                                 ? `Showing ${startRow}–${endRow} of ${totalRowCount}`
                                 : "No matching records"}
@@ -667,8 +667,8 @@ export const ExcelPreviewContent = ({
                 <div
                     className={
                         isFullView
-                            ? "fixed inset-0 z-50 flex flex-col bg-white overflow-hidden"
-                            : "flex flex-col bg-white rounded-lg border border-[#e0e0e0] overflow-hidden shadow-sm"
+                            ? "fixed inset-0 z-50 flex flex-col bg-[var(--ld-surface)] overflow-hidden"
+                            : "flex flex-col bg-[var(--ld-surface)] rounded-lg border border-[var(--ld-gray-border)] overflow-hidden shadow-sm"
                     }
                     style={isFullView ? { height: "100vh" } : { height: "calc(100vh - 110px)" }}
                 >
@@ -853,10 +853,10 @@ const SearchInput = memo(({ onSearch }) => {
     return (
         <Input
             placeholder="Search in results..."
-            prefix={<SearchOutlined className="text-gray-400" />}
+            prefix={<SearchOutlined className="text-[var(--ld-gray-muted)]" />}
             value={innerValue}
             onChange={handleChange}
-            className="bg-white border border-gray-200 rounded-md h-8 w-64"
+            className="bg-[var(--ld-surface-elevated)] border border-[var(--ld-gray-border)] rounded-md h-8 w-64"
             allowClear
         />
     );

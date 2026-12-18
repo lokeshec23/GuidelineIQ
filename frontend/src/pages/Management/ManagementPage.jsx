@@ -205,7 +205,7 @@ const ManagementPage = () => {
                 render: (text, record, index) => {
                     const { current, pageSize } = tableParams.pagination;
                     return (
-                        <span className="text-[rgba(48,48,48,0.7)] font-medium">
+                        <span className="text-[var(--ld-gray-muted)] font-medium">
                             {(current - 1) * pageSize + index + 1}
                         </span>
                     );
@@ -222,7 +222,7 @@ const ManagementPage = () => {
                         <span className="ld-mgmt-user-avatar">
                             {(text || "U").charAt(0)}
                         </span>
-                        <span className="font-semibold text-[#141414]">
+                        <span className="font-semibold text-[var(--ld-gray-dark)]">
                             {text || "—"}
                         </span>
                     </div>
@@ -235,7 +235,7 @@ const ManagementPage = () => {
                 width: 260,
                 sorter: true,
                 render: (text) => (
-                    <span className="text-[rgba(48,48,48,0.85)]">{text}</span>
+                    <span className="text-[var(--ld-gray)]">{text}</span>
                 ),
             },
             {
@@ -263,7 +263,7 @@ const ManagementPage = () => {
                                     {
                                         value: "admin",
                                         label: (
-                                            <span className="font-semibold text-[#15803d]">
+                                            <span className="font-semibold text-[var(--ld-green)]">
                                                 ADMIN
                                             </span>
                                         ),
@@ -271,7 +271,7 @@ const ManagementPage = () => {
                                     {
                                         value: "user",
                                         label: (
-                                            <span className="font-semibold text-[#1a729d]">
+                                            <span className="font-semibold text-[var(--ld-primary-hover)]">
                                                 USER
                                             </span>
                                         ),
@@ -307,7 +307,7 @@ const ManagementPage = () => {
                 width: 200,
                 sorter: true,
                 render: (date) => (
-                    <span className="text-[rgba(48,48,48,0.75)]">
+                    <span className="text-[var(--ld-gray-muted)]">
                         {date ? dayjs(date).format("MMM D, YYYY h:mm A") : "—"}
                     </span>
                 ),
@@ -327,10 +327,10 @@ const ManagementPage = () => {
             {/* 1. Page Header Row (Ratelock h2 + Access Badge & Refresh CTA) */}
             <div className="ld-mgmt-header-row">
                 <div>
-                    <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[#141414] m-0">
+                    <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[var(--ld-gray-dark)] m-0">
                         User Management
                     </h2>
-                    <p className="text-[12px] text-[rgba(48,48,48,0.75)] mt-0.5 mb-0">
+                    <p className="text-[12px] text-[var(--ld-gray-muted)] mt-0.5 mb-0">
                         Manage system users, roles, and access permissions
                     </p>
                 </div>
@@ -372,14 +372,14 @@ const ManagementPage = () => {
                     <div className="flex items-center gap-2.5 min-w-0">
                         <span
                             className="ld-mgmt-stat-card__icon"
-                            style={{ background: "#e9f6fc", color: "#1a729d" }}
+                            style={{ background: "var(--ld-primary-subtle)", color: "var(--ld-primary-hover)" }}
                         >
                             <Users size={15} />
                         </span>
                         <div className="min-w-0">
                             <div
                                 className="ld-mgmt-stat-card__title"
-                                style={{ color: "#1a729d" }}
+                                style={{ color: "var(--ld-primary-hover)" }}
                             >
                                 Total Users
                             </div>
@@ -424,14 +424,14 @@ const ManagementPage = () => {
                     <div className="flex items-center gap-2.5 min-w-0">
                         <span
                             className="ld-mgmt-stat-card__icon"
-                            style={{ background: "#dcfce7", color: "#16a34a" }}
+                            style={{ background: "var(--ld-green-bg)", color: "var(--ld-green)" }}
                         >
                             <SafetyCertificateOutlined />
                         </span>
                         <div className="min-w-0">
                             <div
                                 className="ld-mgmt-stat-card__title"
-                                style={{ color: "#16a34a" }}
+                                style={{ color: "var(--ld-green)" }}
                             >
                                 Admins
                             </div>
@@ -476,14 +476,14 @@ const ManagementPage = () => {
                     <div className="flex items-center gap-2.5 min-w-0">
                         <span
                             className="ld-mgmt-stat-card__icon"
-                            style={{ background: "#dbeafe", color: "#2563eb" }}
+                            style={{ background: "var(--ld-blue-bg)", color: "var(--ld-blue)" }}
                         >
                             <UserOutlined />
                         </span>
                         <div className="min-w-0">
                             <div
                                 className="ld-mgmt-stat-card__title"
-                                style={{ color: "#2563eb" }}
+                                style={{ color: "var(--ld-blue)" }}
                             >
                                 Regular Users
                             </div>
@@ -579,7 +579,7 @@ const ManagementPage = () => {
             {/* 4. Table Toolbar (Section Title + Active Filter Pill + Search... (Ctrl+F) + Reset) */}
             <div className="ld-mgmt-toolbar">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <h3 className="ld-font-jura text-[16px] font-bold text-[#141414] m-0">
+                    <h3 className="ld-font-jura text-[16px] font-bold text-[var(--ld-gray-dark)] m-0">
                         Registered Users
                     </h3>
                     {(selectedRole || debouncedSearchText || tableParams.filters) && (
@@ -589,7 +589,7 @@ const ManagementPage = () => {
                                 <button
                                     type="button"
                                     onClick={() => handleRoleFilter(null)}
-                                    className="border-0 bg-transparent text-[#1a729d] hover:text-[#141414] cursor-pointer p-0 leading-none font-bold"
+                                    className="border-0 bg-transparent text-[var(--ld-primary-hover)] hover:text-[var(--ld-gray-dark)] cursor-pointer p-0 leading-none font-bold"
                                     aria-label="Clear role filter"
                                 >
                                     ×
@@ -606,7 +606,7 @@ const ManagementPage = () => {
                         prefix={
                             <Search
                                 size={14}
-                                className="text-[rgba(48,48,48,0.55)]"
+                                className="text-[var(--ld-gray-muted)]"
                             />
                         }
                         value={searchText}

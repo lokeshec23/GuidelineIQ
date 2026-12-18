@@ -14,8 +14,8 @@ export const TableSkeleton = ({ rows = 6, columns = 6, showHeader = false }) => 
           <ShimmerBlock style={{ width: 130, height: 32 }} />
         </div>
       )}
-      <div className="border border-[#e0e0e0] rounded-lg overflow-hidden bg-white">
-        <div className="bg-[#1a729d] px-4 py-3 grid gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      <div className="border border-[var(--ld-gray-border)] rounded-lg overflow-hidden bg-[var(--ld-surface)]">
+        <div className="bg-[var(--ld-table-header-bg)] px-4 py-3 grid gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
           {[...Array(columns)].map((_, i) => (
             <div
               key={i}
@@ -24,7 +24,7 @@ export const TableSkeleton = ({ rows = 6, columns = 6, showHeader = false }) => 
             />
           ))}
         </div>
-        <div className="divide-y divide-[#f0f0f0]">
+        <div className="divide-y divide-[var(--ld-gray-border)]">
           {[...Array(rows)].map((_, rowIdx) => (
             <div
               key={rowIdx}
@@ -67,7 +67,7 @@ export const CardSkeleton = ({ count = 3 }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ld-skel-container">
       {[...Array(count)].map((_, i) => (
-        <div key={i} className="border border-[#e0e0e0] rounded-lg bg-white p-4 space-y-3">
+        <div key={i} className="border border-[var(--ld-gray-border)] rounded-lg bg-[var(--ld-surface)] p-4 space-y-3">
           <div className="flex items-center gap-3">
             <ShimmerBlock className="ld-skel--circle shrink-0" style={{ width: 32, height: 32 }} />
             <ShimmerBlock style={{ width: "55%", height: 14 }} />
@@ -91,7 +91,7 @@ export const DashboardSkeleton = () => {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-b border-[#e0e0e0] pb-2.5">
+      <div className="flex items-center justify-between gap-4 border-b border-[var(--ld-gray-border)] pb-2.5">
         <div className="flex gap-2">
           <ShimmerBlock className="ld-skel--pill" style={{ width: 112, height: 30 }} />
           <ShimmerBlock className="ld-skel--pill" style={{ width: 120, height: 30 }} />
@@ -112,7 +112,7 @@ export const IngestSkeleton = () => {
         <ShimmerBlock style={{ width: 132, height: 32 }} />
       </div>
 
-      <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-4">
+      <div className="border border-[var(--ld-gray-border)] rounded-lg p-4 bg-[var(--ld-surface)] space-y-4">
         <ShimmerBlock style={{ width: 150, height: 14 }} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[...Array(6)].map((_, i) => (
@@ -124,7 +124,7 @@ export const IngestSkeleton = () => {
         </div>
       </div>
 
-      <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white space-y-3">
+      <div className="border border-[var(--ld-gray-border)] rounded-lg p-4 bg-[var(--ld-surface)] space-y-3">
         <ShimmerBlock style={{ width: 170, height: 14 }} />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[...Array(4)].map((_, i) => (
@@ -133,7 +133,7 @@ export const IngestSkeleton = () => {
         </div>
       </div>
 
-      <div className="border-2 border-dashed border-[#e0e0e0] rounded-lg p-10 flex flex-col items-center justify-center gap-3 bg-white">
+      <div className="border-2 border-dashed border-[var(--ld-gray-border)] rounded-lg p-10 flex flex-col items-center justify-center gap-3 bg-[var(--ld-surface)]">
         <ShimmerBlock className="ld-skel--circle" style={{ width: 42, height: 42 }} />
         <ShimmerBlock style={{ width: 210, height: 14 }} />
         <ShimmerBlock style={{ width: 140, height: 11 }} />
@@ -153,7 +153,7 @@ export const CompareSkeleton = () => {
         </div>
       </div>
 
-      <div className="border border-[#e0e0e0] rounded-lg p-4 bg-white">
+      <div className="border border-[var(--ld-gray-border)] rounded-lg p-4 bg-[var(--ld-surface)]">
         <FormSkeleton items={2} />
       </div>
 
@@ -165,8 +165,8 @@ export const CompareSkeleton = () => {
 export const PromptsSkeleton = () => {
   return (
     <div className="space-y-5 ld-skel-container">
-      <div className="border border-[#e0e0e0] rounded-lg bg-white p-5 space-y-6">
-        <div className="flex gap-3 border-b border-[#e0e0e0] pb-3">
+      <div className="border border-[var(--ld-gray-border)] rounded-lg bg-[var(--ld-surface)] p-5 space-y-6">
+        <div className="flex gap-3 border-b border-[var(--ld-gray-border)] pb-3">
           <ShimmerBlock style={{ width: 120, height: 28 }} />
           <ShimmerBlock style={{ width: 120, height: 28 }} />
         </div>
@@ -195,7 +195,7 @@ export const SettingsSkeleton = () => {
   return (
     <div className="max-w-screen-2xl mx-auto space-y-6 ld-skel-container">
       {[...Array(3)].map((_, i) => (
-        <div key={i} className="border border-[#e0e0e0] rounded-lg bg-white p-5 space-y-5">
+        <div key={i} className="border border-[var(--ld-gray-border)] rounded-lg bg-[var(--ld-surface)] p-5 space-y-5">
           <ShimmerBlock style={{ width: 240, height: 20 }} />
           <FormSkeleton items={2} />
         </div>

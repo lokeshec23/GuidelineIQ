@@ -16,14 +16,10 @@ import {
   LogOut,
   Settings,
   User,
+  ChevronRight,
+  Shield,
   Sun,
   Moon,
-  Monitor,
-  ChevronDown,
-  ChevronRight,
-  Check,
-  Shield,
-  Palette,
 } from "../common/LucideIcons";
 import "./MainLayout.css";
 
@@ -60,7 +56,7 @@ const getRouteOrder = (pathname) => {
 
 const MainLayout = ({ children }) => {
   const { user, logout, isAdmin } = useAuth();
-  const { themeMode, setThemeMode } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const mainContentRef = React.useRef(null);
@@ -68,7 +64,6 @@ const MainLayout = ({ children }) => {
   const [isMobile, setIsMobile] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [appearanceExpanded, setAppearanceExpanded] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [settingsModalTab, setSettingsModalTab] = useState("profile");
   const [routeTransition, setRouteTransition] = useState({
@@ -180,15 +175,6 @@ const MainLayout = ({ children }) => {
   const userInitial =
     (displayName || user?.email || "U")[0]?.toUpperCase() || "U";
 
-  const activeThemeIcon =
-    themeMode === "dark" ? (
-      <Moon size={14} />
-    ) : themeMode === "light" ? (
-      <Sun size={14} />
-    ) : (
-      <Monitor size={14} />
-    );
-
   const userProfileCard = React.useMemo(
     () => (
       <div className="ld-user-popover w-[300px] rounded-2xl shadow-xl overflow-hidden border border-[var(--ld-gray-border)] bg-[var(--ld-surface)] mt-2">
@@ -226,65 +212,8 @@ const MainLayout = ({ children }) => {
           </div>
         </div>
 
-        {/* Chrome-style Accordion & Menu Actions */}
+        {/* Menu Actions */}
         <div className="p-1.5 space-y-0.5">
-          {/* Appearance Accordion */}
-          <div className="rounded-xl overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setAppearanceExpanded((prev) => !prev)}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl border-0 bg-transparent text-[13px] font-medium text-[var(--ld-gray-dark)] hover:bg-[var(--ld-gray-bg)] transition-colors cursor-pointer"
-            >
-              <span className="flex items-center gap-2.5">
-                <span className="text-[var(--ld-gray-muted)] flex items-center">
-                  <Palette size={15} />
-                </span>
-                <span>Appearance</span>
-              </span>
-              <span className="flex items-center gap-1.5 text-[11px] text-[var(--ld-gray-muted)] capitalize">
-                {activeThemeIcon}
-                <span>{themeMode}</span>
-                <ChevronDown
-                  size={14}
-                  className={`transition-transform duration-200 ${
-                    appearanceExpanded ? "rotate-180" : ""
-                  }`}
-                />
-              </span>
-            </button>
-
-            {appearanceExpanded && (
-              <div className="mx-2 mb-1.5 mt-0.5 p-1 rounded-xl bg-[var(--ld-gray-bg)] border border-[var(--ld-gray-border)] space-y-0.5">
-                {[
-                  { id: "light", label: "Light", icon: Sun },
-                  { id: "dark", label: "Dark", icon: Moon },
-                  { id: "system", label: "System", icon: Monitor },
-                ].map((opt) => {
-                  const Icon = opt.icon;
-                  const active = themeMode === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setThemeMode(opt.id)}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border-0 text-[12px] cursor-pointer transition-colors ${
-                        active
-                          ? "bg-[var(--ld-primary-subtle)] text-[var(--ld-primary)] font-semibold"
-                          : "bg-transparent text-[var(--ld-gray)] hover:bg-[var(--ld-surface)]"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2">
-                        <Icon size={13} />
-                        <span>{opt.label}</span>
-                      </span>
-                      {active && <Check size={13} />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
           {/* Profile Item */}
           <button
             type="button"
@@ -334,10 +263,6 @@ const MainLayout = ({ children }) => {
       displayName,
       userInitial,
       isAdmin,
-      themeMode,
-      activeThemeIcon,
-      appearanceExpanded,
-      setThemeMode,
       openSettingsModal,
       handleLogout,
     ]
@@ -393,7 +318,7 @@ const MainLayout = ({ children }) => {
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
-              className="p-1.5 rounded-md text-[#1a729d] hover:bg-[#f3f4f6] border-0 bg-transparent cursor-pointer flex items-center justify-center"
+              className="p-1.5 rounded-md text-[var(--ld-primary)] hover:bg-[var(--ld-surface-hover)] border-0 bg-transparent cursor-pointer flex items-center justify-center"
               aria-label="Toggle navigation"
             >
               <PanelLeftOpen size={18} />
@@ -406,33 +331,30 @@ const MainLayout = ({ children }) => {
             <img
               src="/loandna_logo.png"
               alt="LoanDNA Logo"
-              className="h-7 sm:h-8 w-auto object-contain object-left"
+              className="ld-brand-logo h-7 sm:h-8 w-auto object-contain object-left"
             />
             <span className="hidden sm:inline-block h-5 w-[1px] bg-[var(--ld-gray-border)]" />
-            <span className="hidden sm:inline-flex items-center gap-1.5 ld-font-jura text-[15px] sm:text-[16px] font-semibold tracking-wide text-[#24a1dd]">
+            <span className="hidden sm:inline-flex items-center gap-1.5 ld-font-jura text-[15px] sm:text-[16px] font-semibold tracking-wide text-[var(--ld-primary)]">
               Guideline IQ
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          {/* <Tooltip title="Notifications">
+        <div className="flex items-center gap-2.5">
+          <Tooltip title={isDark ? "Switch to Light mode" : "Switch to Dark mode"}>
             <button
               type="button"
-              className="ld-bell-btn"
-              onClick={() => navigateSmoothly("/dashboard")}
-              aria-label="Notifications"
+              onClick={toggleTheme}
+              className="ld-theme-toggle-btn"
+              aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
             >
-              <BellRing size={18} />
+              {isDark ? <Sun size={16} /> : <Moon size={16} />}
             </button>
-          </Tooltip> */}
+          </Tooltip>
 
           <Dropdown
             open={userMenuOpen}
-            onOpenChange={(nextOpen) => {
-              setUserMenuOpen(nextOpen);
-              if (!nextOpen) setAppearanceExpanded(false);
-            }}
+            onOpenChange={setUserMenuOpen}
             popupRender={() => userProfileCard}
             placement="bottomRight"
             trigger={["click"]}
@@ -462,7 +384,7 @@ const MainLayout = ({ children }) => {
             }`}
         >
           {(!collapsed || isMobile) && (
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[rgba(48,48,48,0.65)]">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--ld-gray-muted)]">
               Collapse
             </span>
           )}
@@ -471,7 +393,7 @@ const MainLayout = ({ children }) => {
             onClick={() =>
               isMobile ? setMobileDrawerOpen(false) : setCollapsed(!collapsed)
             }
-            className="p-1.5 rounded-md border-0 bg-transparent text-[#1a729d] hover:bg-white/80 cursor-pointer flex items-center justify-center transition-colors"
+            className="p-1.5 rounded-md border-0 bg-transparent text-[var(--ld-primary)] hover:bg-[var(--ld-surface-hover)] cursor-pointer flex items-center justify-center transition-colors"
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed && !isMobile ? (

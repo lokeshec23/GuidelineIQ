@@ -28,7 +28,7 @@ export const ThemeProvider = ({ children }) => {
     } catch {
       // Ignore storage errors
     }
-    return "light";
+    return "dark";
   });
 
   const [systemPrefersDark, setSystemPrefersDark] = useState(getSystemPrefersDark);
@@ -65,6 +65,13 @@ export const ThemeProvider = ({ children }) => {
     } else {
       root.classList.remove("dark");
     }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute(
+        "content",
+        resolvedTheme === "dark" ? "#0b0f14" : "#ffffff"
+      );
+    }
   }, [resolvedTheme]);
 
   const setThemeMode = useCallback((mode) => {
@@ -77,14 +84,19 @@ export const ThemeProvider = ({ children }) => {
     }
   }, []);
 
+  const toggleTheme = useCallback(() => {
+    setThemeMode(resolvedTheme === "dark" ? "light" : "dark");
+  }, [resolvedTheme, setThemeMode]);
+
   const value = useMemo(
     () => ({
       themeMode,
       resolvedTheme,
       isDark: resolvedTheme === "dark",
       setThemeMode,
+      toggleTheme,
     }),
-    [themeMode, resolvedTheme, setThemeMode]
+    [themeMode, resolvedTheme, setThemeMode, toggleTheme]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -11,6 +11,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate, Link } from "react-router-dom";
 import { authAPI } from "../../services/api";
+import { useTheme } from "../../context/ThemeContext";
+import { Sun, Moon } from "../../components/common/LucideIcons";
 
 const { Title, Text } = Typography;
 
@@ -20,12 +22,13 @@ const Logo = () => (
         <img
             src="/gc_logo.svg"
             alt="GuidelineIQ Logo"
-            className="h-10 mx-auto"
+            className="ld-brand-logo h-10 mx-auto"
         />
     </div>
 );
 
 const ForgotPasswordPage = () => {
+    const { isDark, toggleTheme } = useTheme();
     const [currentStep, setCurrentStep] = useState(0); // 0: email, 1: reset password
     const [loading, setLoading] = useState(false);
     const [email, setEmail] = useState("");
@@ -105,13 +108,22 @@ const ForgotPasswordPage = () => {
 
     return (
         <div className="auth-background">
+            <button
+                type="button"
+                onClick={toggleTheme}
+                className="ld-theme-toggle-btn fixed top-5 right-5 z-20"
+                title={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
+                aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
+            >
+                {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
             <div className="circle circle-left"></div>
             <div className="circle circle-right"></div>
             <div className="bottom-curve"></div>
-            <Card className="w-full max-w-sm shadow-2xl rounded-xl login-card">
+            <Card className="w-full max-w-sm shadow-2xl rounded-xl login-card border-[var(--ld-gray-border)] bg-[var(--ld-surface)]">
                 <Logo />
                 <div className="text-center mb-4">
-                    <Title level={3} className="!font-poppins text-gray-700">
+                    <Title level={3} className="!font-poppins !text-[var(--ld-gray-dark)]">
                         {currentStep === 0 ? "Forgot Password" : "Reset Password"}
                     </Title>
                     <Text type="secondary" className="text-sm">
@@ -285,7 +297,7 @@ const ForgotPasswordPage = () => {
                         Remember your password?{" "}
                         <Link
                             to="/login"
-                            className="font-semibold text-blue-600 hover:underline"
+                            className="font-semibold text-[var(--ld-primary)] hover:text-[var(--ld-primary-hover)] hover:underline"
                         >
                             Back to Login
                         </Link>

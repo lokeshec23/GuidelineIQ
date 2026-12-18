@@ -348,7 +348,7 @@ const DashboardPage = () => {
                             <span>View</span>
                         </button>
                     </Tooltip>
-                    <span className="text-[#e0e0e0]">|</span>
+                    <span className="text-[var(--ld-gray-border)]">|</span>
                     <Tooltip title="Delete Record">
                         <button
                             type="button"
@@ -442,7 +442,7 @@ const DashboardPage = () => {
                             <span>View</span>
                         </button>
                     </Tooltip>
-                    <span className="text-[#e0e0e0]">|</span>
+                    <span className="text-[var(--ld-gray-border)]">|</span>
                     <Tooltip title="Delete Record">
                         <button
                             type="button"
@@ -506,7 +506,7 @@ const DashboardPage = () => {
         <div className="dashboard-container">
             {/* 1. Page Header Row (Ratelock h2 + Primary CTA) */}
             <div className="ld-page-header-row">
-                <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[#141414] m-0">
+                <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[var(--ld-gray-dark)] m-0">
                     Dashboard for {user?.username || "User"}
                 </h2>
                 <div className="flex items-center gap-2.5">
@@ -534,17 +534,16 @@ const DashboardPage = () => {
                         type="button"
                         onClick={() => handleTabSelect("ingest")}
                         className={`ld-stat-card ${activeTab === "ingest" ? "ld-stat-card--selected" : ""}`}
-                        style={{ borderLeftColor: "#24a1dd" }}
+                        style={{ borderLeftColor: "var(--ld-primary)" }}
                     >
                         <div className="flex items-center gap-2.5">
                             <span
-                                className="ld-stat-card__icon"
-                                style={{ background: "#e9f6fc", color: "#1a729d" }}
+                                className="ld-stat-card__icon ld-stat-card__icon--ingest"
                             >
                                 <FileSearch size={15} />
                             </span>
                             <div>
-                                <div className="ld-stat-card__title" style={{ color: "#1a729d" }}>
+                                <div className="ld-stat-card__title ld-stat-card__title--ingest">
                                     Ingested Guidelines
                                 </div>
                                 <div className="ld-stat-card__value">{ingestTotal}</div>
@@ -562,17 +561,16 @@ const DashboardPage = () => {
                         type="button"
                         onClick={() => handleTabSelect("compare")}
                         className={`ld-stat-card ${activeTab === "compare" ? "ld-stat-card--selected" : ""}`}
-                        style={{ borderLeftColor: "#6d28d9" }}
+                        style={{ borderLeftColor: "var(--ld-teal)" }}
                     >
                         <div className="flex items-center gap-2.5">
                             <span
-                                className="ld-stat-card__icon"
-                                style={{ background: "#ede9fe", color: "#6d28d9" }}
+                                className="ld-stat-card__icon ld-stat-card__icon--compare"
                             >
                                 <GitCompare size={15} />
                             </span>
                             <div>
-                                <div className="ld-stat-card__title" style={{ color: "#6d28d9" }}>
+                                <div className="ld-stat-card__title ld-stat-card__title--compare">
                                     Compared Guidelines
                                 </div>
                                 <div className="ld-stat-card__value">{compareTotal}</div>
@@ -592,7 +590,7 @@ const DashboardPage = () => {
                     <Input
                         ref={searchInputRef}
                         placeholder="Search... (Ctrl+F)"
-                        prefix={<Search size={14} className="text-[rgba(48,48,48,0.55)]" />}
+                        prefix={<Search size={14} className="text-[var(--ld-gray-muted)]" />}
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
                         allowClear

@@ -158,25 +158,33 @@ function AppContent() {
         token: isDark
           ? {
               colorPrimary: "#24a1dd",
+              colorPrimaryHover: "#38b6f2",
+              colorPrimaryActive: "#1a729d",
               colorLink: "#38b6f2",
-              colorLinkHover: "#24a1dd",
-              borderRadius: 5,
+              colorLinkHover: "#60c6f7",
+              borderRadius: 6,
               fontFamily: '"Creato Display", sans-serif',
-              colorBgBase: "#0f1419",
-              colorBgContainer: "#161d24",
-              colorBgElevated: "#1e2732",
-              colorBgLayout: "#0f1419",
-              colorBorder: "#2a3441",
-              colorBorderSecondary: "#232c37",
+              colorBgBase: "#0b0f14",
+              colorBgContainer: "#111720",
+              colorBgElevated: "#17202c",
+              colorBgLayout: "#0b0f14",
+              colorBgSpotlight: "#1e2938",
+              colorFillSecondary: "#1b2533",
+              colorFillTertiary: "#151d28",
+              colorBorder: "#233042",
+              colorBorderSecondary: "#1c2635",
               colorText: "#f1f5f9",
               colorTextSecondary: "#cbd5e1",
-              colorTextTertiary: "#94a3b8",
+              colorTextTertiary: "#8b9bb0",
+              colorTextPlaceholder: "#64748b",
+              controlItemBgHover: "#1b2635",
+              controlItemBgActive: "rgba(36, 161, 221, 0.16)",
             }
           : {
               colorPrimary: "#24a1dd",
               colorLink: "#24a1dd",
               colorLinkHover: "#1a729d",
-              borderRadius: 5,
+              borderRadius: 6,
               fontFamily: '"Creato Display", sans-serif',
               colorBorder: "#e0e0e0",
               colorText: "#141414",
@@ -184,13 +192,14 @@ function AppContent() {
         components: {
           Table: isDark
             ? {
-                headerBg: "#1a729d",
-                headerColor: "#ffffff",
-                headerSortActiveBg: "#166287",
-                headerSortHoverBg: "#186a92",
-                borderColor: "#2a3441",
-                rowHoverBg: "rgba(36, 161, 221, 0.14)",
-                colorBgContainer: "#161d24",
+                headerBg: "#133e59",
+                headerColor: "#f8fafc",
+                headerSortActiveBg: "#174b6b",
+                headerSortHoverBg: "#164664",
+                fixedHeaderSortActiveBg: "#174b6b",
+                borderColor: "#233042",
+                rowHoverBg: "rgba(36, 161, 221, 0.11)",
+                colorBgContainer: "#111720",
               }
             : {
                 headerBg: "#1a729d",
@@ -201,13 +210,76 @@ function AppContent() {
                 rowHoverBg: "#e9f6fc",
               },
           Pagination: {
-            itemActiveBg: isDark ? "#1e2732" : "#ffffff",
+            itemActiveBg: isDark ? "#17202c" : "#ffffff",
             colorPrimary: "#24a1dd",
           },
-          Modal: {
-            contentBg: isDark ? "#161d24" : "#ffffff",
-            headerBg: isDark ? "#161d24" : "#ffffff",
-          },
+          Modal: isDark
+            ? {
+                contentBg: "#111720",
+                headerBg: "#111720",
+                footerBg: "#111720",
+              }
+            : {
+                contentBg: "#ffffff",
+                headerBg: "#ffffff",
+              },
+          Drawer: isDark
+            ? {
+                colorBgElevated: "#111720",
+              }
+            : {},
+          Select: isDark
+            ? {
+                selectorBg: "#17202c",
+                optionSelectedBg: "rgba(36, 161, 221, 0.18)",
+                optionActiveBg: "#1b2635",
+              }
+            : {},
+          Input: isDark
+            ? {
+                colorBgContainer: "#17202c",
+                activeBg: "#17202c",
+                hoverBg: "#17202c",
+              }
+            : {},
+          DatePicker: isDark
+            ? {
+                colorBgContainer: "#17202c",
+                colorBgElevated: "#17202c",
+                cellHoverBg: "#1b2635",
+              }
+            : {},
+          Segmented: isDark
+            ? {
+                trackBg: "#151d28",
+                itemSelectedBg: "#24a1dd",
+                itemSelectedColor: "#ffffff",
+                itemColor: "#cbd5e1",
+                itemHoverColor: "#f1f5f9",
+                itemHoverBg: "#1b2635",
+              }
+            : {},
+          Tabs: isDark
+            ? {
+                itemColor: "#8b9bb0",
+                itemHoverColor: "#f1f5f9",
+                itemSelectedColor: "#38b6f2",
+                inkBarColor: "#24a1dd",
+              }
+            : {},
+          Tooltip: isDark
+            ? {
+                colorBgSpotlight: "#1e2938",
+                colorTextLightSolid: "#f1f5f9",
+              }
+            : {},
+          Button: isDark
+            ? {
+                defaultBg: "#17202c",
+                defaultBorderColor: "#233042",
+                defaultColor: "#f1f5f9",
+              }
+            : {},
         },
       }}
     >
@@ -227,9 +299,10 @@ function AppContent() {
                 duration: 3000,
                 style: {
                   borderRadius: '8px',
-                  background: isDark ? '#1e2732' : '#333',
-                  color: '#fff',
-                  border: isDark ? '1px solid #2a3441' : 'none',
+                  background: isDark ? '#17202c' : '#1e293b',
+                  color: '#f1f5f9',
+                  border: isDark ? '1px solid #233042' : 'none',
+                  boxShadow: isDark ? '0 12px 28px rgba(0, 0, 0, 0.55)' : '0 8px 20px rgba(0, 0, 0, 0.16)',
                   padding: '12px 16px',
                   fontSize: '14px',
                   maxWidth: '500px',

@@ -61,7 +61,7 @@ const SSOPage = () => {
             flexDirection: 'column', 
             justifyContent: 'center', 
             alignItems: 'center',
-            background: '#f0f2f5' 
+            background: 'var(--ld-body-bg)' 
         }}>
             <Spin size="large" />
             <div style={{ marginTop: 24, textAlign: 'center' }}>

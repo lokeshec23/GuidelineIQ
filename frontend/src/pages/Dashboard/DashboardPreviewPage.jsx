@@ -173,7 +173,7 @@ const DashboardPreviewPage = ({ mode = "ingest" }) => {
 
     if (!recordId) {
         return (
-            <div className="p-6 bg-white rounded-lg border border-[#e0e0e0] shadow-sm">
+            <div className="p-6 bg-[var(--ld-surface)] rounded-lg border border-[var(--ld-gray-border)] shadow-sm">
                 <Result
                     status="error"
                     title="Invalid Preview URL"

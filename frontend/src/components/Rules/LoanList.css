@@ -1,37 +1,38 @@
-/* Scoped with the gl- prefix so it does not collide with GuidelineIQ styles. Colours follow the POC page; swap for the product's tokens. */
-.gl-loanlist { font: 14px/1.4 system-ui, sans-serif; color: #14213d; }
+/* Scoped with the gl- prefix so it does not collide with GuidelineIQ styles. */
+.gl-loanlist { font: 14px/1.4 system-ui, sans-serif; color: var(--ld-gray-dark, #14213d); }
 .gl-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 12px; }
-.gl-seg { display: inline-flex; border: 1px solid #d5dce6; border-radius: 6px; overflow: hidden; }
-.gl-seg button { border: 0; background: #fff; padding: 6px 12px; cursor: pointer; font: inherit; color: #14213d; }
-.gl-seg button[aria-pressed="true"] { background: #1f5faa; color: #fff; }
-.gl-filters input[type="search"] { padding: 6px 10px; border: 1px solid #d5dce6; border-radius: 6px; min-width: 280px; font: inherit; }
-.gl-count { color: #4a5568; font-size: 12.5px; }
+.gl-seg { display: inline-flex; border: 1px solid var(--ld-gray-border, #d5dce6); border-radius: 6px; overflow: hidden; }
+.gl-seg button { border: 0; background: var(--ld-surface, #fff); padding: 6px 12px; cursor: pointer; font: inherit; color: var(--ld-gray-dark, #14213d); transition: background-color 0.15s ease, color 0.15s ease; }
+.gl-seg button:hover { background: var(--ld-surface-hover, #f5f8fc); }
+.gl-seg button[aria-pressed="true"] { background: var(--ld-primary, #1f5faa); color: #fff; }
+.gl-filters input[type="search"] { padding: 6px 10px; border: 1px solid var(--ld-gray-border, #d5dce6); border-radius: 6px; min-width: 280px; font: inherit; background: var(--ld-surface-elevated, #fff); color: var(--ld-gray-dark, #14213d); }
+.gl-count { color: var(--ld-gray-muted, #4a5568); font-size: 12.5px; }
 .gl-tablewrap { overflow-x: auto; }
 .gl-lt, .gl-rt { border-collapse: collapse; width: 100%; }
-.gl-lt th, .gl-rt th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; color: #4a5568; padding: 6px 8px; border-bottom: 2px solid #d5dce6; white-space: nowrap; }
-.gl-lt td, .gl-rt td { padding: 6px 8px; border-bottom: 1px solid #e6ebf2; vertical-align: top; }
+.gl-lt th, .gl-rt th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--ld-gray-muted, #4a5568); padding: 6px 8px; border-bottom: 2px solid var(--ld-gray-border, #d5dce6); white-space: nowrap; }
+.gl-lt td, .gl-rt td { padding: 6px 8px; border-bottom: 1px solid var(--ld-gray-border, #e6ebf2); vertical-align: top; }
 .gl-lrow { cursor: pointer; }
-.gl-lrow:hover { background: #f5f8fc; }
-.gl-ref button { border: 0; background: none; color: #1f5faa; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+.gl-lrow:hover { background: var(--ld-table-row-hover, #f5f8fc); }
+.gl-ref button { border: 0; background: none; color: var(--ld-primary-hover, #1f5faa); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
 .gl-num { text-align: right; font-variant-numeric: tabular-nums; }
 .gl-rl { font-size: 12.5px; }
 .gl-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-.gl-pass, .gl-clean { background: #ddf1e5; color: #175b38; }
-.gl-fail { background: #f8e0de; color: #8e241f; }
-.gl-review { background: #fbefcf; color: #6b4700; }
-.gl-data_missing { background: #e6eaf0; color: #3f4a5a; }
-.gl-not_applicable { background: #eef1f5; color: #3f4a5a; }
-.gl-drill > td { background: #f9fbfd; padding: 12px 16px; }
+.gl-pass, .gl-clean { background: var(--ld-green-bg, #ddf1e5); color: var(--ld-green, #175b38); }
+.gl-fail { background: var(--ld-red-bg, #f8e0de); color: var(--ld-red, #8e241f); }
+.gl-review { background: var(--ld-yellow-bg, #fbefcf); color: var(--ld-yellow, #6b4700); }
+.gl-data_missing { background: var(--ld-gray-bg, #e6eaf0); color: var(--ld-gray, #3f4a5a); }
+.gl-not_applicable { background: var(--ld-gray-bg, #eef1f5); color: var(--ld-gray-muted, #3f4a5a); }
+.gl-drill > td { background: var(--ld-surface-subtle, #f9fbfd); padding: 12px 16px; }
 .gl-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 18px; margin-bottom: 10px; font-size: 13px; }
-.gl-facts b { display: block; font-size: 11px; text-transform: uppercase; color: #4a5568; }
-.gl-report { display: inline-block; margin: 0 0 10px; color: #1f5faa; }
-.gl-act { font-size: 12px; color: #4a5568; margin-top: 3px; }
-.gl-chg { font-size: 11.5px; font-style: italic; color: #4a5568; }
-.gl-in { font-size: 12px; color: #4a5568; word-break: break-word; }
+.gl-facts b { display: block; font-size: 11px; text-transform: uppercase; color: var(--ld-gray-muted, #4a5568); }
+.gl-report { display: inline-block; margin: 0 0 10px; color: var(--ld-primary-hover, #1f5faa); }
+.gl-act { font-size: 12px; color: var(--ld-gray-muted, #4a5568); margin-top: 3px; }
+.gl-chg { font-size: 11.5px; font-style: italic; color: var(--ld-gray-muted, #4a5568); }
+.gl-in { font-size: 12px; color: var(--ld-gray-muted, #4a5568); word-break: break-word; }
 .gl-quiet { opacity: .8; }
-.gl-linkbtn { border: 0; background: none; color: #1f5faa; cursor: pointer; text-decoration: underline; font: inherit; padding: 6px 0; }
-.gl-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #e6ebf2; }
+.gl-linkbtn { border: 0; background: none; color: var(--ld-primary-hover, #1f5faa); cursor: pointer; text-decoration: underline; font: inherit; padding: 6px 0; }
+.gl-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ld-gray-border, #e6ebf2); }
 .gl-pager-controls { display: flex; align-items: center; gap: 8px; }
-.gl-pager-controls select { padding: 4px 8px; border: 1px solid #d5dce6; border-radius: 6px; font: inherit; background: #fff; }
-.gl-pager-controls button { padding: 4px 10px; border: 1px solid #d5dce6; border-radius: 6px; background: #fff; color: #14213d; cursor: pointer; font: inherit; }
+.gl-pager-controls select { padding: 4px 8px; border: 1px solid var(--ld-gray-border, #d5dce6); border-radius: 6px; font: inherit; background: var(--ld-surface-elevated, #fff); color: var(--ld-gray-dark, #14213d); }
+.gl-pager-controls button { padding: 4px 10px; border: 1px solid var(--ld-gray-border, #d5dce6); border-radius: 6px; background: var(--ld-surface-elevated, #fff); color: var(--ld-gray-dark, #14213d); cursor: pointer; font: inherit; }
 .gl-pager-controls button:disabled { opacity: 0.45; cursor: not-allowed; }

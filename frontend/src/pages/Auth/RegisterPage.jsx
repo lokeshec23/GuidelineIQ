@@ -10,14 +10,16 @@ import {
   UserAddOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { useNavigate, Link } from "react-router-dom";
+import { Sun, Moon } from "../../components/common/LucideIcons";
 
 const { Title, Text } = Typography;
 
 // Reusable Logo component
 const Logo = () => (
   <div className="text-center mb-6">
-    <img src="/gc_logo.svg" alt="GuidelineIQ Logo" className="h-10 mx-auto" />
+    <img src="/gc_logo.svg" alt="GuidelineIQ Logo" className="ld-brand-logo h-10 mx-auto" />
   </div>
 );
 
@@ -25,6 +27,7 @@ const RegisterPage = () => {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
   const { register } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const onFinish = async (values) => {
@@ -57,13 +60,22 @@ const RegisterPage = () => {
 
   return (
     <div className="auth-background">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className="ld-theme-toggle-btn fixed top-5 right-5 z-20"
+        title={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
+        aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
+      >
+        {isDark ? <Sun size={16} /> : <Moon size={16} />}
+      </button>
       <div className="circle circle-left"></div>
       <div className="circle circle-right"></div>
       <div className="bottom-curve"></div>
-      <Card className="w-full max-w-sm shadow-2xl rounded-xl login-card">
+      <Card className="w-full max-w-sm shadow-2xl rounded-xl login-card border-[var(--ld-gray-border)] bg-[var(--ld-surface)]">
         <Logo />
         <div className="text-center mb-4">
-          <Title level={3} className="!font-poppins text-gray-700">
+          <Title level={3} className="!font-poppins !text-[var(--ld-gray-dark)]">
             Create an Account
           </Title>
         </div>
@@ -176,7 +188,7 @@ const RegisterPage = () => {
               Already have an account?{" "}
               <Link
                 to="/login"
-                className="font-semibold text-blue-600 hover:underline"
+                className="font-semibold text-[var(--ld-primary)] hover:text-[var(--ld-primary-hover)] hover:underline"
               >
                 Log in here
               </Link>

@@ -27,15 +27,15 @@
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 600;
-  background: #f3f4f6;
-  color: rgba(48, 48, 48, 0.85);
-  border: 1px solid #e0e0e0;
+  background: var(--ld-gray-bg);
+  color: var(--ld-gray);
+  border: 1px solid var(--ld-gray-border);
 }
 
 .ld-mgmt-access-badge--super {
-  background: #e9f6fc;
-  color: #1a729d;
-  border-color: rgba(36, 161, 221, 0.4);
+  background: var(--ld-primary-subtle);
+  color: var(--ld-primary-hover);
+  border-color: var(--ld-primary-border);
 }
 
 /* RateLock KPI Stat Cards Row */
@@ -59,10 +59,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
+  background: var(--ld-surface);
+  border: 1px solid var(--ld-gray-border);
   border-left-width: 4px;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08);
+  box-shadow: var(--ld-card-shadow);
   cursor: pointer;
   overflow: hidden;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
@@ -71,7 +71,8 @@
 
 .ld-mgmt-stat-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  background: var(--ld-surface-elevated);
+  box-shadow: var(--ld-card-shadow);
 }
 
 .ld-mgmt-stat-card:active {
@@ -86,6 +87,12 @@
   box-shadow: 0 4px 12px rgba(26, 114, 157, 0.22);
 }
 
+[data-theme="dark"] .ld-mgmt-stat-card--selected {
+  background: linear-gradient(135deg, #133e59 0%, #174b6b 100%) !important;
+  border-color: #24a1dd !important;
+  border-left-color: #38b6f2 !important;
+}
+
 .ld-mgmt-stat-card__icon {
   width: 28px;
   height: 28px;
@@ -98,8 +105,8 @@
 }
 
 .ld-mgmt-stat-card--selected .ld-mgmt-stat-card__icon {
-  background: #e9f6fc !important;
-  color: #1a729d !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
 }
 
 .ld-mgmt-stat-card__title {
@@ -114,7 +121,7 @@
   font-size: 18px;
   font-weight: 700;
   line-height: 22px;
-  color: #141414;
+  color: var(--ld-gray-dark);
 }
 
 .ld-mgmt-stat-card--selected .ld-mgmt-stat-card__title,
@@ -125,7 +132,7 @@
 
 .ld-mgmt-stat-card__sub {
   font-size: 10px;
-  color: rgba(48, 48, 48, 0.7);
+  color: var(--ld-gray-muted);
   white-space: nowrap;
 }
 
@@ -156,21 +163,21 @@
   font-size: 11px;
   font-weight: 500;
   line-height: 15px;
-  background: #ffffff;
-  color: #141414;
-  border: 1px solid #e0e0e0;
+  background: var(--ld-surface);
+  color: var(--ld-gray-dark);
+  border: 1px solid var(--ld-gray-border);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .ld-mgmt-stat-pill:hover {
-  background: #f9fafb;
+  background: var(--ld-surface-hover);
 }
 
 .ld-mgmt-stat-pill--active {
-  background: #e9f6fc !important;
-  color: #1a729d !important;
-  border-color: #1a729d !important;
+  background: var(--ld-primary-subtle) !important;
+  color: var(--ld-primary-hover) !important;
+  border-color: var(--ld-primary) !important;
   font-weight: 600;
 }
 
@@ -204,9 +211,9 @@
   height: 24px;
   padding: 0 9px;
   border-radius: 9999px;
-  background: #e9f6fc;
-  border: 1px solid rgba(36, 161, 221, 0.4);
-  color: #1a729d;
+  background: var(--ld-primary-subtle);
+  border: 1px solid var(--ld-primary-border);
+  color: var(--ld-primary-hover);
   font-size: 11px;
   font-weight: 600;
 }
@@ -215,15 +222,15 @@
   width: 240px !important;
   height: 32px !important;
   border-radius: 5px !important;
-  border: 1px solid #e0e0e0 !important;
+  border: 1px solid var(--ld-gray-border) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
   font-size: 12px !important;
-  background: #ffffff !important;
+  background: var(--ld-surface-elevated) !important;
 }
 
 .ld-mgmt-search-box:hover,
 .ld-mgmt-search-box:focus-within {
-  border-color: #24a1dd !important;
+  border-color: var(--ld-primary) !important;
 }
 
 /* Compact RateLock User Avatar & Role Controls */
@@ -231,9 +238,9 @@
   width: 24px;
   height: 24px;
   border-radius: 9999px;
-  background: #e9f6fc;
-  color: #1a729d;
-  border: 1px solid rgba(36, 161, 221, 0.35);
+  background: var(--ld-primary-subtle);
+  color: var(--ld-primary-hover);
+  border: 1px solid var(--ld-primary-border);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -257,15 +264,15 @@
 }
 
 .ld-mgmt-role-tag--admin {
-  background: #dcfce7 !important;
-  color: #15803d !important;
-  border: 1px solid rgba(22, 163, 74, 0.35) !important;
+  background: var(--ld-green-bg) !important;
+  color: var(--ld-green) !important;
+  border: 1px solid var(--ld-green-border) !important;
 }
 
 .ld-mgmt-role-tag--user {
-  background: #e9f6fc !important;
-  color: #1a729d !important;
-  border: 1px solid rgba(36, 161, 221, 0.35) !important;
+  background: var(--ld-primary-subtle) !important;
+  color: var(--ld-primary-hover) !important;
+  border: 1px solid var(--ld-primary-border) !important;
 }
 
 .ld-mgmt-role-select {
@@ -276,8 +283,8 @@
 .ld-mgmt-role-select .ant-select-selector {
   height: 26px !important;
   border-radius: 4px !important;
-  border-color: #e0e0e0 !important;
-  background: #ffffff !important;
+  border-color: var(--ld-gray-border) !important;
+  background: var(--ld-surface-elevated) !important;
   padding: 0 8px !important;
   font-family: "Creato Display", sans-serif !important;
   font-size: 11px !important;
@@ -288,5 +295,5 @@
 
 .ld-mgmt-role-select:hover .ant-select-selector,
 .ld-mgmt-role-select.ant-select-focused .ant-select-selector {
-  border-color: #24a1dd !important;
+  border-color: var(--ld-primary) !important;
 }

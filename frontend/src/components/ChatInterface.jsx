@@ -318,15 +318,15 @@ const ChatInterface = ({ sessionId, data, visible, onClose, selectedRecordIds = 
                                         >
                                             <div className="flex justify-between items-start">
                                                 <div className="flex-1 mr-2">
-                                                    <div className="font-medium text-sm text-gray-800 truncate">
+                                                    <div className="font-medium text-sm text-[var(--ld-gray-dark)] truncate">
                                                         {conv.title || 'New Conversation'}
                                                     </div>
                                                     {conv.last_message && (
-                                                        <div className="text-xs text-gray-500 truncate mt-1">
+                                                        <div className="text-xs text-[var(--ld-gray-muted)] truncate mt-1">
                                                             {conv.last_message}
                                                         </div>
                                                     )}
-                                                    <div className="text-xs text-gray-400 mt-1">
+                                                    <div className="text-xs text-[var(--ld-gray-muted)] mt-1">
                                                         {new Date(conv.updated_at).toLocaleDateString()}
                                                     </div>
                                                 </div>
@@ -452,7 +452,7 @@ const ChatInterface = ({ sessionId, data, visible, onClose, selectedRecordIds = 
                                                 : 'chat-message-assistant group relative'
                                             }
                                         >
-                                            <div className={`markdown-content ${item.role === 'user' ? 'text-white' : 'text-gray-800 pr-6'}`}>
+                                            <div className={`markdown-content ${item.role === 'user' ? 'text-white' : 'text-[var(--ld-gray-dark)] pr-6'}`}>
                                                 <ReactMarkdown
                                                     remarkPlugins={[remarkGfm]}
                                                     components={{
@@ -460,17 +460,17 @@ const ChatInterface = ({ sessionId, data, visible, onClose, selectedRecordIds = 
                                                         ul: ({ node, ...props }) => <ul className="list-disc pl-4 mb-2" {...props} />,
                                                         ol: ({ node, ...props }) => <ol className="list-decimal pl-4 mb-2" {...props} />,
                                                         li: ({ node, ...props }) => <li className="mb-1" {...props} />,
-                                                        a: ({ node, ...props }) => <a className="text-blue-500 hover:underline" target="_blank" rel="noopener noreferrer" {...props} />,
+                                                        a: ({ node, ...props }) => <a className="text-[var(--ld-primary-hover)] hover:underline" target="_blank" rel="noopener noreferrer" {...props} />,
                                                         code: ({ node, inline, className, children, ...props }) => {
                                                             const match = /language-(\w+)/.exec(className || '')
                                                             return !inline && match ? (
-                                                                <div className="bg-gray-800 rounded p-2 my-2 overflow-x-auto">
+                                                                <div className="bg-[#0b0f14] text-[#e2e8f0] border border-[var(--ld-gray-border)] rounded p-2 my-2 overflow-x-auto">
                                                                     <code className={className} {...props}>
                                                                         {children}
                                                                     </code>
                                                                 </div>
                                                             ) : (
-                                                                <code className="bg-gray-100 px-1 rounded text-sm font-mono text-red-500" {...props}>
+                                                                <code className="bg-[var(--ld-surface-hover)] px-1.5 py-0.5 rounded text-sm font-mono text-[var(--ld-primary-hover)]" {...props}>
                                                                     {children}
                                                                 </code>
                                                             )
@@ -485,9 +485,9 @@ const ChatInterface = ({ sessionId, data, visible, onClose, selectedRecordIds = 
                                                     <Button
                                                         type="text"
                                                         size="small"
-                                                        icon={copiedId === item.id ? <CheckOutlined style={{ color: '#52c41a' }} /> : <CopyOutlined />}
+                                                        icon={copiedId === item.id ? <CheckOutlined style={{ color: 'var(--ld-green)' }} /> : <CopyOutlined />}
                                                         onClick={() => handleCopy(item.id, item.content)}
-                                                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/80 hover:bg-gray-100 z-10"
+                                                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-[var(--ld-surface-elevated)] hover:bg-[var(--ld-surface-hover)] z-10"
                                                     />
                                                 </Tooltip>
                                             )}
@@ -499,10 +499,10 @@ const ChatInterface = ({ sessionId, data, visible, onClose, selectedRecordIds = 
                                                 {item.suggestions.map((suggestion, idx) => (
                                                     <div
                                                         key={idx}
-                                                        className="chat-suggestion-chip cursor-pointer bg-white hover:bg-gray-50 border border-gray-200 text-gray-600 rounded-md px-2 py-1.5 text-xs transition-colors flex items-start gap-1.5 w-full sm:w-fit whitespace-normal text-left leading-tight"
+                                                        className="chat-suggestion-chip cursor-pointer border rounded-md px-2 py-1.5 text-xs transition-colors flex items-start gap-1.5 w-full sm:w-fit whitespace-normal text-left leading-tight"
                                                         onClick={() => handleSendMessage(suggestion)}
                                                     >
-                                                        <BulbOutlined style={{ color: '#3b82f6', fontSize: '12px', marginTop: '2px' }} />
+                                                        <BulbOutlined style={{ color: 'var(--ld-primary)', fontSize: '12px', marginTop: '2px' }} />
                                                         <span className="flex-1">{suggestion}</span>
                                                     </div>
                                                 ))}
@@ -530,7 +530,7 @@ const ChatInterface = ({ sessionId, data, visible, onClose, selectedRecordIds = 
                                 {globalSuggestions.map((suggestion, idx) => (
                                     <div
                                         key={idx}
-                                        className="chat-suggestion-chip w-full sm:w-auto cursor-pointer bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded-md px-2.5 py-1.5 text-xs transition-colors flex items-start gap-1.5 whitespace-normal text-left leading-tight"
+                                        className="chat-suggestion-chip w-full sm:w-auto cursor-pointer bg-[var(--ld-primary-subtle)] hover:bg-[var(--ld-surface-hover)] border border-[var(--ld-primary-border)] text-[var(--ld-primary-hover)] rounded-md px-2.5 py-1.5 text-xs transition-colors flex items-start gap-1.5 whitespace-normal text-left leading-tight"
                                         onClick={() => handleSendMessage(suggestion)}
                                     >
                                         <BulbOutlined style={{ fontSize: '12px', marginTop: '2px' }} />
@@ -582,7 +582,7 @@ const ChatInterface = ({ sessionId, data, visible, onClose, selectedRecordIds = 
                 className="chat-modal"
                 zIndex={2000}
             >
-                <p className="mb-2 text-gray-600">
+                <p className="mb-2 text-[var(--ld-gray-muted)]">
                     Provide specific instructions for the AI (e.g., "Reply in 2 lines", "Format as a list").
                     These instructions will be applied to every message until you clear them.
                 </p>

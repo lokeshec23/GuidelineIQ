@@ -464,7 +464,7 @@ const IngestPage = () => {
           {/* 1. Top Page Header Row */}
           <div className="ld-ingest-header">
             <div>
-              <h2 className="ld-font-jura text-[24px] font-bold leading-[30px] text-[#141414] m-0">
+              <h2 className="ld-font-jura text-[24px] font-bold leading-[30px] text-[var(--ld-gray-dark)] m-0">
                 Ingest Guidelines
               </h2>
               <p className="ld-ingest-header__subtitle">
@@ -697,10 +697,10 @@ const IngestPage = () => {
                       <p className="ant-upload-drag-icon mb-2">
                         <InboxOutlined style={{ fontSize: "34px", color: "#24a1dd" }} />
                       </p>
-                      <p className="text-[14px] font-semibold text-[#141414] m-0">
+                      <p className="text-[14px] font-semibold text-[var(--ld-gray-dark)] m-0">
                         Click or drag PDF guideline documents here
                       </p>
-                      <p className="text-[12px] text-[rgba(48,48,48,0.7)] mt-1 mb-0">
+                      <p className="text-[12px] text-[var(--ld-gray-muted)] mt-1 mb-0">
                         Supports single or multiple PDF files
                       </p>
                     </div>
@@ -748,7 +748,7 @@ const IngestPage = () => {
                       style={{ background: "transparent" }}
                     >
                       <div className="py-2.5">
-                        <p className="text-[12px] font-semibold text-[#1a729d] m-0">
+                        <p className="text-[12px] font-semibold text-[var(--ld-primary)] m-0">
                           + Add more PDF documents
                         </p>
                       </div>
@@ -814,7 +814,7 @@ const IngestPage = () => {
               "100%": "#16a34a",
             }}
           />
-          <p className="mt-4 text-[rgba(48,48,48,0.85)] text-center m-0">{progressMessage}</p>
+          <p className="mt-4 text-[var(--ld-gray)] text-center m-0">{progressMessage}</p>
         </div>
       </Modal>
 

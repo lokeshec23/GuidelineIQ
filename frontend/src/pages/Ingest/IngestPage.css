@@ -44,7 +44,7 @@
 
 .ld-ingest-header__subtitle {
   font-size: 12px;
-  color: rgba(48, 48, 48, 0.75);
+  color: var(--ld-gray-muted);
   margin: 2px 0 0 0;
 }
 
@@ -70,16 +70,16 @@
 
 /* RateLock Panel Shell */
 .ld-rl-panel {
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
+  background: var(--ld-surface);
+  border: 1px solid var(--ld-gray-border);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--ld-card-shadow);
 }
 
 .ld-rl-panel__header {
-  background: #1a729d;
-  color: #ffffff;
+  background: var(--ld-table-header-bg);
+  color: var(--ld-table-header-color);
   padding: 9px 14px;
   display: flex;
   align-items: center;
@@ -88,9 +88,9 @@
 }
 
 .ld-rl-panel__header--light {
-  background: #f8fafc;
-  color: #141414;
-  border-bottom: 1px solid #e0e0e0;
+  background: var(--ld-surface-elevated);
+  color: var(--ld-gray-dark);
+  border-bottom: 1px solid var(--ld-gray-border);
 }
 
 .ld-rl-panel__title {
@@ -126,15 +126,15 @@
 }
 
 .ld-rl-badge--subtle {
-  background: #e9f6fc;
-  color: #1a729d;
-  border: 1px solid rgba(36, 161, 221, 0.35);
+  background: var(--ld-primary-subtle);
+  color: var(--ld-primary-hover);
+  border: 1px solid var(--ld-primary-border);
 }
 
 .ld-rl-badge--ready {
-  background: #dcfce7;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
+  background: var(--ld-green-bg);
+  color: var(--ld-green);
+  border: 1px solid var(--ld-green-border);
 }
 
 /* Scoped Form Styling */
@@ -150,7 +150,7 @@
   font-family: "Creato Display", sans-serif !important;
   font-size: 11px !important;
   font-weight: 600 !important;
-  color: rgba(48, 48, 48, 0.85) !important;
+  color: var(--ld-gray) !important;
   text-transform: uppercase;
   letter-spacing: 0.3px;
   height: auto !important;
@@ -160,7 +160,7 @@
 .ld-ingest-page .ant-picker,
 .ld-ingest-page .ant-select-selector {
   border-radius: 5px !important;
-  border-color: #e0e0e0 !important;
+  border-color: var(--ld-gray-border) !important;
   font-size: 12px !important;
 }
 
@@ -170,7 +170,7 @@
 .ld-ingest-page .ant-picker-focused,
 .ld-ingest-page .ant-select:hover .ant-select-selector,
 .ld-ingest-page .ant-select-focused .ant-select-selector {
-  border-color: #24a1dd !important;
+  border-color: var(--ld-primary) !important;
 }
 
 .ld-ingest-page-range-field {
@@ -180,7 +180,7 @@
 
 .ld-ingest-helper {
   font-size: 11px;
-  color: rgba(48, 48, 48, 0.65);
+  color: var(--ld-gray-muted);
   margin-top: 4px;
   line-height: 1.35;
 }
@@ -200,13 +200,13 @@
   max-width: 100%;
   height: 32px !important;
   border-radius: 5px !important;
-  border: 1px solid #e0e0e0 !important;
+  border: 1px solid var(--ld-gray-border) !important;
   font-size: 12px !important;
 }
 
 .ld-schema-search:hover,
 .ld-schema-search:focus-within {
-  border-color: #24a1dd !important;
+  border-color: var(--ld-primary) !important;
 }
 
 /* RateLock Selectable Schema Pills/Cards */
@@ -223,22 +223,22 @@
   gap: 8px;
   padding: 9px 12px;
   border-radius: 6px;
-  border: 1px solid #e0e0e0;
-  background: #ffffff;
+  border: 1px solid var(--ld-gray-border);
+  background: var(--ld-surface-elevated);
   cursor: pointer;
   transition: all 0.16s ease;
   user-select: none;
 }
 
 .ld-schema-chip:hover {
-  border-color: #24a1dd;
-  background: #f8fcff;
+  border-color: var(--ld-primary);
+  background: var(--ld-surface-hover);
 }
 
 .ld-schema-chip--active {
-  border-color: #24a1dd;
-  background: #e9f6fc;
-  box-shadow: inset 3px 0 0 #1a729d;
+  border-color: var(--ld-primary);
+  background: var(--ld-primary-subtle);
+  box-shadow: inset 3px 0 0 var(--ld-primary);
 }
 
 .ld-schema-chip__main {
@@ -251,26 +251,26 @@
 
 .ld-schema-chip__icon {
   font-size: 14px;
-  color: #9ca3af;
+  color: var(--ld-gray-muted);
   flex-shrink: 0;
   display: inline-flex;
 }
 
 .ld-schema-chip--active .ld-schema-chip__icon {
-  color: #1a729d;
+  color: var(--ld-primary-hover);
 }
 
 .ld-schema-chip__name {
   font-size: 12px;
   font-weight: 600;
-  color: #141414;
+  color: var(--ld-gray-dark);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .ld-schema-chip--active .ld-schema-chip__name {
-  color: #1a729d;
+  color: var(--ld-primary-hover);
 }
 
 .ld-schema-chip__info {
@@ -279,7 +279,7 @@
   border-radius: 4px;
   border: none;
   background: transparent;
-  color: #6b7280;
+  color: var(--ld-gray-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -289,8 +289,8 @@
 }
 
 .ld-schema-chip__info:hover {
-  background: rgba(26, 114, 157, 0.12);
-  color: #1a729d;
+  background: var(--ld-primary-subtle);
+  color: var(--ld-primary-hover);
 }
 
 .ld-schema-empty {
@@ -300,25 +300,25 @@
   align-items: center;
   justify-content: center;
   padding: 28px 16px;
-  background: #f9fafb;
-  border: 1px dashed #e0e0e0;
+  background: var(--ld-surface-subtle);
+  border: 1px dashed var(--ld-gray-border);
   border-radius: 6px;
-  color: rgba(48, 48, 48, 0.75);
+  color: var(--ld-gray-muted);
   gap: 8px;
   font-size: 12px;
 }
 
 /* Upload Dropzone (RateLock Style) */
 .ld-upload-dropzone {
-  border: 1.5px dashed #cbd5e1;
+  border: 1.5px dashed var(--ld-gray-border-strong);
   border-radius: 6px;
-  background: #fafcff;
+  background: var(--ld-surface-subtle);
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .ld-upload-dropzone:hover {
-  border-color: #24a1dd;
-  background: #e9f6fc;
+  border-color: var(--ld-primary);
+  background: var(--ld-primary-subtle);
 }
 
 .ld-upload-filled {
@@ -332,9 +332,9 @@
   flex-shrink: 0;
   width: 100%;
   padding: 12px 24px;
-  background: #ffffff;
-  border-top: 1px solid #e0e0e0;
-  box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+  background: var(--ld-surface);
+  border-top: 1px solid var(--ld-gray-border);
+  box-shadow: var(--ld-header-shadow);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -345,7 +345,7 @@
 
 .ld-ingest-footer-bar__meta {
   font-size: 12px;
-  color: rgba(48, 48, 48, 0.72);
+  color: var(--ld-gray-muted);
   font-weight: 500;
 }
 
@@ -358,14 +358,14 @@
 
 /* Uploaded Files Queue (RateLock Table-Row Style) */
 .ld-file-queue {
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--ld-gray-border);
   border-radius: 6px;
   overflow: hidden;
 }
 
 .ld-file-queue__header {
-  background: #1a729d;
-  color: #ffffff;
+  background: var(--ld-table-header-bg);
+  color: var(--ld-table-header-color);
   font-size: 11px;
   font-weight: 600;
   padding: 6px 12px;
@@ -382,16 +382,16 @@
   align-items: center;
   padding: 8px 12px;
   font-size: 12px;
-  border-top: 1px solid #e0e0e0;
-  background: #ffffff;
+  border-top: 1px solid var(--ld-gray-border);
+  background: var(--ld-surface);
 }
 
 .ld-file-queue__row:nth-child(even) {
-  background: #f3f4f6;
+  background: var(--ld-table-row-even);
 }
 
 .ld-file-queue__row:hover {
-  background: #e9f6fc;
+  background: var(--ld-table-row-hover);
 }
 
 .ld-file-queue__file {
@@ -405,8 +405,8 @@
   width: 26px;
   height: 26px;
   border-radius: 5px;
-  background: #e9f6fc;
-  color: #1a729d;
+  background: var(--ld-primary-subtle);
+  color: var(--ld-primary-hover);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -415,7 +415,7 @@
 
 .ld-file-queue__name {
   font-weight: 600;
-  color: #141414;
+  color: var(--ld-gray-dark);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -423,7 +423,7 @@
 
 .ld-file-queue__size {
   font-size: 11px;
-  color: rgba(48, 48, 48, 0.75);
+  color: var(--ld-gray-muted);
 }
 
 .ld-action-link {
@@ -433,7 +433,7 @@
   font-family: "Creato Display", sans-serif;
   font-size: 11px;
   font-weight: 600;
-  color: #dc2626;
+  color: var(--ld-red);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -441,6 +441,6 @@
 }
 
 .ld-action-link:hover {
-  color: #b91c1c;
+  color: var(--ld-red);
   text-decoration: underline;
 }

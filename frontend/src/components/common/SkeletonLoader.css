@@ -2,7 +2,7 @@
 .ld-skel {
   position: relative;
   overflow: hidden;
-  background-color: #eef1f5;
+  background-color: var(--ld-gray-bg, #eef1f5);
   border-radius: 5px;
 }
 
@@ -19,6 +19,20 @@
     transparent 100%
   );
   animation: ldSkelSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+[data-theme="dark"] .ld-skel {
+  background-color: #182230;
+}
+
+[data-theme="dark"] .ld-skel::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 182, 242, 0.08) 45%,
+    rgba(255, 255, 255, 0.07) 55%,
+    transparent 100%
+  );
 }
 
 .ld-skel--circle {
@@ -68,7 +82,7 @@
 
 .ld-route-loader--fullscreen {
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--ld-body-bg, #ffffff);
   animation-delay: 0s;
 }
 
@@ -78,7 +92,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: #e9f6fc;
+  background: var(--ld-primary-subtle, #e9f6fc);
   overflow: hidden;
   border-radius: 9999px;
 }
@@ -99,7 +113,7 @@
   width: 28px;
   height: 28px;
   border-radius: 9999px;
-  border: 2.5px solid #e9f6fc;
+  border: 2.5px solid var(--ld-primary-subtle, #e9f6fc);
   border-top-color: #24a1dd;
   border-right-color: #1a729d;
   animation: ldSpin 0.75s linear infinite;
@@ -109,7 +123,7 @@
   font-family: "Creato Display", sans-serif;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(48, 48, 48, 0.65);
+  color: var(--ld-gray-muted, rgba(48, 48, 48, 0.65));
   letter-spacing: 0.01em;
 }
 

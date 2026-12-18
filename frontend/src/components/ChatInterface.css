@@ -2,10 +2,10 @@
 
 :root {
   /* Primary Blue Colors */
-  --chat-blue-primary: #3b82f6;
-  --chat-blue-hover: #60a5fa;
-  --chat-blue-light: #93c5fd;
-  --chat-blue-bg: #eff6ff;
+  --chat-blue-primary: #24a1dd;
+  --chat-blue-hover: #38b6f2;
+  --chat-blue-light: #60c6f7;
+  --chat-blue-bg: #e9f6fc;
   
   /* White & Gray Colors */
   --chat-white: #ffffff;
@@ -17,6 +17,22 @@
   --chat-divider: #f1f5f9;
   --chat-text: #1f2937;
   --chat-text-secondary: #6b7280;
+}
+
+[data-theme="dark"] {
+  --chat-blue-primary: #24a1dd;
+  --chat-blue-hover: #38b6f2;
+  --chat-blue-light: #2b4c65;
+  --chat-blue-bg: rgba(36, 161, 221, 0.14);
+  --chat-white: #111720;
+  --chat-gray-50: #0d1219;
+  --chat-gray-100: #17202c;
+  --chat-gray-200: #1e2938;
+  --chat-gray-300: #475a73;
+  --chat-border: #233042;
+  --chat-divider: #1c2635;
+  --chat-text: #f1f5f9;
+  --chat-text-secondary: #8b9bb0;
 }
 
 /* Message entrance animation */
@@ -102,19 +118,19 @@
 
 .chat-message-user {
   background-color: var(--chat-blue-primary);
-  color: var(--chat-white);
+  color: #ffffff;
   border-radius: 18px;
   border-top-right-radius: 4px;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+  box-shadow: 0 2px 8px rgba(36, 161, 221, 0.22);
   padding: 12px 16px;
 }
 
 .chat-message-assistant {
-  background-color: var(--chat-white);
+  background-color: var(--chat-gray-100);
   border: 1px solid var(--chat-border);
   border-radius: 18px;
   border-top-left-radius: 4px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
   padding: 12px 16px;
   color: var(--chat-text);
 }
@@ -195,8 +211,8 @@
 }
 
 .chat-delete-button:hover {
-  background-color: #fee2e2 !important;
-  color: #dc2626 !important;
+  background-color: var(--ld-red-bg, #fee2e2) !important;
+  color: var(--ld-red, #dc2626) !important;
 }
 
 /* Loading Spinner */
@@ -207,7 +223,8 @@
 /* Suggestion Chips */
 .chat-suggestion-chip {
   border: 1px solid var(--chat-border);
-  background-color: var(--chat-white);
+  background-color: var(--chat-gray-100);
+  color: var(--chat-text);
   border-radius: 12px;
   transition: all 0.2s ease;
   cursor: pointer;
@@ -215,7 +232,7 @@
 
 .chat-suggestion-chip:hover {
   background-color: var(--chat-blue-bg);
-  border-color: var(--chat-blue-light);
+  border-color: var(--chat-blue-primary);
   transform: translateX(4px);
 }
 
@@ -260,8 +277,9 @@
 
 /* Card Shadow */
 .chat-card {
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--ld-popover-shadow, 0 4px 24px rgba(0, 0, 0, 0.08));
   border: 1px solid var(--chat-border);
+  background-color: var(--chat-white);
 }
 
 /* Smooth transitions */

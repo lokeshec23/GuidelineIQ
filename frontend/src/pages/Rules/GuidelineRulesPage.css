@@ -54,9 +54,9 @@
   color: var(--ld-gray-dark, #111827);
 }
 
-.glr-stat-value.fail { color: #b91c1c; }
-.glr-stat-value.review { color: #b45309; }
-.glr-stat-value.clean { color: #15803d; }
+.glr-stat-value.fail { color: var(--ld-red, #b91c1c); }
+.glr-stat-value.review { color: var(--ld-yellow, #b45309); }
+.glr-stat-value.clean { color: var(--ld-green, #15803d); }
 
 .glr-card {
   background: var(--ld-surface, #ffffff);
