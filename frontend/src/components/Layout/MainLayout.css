@@ -2,6 +2,7 @@
   width: 100%;
   height: 60px;
   background: var(--ld-header-bg, var(--ld-surface));
+  color: var(--ld-gray-dark);
   border-bottom: 1px solid var(--ld-gray-border);
   box-shadow: var(--ld-header-shadow);
   padding: 0 16px;
@@ -17,6 +18,7 @@
 
 .ld-side-nav {
   background: var(--ld-gray-bg);
+  color: var(--ld-gray-dark);
   border-right: 1px solid var(--ld-gray-border);
   height: calc(100vh - 60px);
   position: fixed;
@@ -27,6 +29,24 @@
   flex-direction: column;
   transition: width 0.25s cubic-bezier(0.2, 0, 0, 1), left 0.25s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease, border-color 0.2s ease;
   user-select: none;
+}
+
+.ld-sidebar-toggle-btn {
+  padding: 6px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--ld-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ld-sidebar-toggle-btn:hover {
+  background: var(--ld-surface-hover);
+  color: var(--ld-primary-hover);
 }
 
 .ld-side-menu-list {

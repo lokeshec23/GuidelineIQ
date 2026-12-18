@@ -1,7 +1,8 @@
+@layer theme, base, components, utilities;
+@import "antd/dist/reset.css" layer(base);
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-/* import 'antd/dist/reset.css'; */
 
 
 /* to load font */

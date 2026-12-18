@@ -318,7 +318,7 @@ const MainLayout = ({ children }) => {
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
-              className="p-1.5 rounded-md text-[var(--ld-primary)] hover:bg-[var(--ld-surface-hover)] border-0 bg-transparent cursor-pointer flex items-center justify-center"
+              className="ld-sidebar-toggle-btn"
               aria-label="Toggle navigation"
             >
               <PanelLeftOpen size={18} />
@@ -393,7 +393,7 @@ const MainLayout = ({ children }) => {
             onClick={() =>
               isMobile ? setMobileDrawerOpen(false) : setCollapsed(!collapsed)
             }
-            className="p-1.5 rounded-md border-0 bg-transparent text-[var(--ld-primary)] hover:bg-[var(--ld-surface-hover)] cursor-pointer flex items-center justify-center transition-colors"
+            className="ld-sidebar-toggle-btn"
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed && !isMobile ? (

@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import MainLayout from "./components/Layout/MainLayout";
 import { PromptProvider } from "./context/PromptContext";
-import { ConfigProvider, theme as antdTheme } from "antd";
+import { App as AntApp, ConfigProvider, theme as antdTheme } from "antd";
 import { Toaster } from 'react-hot-toast';
 import LoadingFallback from "./components/common/LoadingFallback";
 
@@ -283,49 +283,51 @@ function AppContent() {
         },
       }}
     >
-      <BrowserRouter>
-        <AuthProvider>
-          <PromptProvider>
-            <AppRoutes />
-            <Toaster
-              position="bottom-right"
-              reverseOrder={false}
-              gutter={8}
-              containerStyle={{
-                bottom: 20,
-                right: 20,
-              }}
-              toastOptions={{
-                duration: 3000,
-                style: {
-                  borderRadius: '8px',
-                  background: isDark ? '#17202c' : '#1e293b',
-                  color: '#f1f5f9',
-                  border: isDark ? '1px solid #233042' : 'none',
-                  boxShadow: isDark ? '0 12px 28px rgba(0, 0, 0, 0.55)' : '0 8px 20px rgba(0, 0, 0, 0.16)',
-                  padding: '12px 16px',
-                  fontSize: '14px',
-                  maxWidth: '500px',
-                },
-                success: {
+      <AntApp>
+        <BrowserRouter>
+          <AuthProvider>
+            <PromptProvider>
+              <AppRoutes />
+              <Toaster
+                position="bottom-right"
+                reverseOrder={false}
+                gutter={8}
+                containerStyle={{
+                  bottom: 20,
+                  right: 20,
+                }}
+                toastOptions={{
                   duration: 3000,
-                  iconTheme: {
-                    primary: '#10b981',
-                    secondary: '#fff',
+                  style: {
+                    borderRadius: '8px',
+                    background: isDark ? '#17202c' : '#1e293b',
+                    color: '#f1f5f9',
+                    border: isDark ? '1px solid #233042' : 'none',
+                    boxShadow: isDark ? '0 12px 28px rgba(0, 0, 0, 0.55)' : '0 8px 20px rgba(0, 0, 0, 0.16)',
+                    padding: '12px 16px',
+                    fontSize: '14px',
+                    maxWidth: '500px',
                   },
-                },
-                error: {
-                  duration: 4000,
-                  iconTheme: {
-                    primary: '#ef4444',
-                    secondary: '#fff',
+                  success: {
+                    duration: 3000,
+                    iconTheme: {
+                      primary: '#10b981',
+                      secondary: '#fff',
+                    },
                   },
-                },
-              }}
-            />
-          </PromptProvider>
-        </AuthProvider>
-      </BrowserRouter>
+                  error: {
+                    duration: 4000,
+                    iconTheme: {
+                      primary: '#ef4444',
+                      secondary: '#fff',
+                    },
+                  },
+                }}
+              />
+            </PromptProvider>
+          </AuthProvider>
+        </BrowserRouter>
+      </AntApp>
     </ConfigProvider>
   );
 }
