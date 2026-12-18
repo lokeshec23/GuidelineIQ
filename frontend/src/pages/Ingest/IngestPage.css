@@ -1,4 +1,4 @@
-/* ===== RateLock Loan-Product-Search Inspired Layout for Ingest Guidelines ===== */
+/* ===== Layout for Ingest Guidelines ===== */
 .ld-ingest-page {
   margin: -20px -24px;
   width: calc(100% + 48px);
@@ -68,8 +68,8 @@
   }
 }
 
-/* RateLock Panel Shell */
-.ld-rl-panel {
+/* Panel Shell */
+.ld-ingest-panel {
   background: var(--ld-surface);
   border: 1px solid var(--ld-gray-border);
   border-radius: 8px;
@@ -77,7 +77,7 @@
   box-shadow: var(--ld-card-shadow);
 }
 
-.ld-rl-panel__header {
+.ld-ingest-panel__header {
   background: var(--ld-table-header-bg);
   color: var(--ld-table-header-color);
   padding: 9px 14px;
@@ -87,13 +87,13 @@
   gap: 10px;
 }
 
-.ld-rl-panel__header--light {
+.ld-ingest-panel__header--light {
   background: var(--ld-surface-elevated);
   color: var(--ld-gray-dark);
   border-bottom: 1px solid var(--ld-gray-border);
 }
 
-.ld-rl-panel__title {
+.ld-ingest-panel__title {
   font-family: "Jura", sans-serif;
   font-size: 14px;
   font-weight: 700;
@@ -103,16 +103,16 @@
   margin: 0;
 }
 
-.ld-rl-panel__title--light .anticon {
+.ld-ingest-panel__title--light .anticon {
   color: #24a1dd;
 }
 
-.ld-rl-panel__body {
+.ld-ingest-panel__body {
   padding: 14px 16px;
 }
 
 /* Header Pill Badge */
-.ld-rl-badge {
+.ld-ingest-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -125,13 +125,13 @@
   white-space: nowrap;
 }
 
-.ld-rl-badge--subtle {
+.ld-ingest-badge--subtle {
   background: var(--ld-primary-subtle);
   color: var(--ld-primary-hover);
   border: 1px solid var(--ld-primary-border);
 }
 
-.ld-rl-badge--ready {
+.ld-ingest-badge--ready {
   background: var(--ld-green-bg);
   color: var(--ld-green);
   border: 1px solid var(--ld-green-border);
@@ -209,7 +209,7 @@
   border-color: var(--ld-primary) !important;
 }
 
-/* RateLock Selectable Schema Pills/Cards */
+/* Selectable Schema Pills/Cards */
 .ld-schema-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
@@ -308,7 +308,7 @@
   font-size: 12px;
 }
 
-/* Upload Dropzone (RateLock Style) */
+/* Upload Dropzone */
 .ld-upload-dropzone {
   border: 1.5px dashed var(--ld-gray-border-strong);
   border-radius: 6px;
@@ -356,7 +356,7 @@
   margin-left: auto;
 }
 
-/* Uploaded Files Queue (RateLock Table-Row Style) */
+/* Uploaded Files Queue */
 .ld-file-queue {
   border: 1px solid var(--ld-gray-border);
   border-radius: 6px;

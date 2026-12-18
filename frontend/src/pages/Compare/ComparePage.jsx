@@ -32,7 +32,7 @@ const ExcelPreviewModal = React.lazy(() => import("../../components/ExcelPreview
 import { showToast } from "../../utils/toast";
 import { CompareSkeleton } from "../../components/common/SkeletonLoader";
 import { useServerTable } from "../../hooks/useServerTable";
-import RateLockTable from "../../components/RateLockTable/RateLockTable";
+import DataTable from "../../components/DataTable/DataTable";
 import { useNavigate } from "react-router-dom";
 import {
   getUserCacheKey,
@@ -123,7 +123,7 @@ const ComparePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Ctrl+F shortcut to focus search box (RateLock behavior)
+  // Ctrl+F shortcut to focus search box
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (sourceMode === "db" && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
@@ -557,7 +557,7 @@ const ComparePage = () => {
           <Input />
         </Form.Item>
 
-        {/* 1. Top Page Header Row (RateLock Loan Product Search style) */}
+        {/* 1. Top Page Header Row */}
         <div className="ld-compare-header">
           <div>
             <h2 className="ld-font-jura text-[24px] font-bold leading-[30px] text-[var(--ld-gray-dark)] m-0">
@@ -598,7 +598,7 @@ const ComparePage = () => {
           </div>
         </div>
 
-        {/* 2. Compact Context & Source Mode Panel (RateLock Scenario Bar) */}
+        {/* 2. Compact Context & Source Mode Panel */}
         <section className="ld-compare-panel">
           <div className="ld-compare-panel__header">
             <h3 className="ld-compare-panel__title">
@@ -975,7 +975,7 @@ const ComparePage = () => {
   );
 };
 
-// Memoized RateLockTable for Stored Guidelines selection
+// Memoized DataTable for Stored Guidelines selection
 const OptimizedTable = memo(
   ({
     loading,
@@ -1071,7 +1071,7 @@ const OptimizedTable = memo(
     );
 
     return (
-      <RateLockTable
+      <DataTable
         tableId="compare_history"
         loading={loading}
         dataSource={dataSource}

@@ -28,7 +28,7 @@ const ChatInterface = React.lazy(() => import("./ChatInterface"));
 const PdfViewerModal = React.lazy(() => import("./PdfViewerModal"));
 import { API_BASE_URL, ingestAPI, compareAPI } from "../services/api";
 import { useServerTable, paginateLocalData } from "../hooks/useServerTable";
-import RateLockTable from "./RateLockTable/RateLockTable";
+import DataTable from "./DataTable/DataTable";
 import "./ExcelPreviewModal.css";
 
 const EMPTY_FILTERS = {};
@@ -871,7 +871,7 @@ const OptimizedTable = memo(({ loading, dataSource, columns, onChange, externalF
         : "calc(90vh - 235px)";
 
     return (
-        <RateLockTable
+        <DataTable
             tableId="excel_preview_modal"
             columns={columns}
             dataSource={dataSource}

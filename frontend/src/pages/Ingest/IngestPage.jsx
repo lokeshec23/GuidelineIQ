@@ -484,18 +484,18 @@ const IngestPage = () => {
           </div>
 
           {/* 2. Section 1: Document Parameters */}
-          <section className="ld-rl-panel">
-            <div className="ld-rl-panel__header">
-              <h3 className="ld-rl-panel__title">
+          <section className="ld-ingest-panel">
+            <div className="ld-ingest-panel__header">
+              <h3 className="ld-ingest-panel__title">
                 <FileTextOutlined />
                 <span>Document Parameters</span>
               </h3>
-              {/* <span className={`ld-rl-badge ${isReadyToExtract ? "ld-rl-badge--ready" : ""}`}>
+              {/* <span className={`ld-ingest-badge ${isReadyToExtract ? "ld-ingest-badge--ready" : ""}`}>
                 {isReadyToExtract ? "Ready" : "Setup"}
               </span> */}
             </div>
 
-            <div className="ld-rl-panel__body">
+            <div className="ld-ingest-panel__body">
               <div className="ld-ingest-params-grid">
                 <Form.Item
                   name="guideline_investor_id"
@@ -560,18 +560,18 @@ const IngestPage = () => {
           </section>
 
           {/* 3. Section 2: Guideline Types */}
-          <section className="ld-rl-panel">
-            <div className="ld-rl-panel__header ld-rl-panel__header--light">
-              <h3 className="ld-rl-panel__title ld-rl-panel__title--light">
+          <section className="ld-ingest-panel">
+            <div className="ld-ingest-panel__header ld-ingest-panel__header--light">
+              <h3 className="ld-ingest-panel__title ld-ingest-panel__title--light">
                 <AppstoreOutlined />
                 <span>Guideline Types</span>
               </h3>
-              <span className="ld-rl-badge ld-rl-badge--subtle">
+              <span className="ld-ingest-badge ld-ingest-badge--subtle">
                 {selectedCategories.length} / {guidelineTypes.length} Selected
               </span>
             </div>
 
-            <div className="ld-rl-panel__body">
+            <div className="ld-ingest-panel__body">
               <div className="ld-schema-toolbar">
                 <Input
                   placeholder="Search guideline types..."
@@ -667,14 +667,14 @@ const IngestPage = () => {
           </section>
 
           {/* 4. Section 3: Attach Source PDFs */}
-          <section className="ld-rl-panel">
-            <div className="ld-rl-panel__header ld-rl-panel__header--light">
-              <h3 className="ld-rl-panel__title ld-rl-panel__title--light">
+          <section className="ld-ingest-panel">
+            <div className="ld-ingest-panel__header ld-ingest-panel__header--light">
+              <h3 className="ld-ingest-panel__title ld-ingest-panel__title--light">
                 <InboxOutlined />
                 <span>Attach Source PDFs</span>
               </h3>
               <div className="flex items-center gap-2">
-                <span className={`ld-rl-badge ${files.length > 0 ? "ld-rl-badge--ready" : "ld-rl-badge--subtle"}`}>
+                <span className={`ld-ingest-badge ${files.length > 0 ? "ld-ingest-badge--ready" : "ld-ingest-badge--subtle"}`}>
                   {files.length} {files.length === 1 ? "file" : "files"}
                 </span>
                 {files.length > 0 && (
@@ -685,7 +685,7 @@ const IngestPage = () => {
               </div>
             </div>
 
-            <div className="ld-rl-panel__body">
+            <div className="ld-ingest-panel__body">
               {files.length === 0 ? (
                 <div className="ld-upload-dropzone">
                   <Dragger

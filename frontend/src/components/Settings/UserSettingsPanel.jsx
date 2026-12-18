@@ -18,7 +18,7 @@ const THEME_OPTIONS = [
   {
     id: "light",
     label: "Light",
-    description: "Clean bright workspace with Ratelock blue accents",
+    description: "Clean bright workspace with blue accents",
     icon: Sun,
   },
   {
@@ -230,7 +230,7 @@ export const AppearanceSettingsContent = ({ singleColumn = false }) => {
                   : "border-[var(--ld-gray-border)] hover:border-[#24a1dd]/60"
               }`}
             >
-              {/* Visual Mini-Preview (Chrome / Ratelock style) */}
+              {/* Visual Mini-Preview */}
               <div className="h-20 rounded-lg overflow-hidden border border-[var(--ld-gray-border)] mb-2.5 relative">
                 {option.id === "light" && (
                   <div className="h-full w-full bg-[#ffffff] flex flex-col">

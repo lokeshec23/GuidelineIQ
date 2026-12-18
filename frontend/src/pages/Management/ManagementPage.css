@@ -1,4 +1,4 @@
-/* ===== RateLock-Inspired Layout for User Management ===== */
+/* ===== Layout for User Management ===== */
 .ld-management-page {
   height: auto;
   display: flex;
@@ -9,7 +9,7 @@
   font-family: "Creato Display", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* RateLock Top Page Header Row */
+/* Top Page Header Row */
 .ld-mgmt-header-row {
   display: flex;
   align-items: center;
@@ -38,7 +38,7 @@
   border-color: var(--ld-primary-border);
 }
 
-/* RateLock KPI Stat Cards Row */
+/* KPI Stat Cards Row */
 .ld-mgmt-stat-cards-row {
   display: flex;
   align-items: stretch;
@@ -144,7 +144,7 @@
   pointer-events: none;
 }
 
-/* RateLock Filter Pills */
+/* Filter Pills */
 .ld-mgmt-filter-pills-row {
   display: flex;
   flex-wrap: wrap;
@@ -194,7 +194,7 @@
   justify-content: center;
 }
 
-/* RateLock Table Toolbar */
+/* Table Toolbar */
 .ld-mgmt-toolbar {
   display: flex;
   align-items: center;
@@ -233,7 +233,7 @@
   border-color: var(--ld-primary) !important;
 }
 
-/* Compact RateLock User Avatar & Role Controls */
+/* Compact User Avatar & Role Controls */
 .ld-mgmt-user-avatar {
   width: 24px;
   height: 24px;

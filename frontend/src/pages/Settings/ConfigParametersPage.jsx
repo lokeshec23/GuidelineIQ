@@ -5,7 +5,7 @@ import { dscrAPI, investorAPI, guidelineTypeAPI } from "../../services/api";
 import { showToast } from "../../utils/toast";
 import { useAuth } from "../../context/AuthContext";
 import { useServerTable } from "../../hooks/useServerTable";
-import RateLockTable from "../../components/RateLockTable/RateLockTable";
+import DataTable from "../../components/DataTable/DataTable";
 import {
     getUserCacheKey,
     getConfigParamsMetaCache,
@@ -17,7 +17,7 @@ import {
 } from "../../utils/tabDataCache";
 import "./ConfigParametersPage.css";
 
-const RATELOCK_COLOR_MAP = {
+const GUIDELINE_ACCENT_COLOR_MAP = {
     fulldoc: "#0f766e",
     "full doc": "#0f766e",
     dscr: "#2563eb",
@@ -33,10 +33,10 @@ const RATELOCK_COLOR_MAP = {
     gold: "#ca8a04",
 };
 
-const getRateLockAccentColor = (name = "", color = "") => {
+const getGuidelineAccentColor = (name = "", color = "") => {
     const keyName = String(name).trim().toLowerCase();
     const keyColor = String(color).trim().toLowerCase();
-    return RATELOCK_COLOR_MAP[keyName] || RATELOCK_COLOR_MAP[keyColor] || "#24a1dd";
+    return GUIDELINE_ACCENT_COLOR_MAP[keyName] || GUIDELINE_ACCENT_COLOR_MAP[keyColor] || "#24a1dd";
 };
 
 const ConfigParametersPage = () => {
@@ -155,7 +155,7 @@ const ConfigParametersPage = () => {
         }
     }, [selectedInvestorId, selectedGuidelineType, debouncedSearchText, tableParams.filters]);
 
-    // Ctrl+F shortcut to focus search box (Ratelock behavior)
+    // Ctrl+F shortcut to focus search box
     useEffect(() => {
         const handleKeyDown = (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
@@ -690,7 +690,7 @@ const ConfigParametersPage = () => {
 
     return (
         <div className="ld-config-page">
-            {/* 1. Page Header Row (RateLock h2 + Context & Primary CTAs) */}
+            {/* 1. Page Header Row (h2 + Context & Primary CTAs) */}
             <div className="ld-cfg-header-row">
                 <div>
                     <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[var(--ld-gray-dark)] m-0">
@@ -754,7 +754,7 @@ const ConfigParametersPage = () => {
                 </div>
             </div>
 
-            {/* 2. KPI Stat Cards Row (RateLock .ld-stat-card) */}
+            {/* 2. KPI Stat Cards Row (.ld-stat-card) */}
             <div className="ld-cfg-stat-cards-row">
                 <button
                     type="button"
@@ -800,7 +800,7 @@ const ConfigParametersPage = () => {
                 </button>
 
                 {breakdown.map((item) => {
-                    const accent = getRateLockAccentColor(item.name, item.color);
+                    const accent = getGuidelineAccentColor(item.name, item.color);
                     const isSelected = selectedGuidelineType === item.name;
                     return (
                         <button
@@ -898,7 +898,7 @@ const ConfigParametersPage = () => {
                 </div>
             </div>
 
-            {/* 4. RateLock-Styled Data Table */}
+            {/* 4. Data Table */}
             <div className={`flex-1 overflow-hidden ld-cfg-table-stage ${loading ? "ld-cfg-table-stage--loading" : ""}`}>
                 <OptimizedTable
                     tableId="config_parameters"
@@ -1984,7 +1984,7 @@ const OptimizedTable = memo(({
     };
 
     return (
-        <RateLockTable
+        <DataTable
             tableId={tableId}
             loading={loading}
             dataSource={dataSource}

@@ -1,4 +1,4 @@
-/* ===== RateLock Loan-Product-Search Inspired Layout for Compare Guidelines ===== */
+/* ===== Layout for Compare Guidelines ===== */
 .ld-compare-page {
   display: flex;
   flex-direction: column;
@@ -21,7 +21,7 @@
   margin: 2px 0 0 0;
 }
 
-/* RateLock Panel Shell */
+/* Panel Shell */
 .ld-compare-panel {
   background: var(--ld-surface);
   border: 1px solid var(--ld-gray-border);

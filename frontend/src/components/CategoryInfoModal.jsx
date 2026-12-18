@@ -3,7 +3,7 @@ import { Modal, Input, Table, Tag, Select, Row, Col, Button } from "antd";
 import { InfoCircleOutlined, SearchOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import { dscrAPI } from "../services/api";
 import { useServerTable } from "../hooks/useServerTable";
-import RateLockTable from "./RateLockTable/RateLockTable";
+import DataTable from "./DataTable/DataTable";
 
 const { Option } = Select;
 
@@ -213,7 +213,7 @@ const CategoryInfoModal = ({ visible, onClose, categoryName, investorId }) => {
 
 const OptimizedTable = memo(({ loading, dataSource, columns, paginationConfig, onChange, externalFilters, serverFilterOptions }) => {
   return (
-    <RateLockTable
+    <DataTable
       tableId="category_info_modal"
       loading={loading}
       dataSource={dataSource}

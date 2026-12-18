@@ -12,7 +12,7 @@ import { useAuth } from "../../context/AuthContext";
 import dayjs from "dayjs";
 import { DashboardSkeleton } from "../../components/common/SkeletonLoader";
 import { useServerTable } from "../../hooks/useServerTable";
-import RateLockTable from "../../components/RateLockTable/RateLockTable";
+import DataTable from "../../components/DataTable/DataTable";
 import {
     getUserCacheKey,
     getManagementStatsCache,
@@ -135,7 +135,7 @@ const ManagementPage = () => {
         fetchRoleStats();
     }, [fetchRoleStats]);
 
-    // Ctrl+F shortcut to focus search box (Ratelock behavior)
+    // Ctrl+F shortcut to focus search box
     useEffect(() => {
         const handleKeyDown = (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
@@ -324,7 +324,7 @@ const ManagementPage = () => {
 
     return (
         <div className="ld-management-page">
-            {/* 1. Page Header Row (Ratelock h2 + Access Badge & Refresh CTA) */}
+            {/* 1. Page Header Row (h2 + Access Badge & Refresh CTA) */}
             <div className="ld-mgmt-header-row">
                 <div>
                     <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[var(--ld-gray-dark)] m-0">
@@ -359,7 +359,7 @@ const ManagementPage = () => {
                 </div>
             </div>
 
-            {/* 2. KPI Stat Cards Row (Ratelock .ld-stat-card) */}
+            {/* 2. KPI Stat Cards Row (.ld-stat-card) */}
             <div className="ld-mgmt-stat-cards-row">
                 <button
                     type="button"
@@ -518,7 +518,7 @@ const ManagementPage = () => {
                 </button>
             </div>
 
-            {/* 3. Filter Pill Bar (Ratelock .ld-stat-pill) */}
+            {/* 3. Filter Pill Bar (.ld-stat-pill) */}
             <div className="ld-mgmt-filter-pills-row">
                 <button
                     type="button"
@@ -623,7 +623,7 @@ const ManagementPage = () => {
                 </div>
             </div>
 
-            {/* 5. Ratelock-Styled Data Table */}
+            {/* 5. Data Table */}
             <div className="flex-1 overflow-hidden">
                 <OptimizedTable
                     columns={columnsMemo}
@@ -643,7 +643,7 @@ const ManagementPage = () => {
 const OptimizedTable = memo(
     ({ loading, dataSource, columns, paginationConfig, onChange, externalFilters, serverFilterOptions }) => {
         return (
-            <RateLockTable
+            <DataTable
                 tableId="management_users"
                 columns={columns}
                 dataSource={dataSource}

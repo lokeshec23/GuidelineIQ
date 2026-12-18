@@ -118,9 +118,9 @@ const MainLayout = ({ children }) => {
   }, [location.pathname]);
 
   const pageTitles = {
-    "/dashboard": { title: "", subtitle: "" }, // Rendered inside DashboardPage (Ratelock style)
-    "/ingest": { title: "", subtitle: "" }, // Rendered inside IngestPage (Ratelock style)
-    "/compare": { title: "", subtitle: "" }, // Rendered inside ComparePage (Ratelock style)
+    "/dashboard": { title: "", subtitle: "" }, // Rendered inside DashboardPage
+    "/ingest": { title: "", subtitle: "" }, // Rendered inside IngestPage
+    "/compare": { title: "", subtitle: "" }, // Rendered inside ComparePage
     "/rules": { title: "", subtitle: "" },
     "/prompts": {
       title: "Prompts",
@@ -134,8 +134,8 @@ const MainLayout = ({ children }) => {
       title: "Comparison Prompt",
       subtitle: "Configure comparison instructions",
     },
-    "/management": { title: "", subtitle: "" }, // Rendered inside ManagementPage (Ratelock style)
-    "/config-parameters": { title: "", subtitle: "" }, // Rendered inside ConfigParametersPage (Ratelock style)
+    "/management": { title: "", subtitle: "" }, // Rendered inside ManagementPage
+    "/config-parameters": { title: "", subtitle: "" }, // Rendered inside ConfigParametersPage
     "/settings": {
       title: "Settings",
       subtitle: "General application configuration",
@@ -311,7 +311,7 @@ const MainLayout = ({ children }) => {
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-[var(--ld-body-bg)]">
-      {/* TOP HEADER (Ratelock .ld-top-nav) */}
+      {/* TOP HEADER (.ld-top-nav) */}
       <header className="ld-top-nav">
         <div className="flex items-center gap-3">
           {isMobile && (
@@ -370,7 +370,7 @@ const MainLayout = ({ children }) => {
         </div>
       </header>
 
-      {/* LEFT SIDEBAR (Ratelock .ld-side-nav) */}
+      {/* LEFT SIDEBAR (.ld-side-nav) */}
       <nav
         className="ld-side-nav"
         style={{
@@ -450,7 +450,7 @@ const MainLayout = ({ children }) => {
         />
       )}
 
-      {/* MAIN CONTENT (Ratelock .ld-app-shell-content) */}
+      {/* MAIN CONTENT (.ld-app-shell-content) */}
       <main
         ref={mainContentRef}
         className="ld-app-shell-content"

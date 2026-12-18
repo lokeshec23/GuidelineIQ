@@ -23,7 +23,7 @@ import {
   ArrowDownOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
-import "./RateLockTable.css";
+import "./DataTable.css";
 import { isNumericFilterActive } from "../../hooks/useServerTable";
 
 const NUMERIC_OPERATORS = [
@@ -244,7 +244,7 @@ const getFilterBadgeText = (val) => {
   return null;
 };
 
-/* Three-line funnel icon matching RateLock AG-Grid header filter */
+/* Three-line funnel icon for column header filter */
 const FunnelLinesIcon = () => (
   <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M2 4H14M4 8H12M6 12H10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -289,7 +289,7 @@ const ResizableHeaderCell = ({ onResize, colKey, width, children, className, sty
       {children}
       {colKey && onResize && (
         <span
-          className={`rl-resize-handle ${resizing ? "rl-resize-handle--active" : ""}`}
+          className={`dt-resize-handle ${resizing ? "dt-resize-handle--active" : ""}`}
           onPointerDown={handlePointerDown}
           onClick={(e) => e.stopPropagation()}
           title="Drag to resize column"
@@ -619,17 +619,17 @@ const ColumnFilterModal = ({
         left: `${coords.left}px`,
         zIndex: 9999,
       }}
-      className={`rl-filter-popover rl-filter-popover--portal ${isNumericCol ? "rl-filter-popover--numeric" : ""}`}
+      className={`dt-filter-popover dt-filter-popover--portal ${isNumericCol ? "dt-filter-popover--numeric" : ""}`}
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >
       {/* Modal Header */}
-      <div className="rl-filter-popover__header">
+      <div className="dt-filter-popover__header">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="rl-filter-popover__badge-icon">
+          <span className="dt-filter-popover__badge-icon">
             {isNumericCol ? "#" : <FunnelLinesIcon />}
           </span>
-          <span className="rl-filter-popover__title" title={`Filter ${titleLabel}`}>
+          <span className="dt-filter-popover__title" title={`Filter ${titleLabel}`}>
             Filter {titleLabel}
           </span>
         </div>
@@ -645,24 +645,24 @@ const ColumnFilterModal = ({
 
       {/* Mode Tabs for Numeric Columns (Condition vs Values) */}
       {isNumericCol && (
-        <div className="rl-filter-tabs">
+        <div className="dt-filter-tabs">
           <button
             type="button"
             onClick={() => setFilterMode("condition")}
-            className={`rl-filter-tab ${filterMode === "condition" ? "rl-filter-tab--active" : ""}`}
+            className={`dt-filter-tab ${filterMode === "condition" ? "dt-filter-tab--active" : ""}`}
           >
             <span className="font-mono font-bold">≥</span>
             <span>Condition</span>
-            {isNumericActive && <span className="rl-filter-tab__dot" />}
+            {isNumericActive && <span className="dt-filter-tab__dot" />}
           </button>
           <button
             type="button"
             onClick={() => setFilterMode("values")}
-            className={`rl-filter-tab ${filterMode === "values" ? "rl-filter-tab--active" : ""}`}
+            className={`dt-filter-tab ${filterMode === "values" ? "dt-filter-tab--active" : ""}`}
           >
             <span>Values</span>
             {selectedValues.length > 0 && (
-              <span className="rl-filter-tab__count">{selectedValues.length}</span>
+              <span className="dt-filter-tab__count">{selectedValues.length}</span>
             )}
           </button>
         </div>
@@ -670,9 +670,9 @@ const ColumnFilterModal = ({
 
       {/* Mode 1: Numeric Condition */}
       {isNumericCol && filterMode === "condition" ? (
-        <div className="rl-filter-condition-body">
+        <div className="dt-filter-condition-body">
           <div>
-            <label className="rl-filter-label">Comparison Operator</label>
+            <label className="dt-filter-label">Comparison Operator</label>
             <Select
               size="small"
               value={numOperator}
@@ -684,7 +684,7 @@ const ColumnFilterModal = ({
           </div>
 
           <div>
-            <label className="rl-filter-label">
+            <label className="dt-filter-label">
               {numOperator === "between" ? "Range Values" : "Target Value"}
             </label>
             {numOperator === "between" ? (
@@ -722,7 +722,7 @@ const ColumnFilterModal = ({
           </div>
 
           <div>
-            <span className="rl-filter-label">Quick Shortcuts</span>
+            <span className="dt-filter-label">Quick Shortcuts</span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {[
                 { op: ">", val: 0, label: "> 0" },
@@ -734,7 +734,7 @@ const ColumnFilterModal = ({
                   key={preset.label}
                   type="button"
                   onClick={() => handleQuickPreset(preset.op, preset.val)}
-                  className="rl-filter-preset-btn"
+                  className="dt-filter-preset-btn"
                 >
                   {preset.label}
                 </button>
@@ -742,9 +742,9 @@ const ColumnFilterModal = ({
             </div>
           </div>
 
-          <div className="rl-filter-popover__footer">
+          <div className="dt-filter-popover__footer">
             {isNumericActive ? (
-              <button type="button" onClick={handleClearAll} className="rl-filter-clear-link">
+              <button type="button" onClick={handleClearAll} className="dt-filter-clear-link">
                 Clear
               </button>
             ) : (
@@ -777,14 +777,14 @@ const ColumnFilterModal = ({
             allowClear
             autoFocus
           />
-          <div className="rl-filter-popover__values-list">
+          <div className="dt-filter-popover__values-list">
             {filteredOptions.length > 0 && (
-              <label className="rl-filter-option rl-filter-option--select-all">
+              <label className="dt-filter-option dt-filter-option--select-all">
                 <input
                   type="checkbox"
                   checked={isAllFilteredSelected}
                   onChange={handleToggleSelectAll}
-                  className="rl-filter-checkbox"
+                  className="dt-filter-checkbox"
                 />
                 <span className="truncate">Select All ({filteredOptions.length})</span>
               </label>
@@ -802,13 +802,13 @@ const ColumnFilterModal = ({
                   return (
                     <label
                       key={`${optString}-${idx}`}
-                      className={`rl-filter-option ${isChecked ? "rl-filter-option--checked" : ""}`}
+                      className={`dt-filter-option ${isChecked ? "dt-filter-option--checked" : ""}`}
                     >
                       <input
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => handleToggleOption(optString)}
-                        className="rl-filter-checkbox"
+                        className="dt-filter-checkbox"
                       />
                       <span className="truncate" title={optString}>
                         {optString}
@@ -820,7 +820,7 @@ const ColumnFilterModal = ({
                   <button
                     type="button"
                     onClick={() => setVisibleLimit((prev) => prev + FILTER_OPTIONS_PAGE_SIZE)}
-                    className="rl-filter-show-more"
+                    className="dt-filter-show-more"
                   >
                     Show more ({filteredOptions.length - visibleLimit} remaining)
                   </button>
@@ -829,7 +829,7 @@ const ColumnFilterModal = ({
             )}
           </div>
 
-          <div className="rl-filter-values-footer">
+          <div className="dt-filter-values-footer">
             <span>
               {loadingOptions ? (
                 "Searching..."
@@ -842,7 +842,7 @@ const ColumnFilterModal = ({
               )}
             </span>
             {(selectedValues.length > 0 || isNumericActive) && (
-              <button type="button" onClick={handleClearAll} className="rl-filter-clear-link">
+              <button type="button" onClick={handleClearAll} className="dt-filter-clear-link">
                 Clear Filter
               </button>
             )}
@@ -854,7 +854,7 @@ const ColumnFilterModal = ({
   );
 };
 
-const RateLockTable = ({
+const DataTable = ({
   tableId,
   columns = [],
   dataSource = [],
@@ -877,17 +877,20 @@ const RateLockTable = ({
   showPaginationBar = true,
   pageSizeOptions = ["10", "20", "50", "100", "All"],
 }) => {
-  const storageKey = tableId ? `rl_table_settings_${tableId}` : null;
+  const storageKey = tableId ? `dt_table_settings_${tableId}` : null;
+  const legacyStorageKey = tableId ? `rl_table_settings_${tableId}` : null;
 
   const loadSavedSettings = useCallback(() => {
     if (!storageKey) return null;
     try {
-      const raw = localStorage.getItem(storageKey);
+      const raw =
+        localStorage.getItem(storageKey) ||
+        (legacyStorageKey ? localStorage.getItem(legacyStorageKey) : null);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
-  }, [storageKey]);
+  }, [storageKey, legacyStorageKey]);
 
   const savedInitial = useMemo(() => loadSavedSettings(), [loadSavedSettings]);
   const defaultKeys = useMemo(() => columns.map((c, i) => getColKey(c, i)), [columns]);
@@ -1092,7 +1095,7 @@ const RateLockTable = ({
     return optionsList;
   }, [openFilterKey, colMap, isServerPaginated, serverFilterOptions, dataSource, customFilters]);
 
-  // Apply custom RateLock column filters client-side ONLY when not server-paginated
+  // Apply custom column filters client-side ONLY when not server-paginated
   const filteredData = useMemo(() => {
     if (isServerPaginated) return dataSource || [];
     return (dataSource || []).filter((row) => rowMatchesFilters(row, customFilters, colMap));
@@ -1103,7 +1106,7 @@ const RateLockTable = ({
     setColWidths((prev) => ({ ...prev, [colKey]: nextWidth }));
   }, []);
 
-  // Build enhanced Ant Design columns (strips legacy AntD filter props so ONLY RateLock icons show)
+  // Build enhanced Ant Design columns (strips legacy AntD filter props so ONLY custom filter icons show)
   const enhancedColumns = useMemo(() => {
     const ordered = colOrder
       .filter((k) => colMap[k] && !hiddenCols.includes(k))
@@ -1176,10 +1179,10 @@ const RateLockTable = ({
       if (hasDataIndex && filterable !== false) {
         const originalTitle = cleanCol.title;
         enhancedCol.title = (
-          <div className="rl-header-cell-inner">
-            <span className="rl-header-title-wrap">{originalTitle}</span>
+          <div className="dt-header-cell-inner">
+            <span className="dt-header-title-wrap">{originalTitle}</span>
             <span
-              className="rl-header-actions"
+              className="dt-header-actions"
               onClick={(e) => e.stopPropagation()}
               onMouseDown={(e) => e.stopPropagation()}
             >
@@ -1193,13 +1196,13 @@ const RateLockTable = ({
                   setOpenFilterKey((prev) => (prev === key ? null : key));
                 }}
                 onMouseDown={(e) => e.stopPropagation()}
-                className={`rl-filter-trigger ${isFilterActive ? "rl-filter-trigger--active" : ""}`}
+                className={`dt-filter-trigger ${isFilterActive ? "dt-filter-trigger--active" : ""}`}
                 title={filterTooltip}
                 aria-label={`Filter ${titleText}`}
               >
                 <FunnelLinesIcon />
                 {isFilterActive && badgeText !== null && (
-                  <span className="rl-filter-badge">{badgeText}</span>
+                  <span className="dt-filter-badge">{badgeText}</span>
                 )}
               </button>
             </span>
@@ -1272,6 +1275,9 @@ const RateLockTable = ({
     if (storageKey) {
       localStorage.removeItem(storageKey);
     }
+    if (legacyStorageKey) {
+      localStorage.removeItem(legacyStorageKey);
+    }
   };
 
   const moveColumn = (fromKey, toKey) => {
@@ -1308,9 +1314,9 @@ const RateLockTable = ({
   }, [colOrder, colMap, colSearch]);
 
   return (
-    <div className={`rl-table-shell ${className}`}>
-      <div className="rl-grid-with-settings">
-        <div className="rl-grid-main">
+    <div className={`dt-table-shell ${className}`}>
+      <div className="dt-grid-with-settings">
+        <div className="dt-grid-main">
           <Table
             columns={enhancedColumns}
             dataSource={paginatedRows}
@@ -1367,12 +1373,12 @@ const RateLockTable = ({
         {showSettingsTab && (
           <button
             type="button"
-            className="rl-settings-tab"
+            className="dt-settings-tab"
             onClick={() => setSettingsOpen(true)}
             title="Open Table Settings"
           >
             <SettingOutlined style={{ fontSize: 13 }} />
-            <span className="rl-settings-tab__label">Settings</span>
+            <span className="dt-settings-tab__label">Settings</span>
             {activeFilterCount > 0 && (
               <span className="w-2 h-2 rounded-full bg-[#24a1dd]" />
             )}
@@ -1380,10 +1386,10 @@ const RateLockTable = ({
         )}
       </div>
 
-      {/* RateLock Pagination Bar */}
+      {/* Pagination Bar */}
       {!isPaginationDisabled && showPaginationBar && (
-        <div className="rl-pagination-bar">
-          <div className="rl-pagination-left">
+        <div className="dt-pagination-bar">
+          <div className="dt-pagination-left">
             <span className="text-[var(--ld-gray-muted)]">Items per page:</span>
             <Select
               size="small"
@@ -1395,7 +1401,7 @@ const RateLockTable = ({
                 value: String(opt),
               }))}
             />
-            <span className="rl-pagination-range">
+            <span className="dt-pagination-range">
               {effectiveTotal > 0
                 ? `${rangeStart} - ${rangeEnd} of ${effectiveTotal} items`
                 : "0 items"}
@@ -1534,7 +1540,7 @@ const RateLockTable = ({
                             moveColumn(dragColKey, key);
                             setDragColKey(null);
                           }}
-                          className={`rl-col-item ${dragColKey === key ? "rl-col-item--dragging" : ""}`}
+                          className={`dt-col-item ${dragColKey === key ? "dt-col-item--dragging" : ""}`}
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-1">
                             <DragOutlined className="text-[var(--ld-gray-muted)] cursor-grab" />
@@ -1547,7 +1553,7 @@ const RateLockTable = ({
                             <Tooltip title="Move Up">
                               <button
                                 type="button"
-                                className="rl-pin-btn"
+                                className="dt-pin-btn"
                                 disabled={idx === 0}
                                 onClick={() =>
                                   idx > 0 && moveColumn(key, filteredSettingsCols[idx - 1])
@@ -1559,7 +1565,7 @@ const RateLockTable = ({
                             <Tooltip title="Move Down">
                               <button
                                 type="button"
-                                className="rl-pin-btn"
+                                className="dt-pin-btn"
                                 disabled={idx === filteredSettingsCols.length - 1}
                                 onClick={() =>
                                   idx < filteredSettingsCols.length - 1 &&
@@ -1572,7 +1578,7 @@ const RateLockTable = ({
                             <Tooltip title={pin === "left" ? "Unpin left" : "Pin column left"}>
                               <button
                                 type="button"
-                                className={`rl-pin-btn ${pin === "left" ? "rl-pin-btn--active" : ""}`}
+                                className={`dt-pin-btn ${pin === "left" ? "dt-pin-btn--active" : ""}`}
                                 onClick={() =>
                                   setColPins((prev) => ({
                                     ...prev,
@@ -1586,7 +1592,7 @@ const RateLockTable = ({
                             <Tooltip title={pin === "right" ? "Unpin right" : "Pin column right"}>
                               <button
                                 type="button"
-                                className={`rl-pin-btn ${pin === "right" ? "rl-pin-btn--active" : ""}`}
+                                className={`dt-pin-btn ${pin === "right" ? "dt-pin-btn--active" : ""}`}
                                 onClick={() =>
                                   setColPins((prev) => ({
                                     ...prev,
@@ -1623,4 +1629,4 @@ const RateLockTable = ({
   );
 };
 
-export default RateLockTable;
+export default DataTable;

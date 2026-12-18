@@ -24,7 +24,7 @@
   font-weight: 700;
 }
 
-/* ===== LoanDNA / Ratelock Design Tokens ===== */
+/* ===== LoanDNA Design Tokens ===== */
 :root {
   --ld-primary: #24a1dd;
   --ld-primary-hover: #1a729d;
@@ -76,7 +76,7 @@
   --ld-accent-alt-bg: #e6fffa;
 }
 
-/* ===== Ratelock Dark Theme Tokens ===== */
+/* ===== Dark Theme Tokens ===== */
 [data-theme="dark"] {
   --ld-primary: #24a1dd;
   --ld-primary-hover: #38b6f2;
@@ -176,7 +176,7 @@ body,
   scrollbar-color: var(--ld-scroll-bg) transparent;
 }
 
-/* ===== Global Button Standardization (Ratelock Style) ===== */
+/* ===== Global Button Standardization ===== */
 .ant-btn {
   height: 32px !important;
   border-radius: 5px !important;
@@ -192,7 +192,7 @@ body,
   transition: all 0.18s ease !important;
 }
 
-/* Primary — Ratelock #24a1dd */
+/* Primary — #24a1dd */
 .ant-btn-primary {
   background: var(--ld-primary) !important;
   border-color: var(--ld-primary) !important;
@@ -287,7 +287,7 @@ body,
   cursor: not-allowed !important;
 }
 
-/* ===== Ratelock AG-Grid-Style Ant Design Table ===== */
+/* ===== AG-Grid-Style Ant Design Table ===== */
 .ant-table-wrapper {
   border: 1px solid var(--ld-gray-border);
   border-radius: 8px 8px 0 0;
@@ -340,7 +340,7 @@ body,
   background-color: var(--ld-primary-subtle) !important;
 }
 
-/* Ratelock Pagination */
+/* Pagination */
 .ant-pagination .ant-pagination-item {
   min-width: 24px !important;
   height: 24px !important;
@@ -369,7 +369,7 @@ body {
   color: var(--ld-gray-dark);
 }
 
-/* Jura for headings (Ratelock h2.ld-font-jura) */
+/* Jura for headings (h2.ld-font-jura) */
 h1,
 h2,
 h3,
@@ -749,7 +749,7 @@ code {
   color: #ffffff !important;
 }
 
-/* ===== Ratelock Dark Theme Global Overrides ===== */
+/* ===== Dark Theme Global Overrides ===== */
 [data-theme="dark"] body,
 [data-theme="dark"] #root {
   background-color: var(--ld-body-bg);
@@ -771,15 +771,15 @@ code {
   color: var(--ld-gray-dark);
 }
 
-[data-theme="dark"] .ld-rl-panel,
+[data-theme="dark"] .ld-ingest-panel,
 [data-theme="dark"] .ld-compare-panel,
-[data-theme="dark"] .rl-table-shell .ant-table-wrapper {
+[data-theme="dark"] .dt-table-shell .ant-table-wrapper {
   background: var(--ld-surface);
   border-color: var(--ld-gray-border);
   box-shadow: var(--ld-card-shadow);
 }
 
-[data-theme="dark"] .ld-rl-panel__header--light,
+[data-theme="dark"] .ld-ingest-panel__header--light,
 [data-theme="dark"] .ld-compare-panel__header--light {
   background: var(--ld-surface-elevated);
   color: var(--ld-gray-dark);

@@ -18,7 +18,7 @@ import { showToast } from "../../utils/toast";
 import { encodeRecordId } from "../../utils/routeCipher";
 import { DashboardSkeleton } from "../../components/common/SkeletonLoader";
 import { useServerTable } from "../../hooks/useServerTable";
-import RateLockTable from "../../components/RateLockTable/RateLockTable";
+import DataTable from "../../components/DataTable/DataTable";
 import {
     getUserCacheKey,
     getDashboardCompareTotalCache,
@@ -475,7 +475,7 @@ const DashboardPage = () => {
     const ingestDataSource = ingestHistory;
     const compareDataSource = compareHistory;
 
-    // Ctrl+F shortcut to focus search box (Ratelock behavior)
+    // Ctrl+F shortcut to focus search box
     useEffect(() => {
         const handleKeyDown = (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
@@ -504,7 +504,7 @@ const DashboardPage = () => {
 
     return (
         <div className="dashboard-container">
-            {/* 1. Page Header Row (Ratelock h2 + Primary CTA) */}
+            {/* 1. Page Header Row (h2 + Primary CTA) */}
             <div className="ld-page-header-row">
                 <h2 className="ld-font-jura text-[24px] font-bold leading-[32px] text-[var(--ld-gray-dark)] m-0">
                     Dashboard for {user?.username || "User"}
@@ -607,10 +607,10 @@ const DashboardPage = () => {
                 </div>
             </div>
 
-            {/* 5. Ratelock-Styled Data Table */}
+            {/* 5. Data Table */}
             <div className="flex-1 overflow-hidden">
                 {activeTab === "ingest" ? (
-                    <RateLockTable
+                    <DataTable
                         tableId="dashboard_ingest"
                         columns={ingestColumnsFixed}
                         dataSource={ingestDataSource}
@@ -624,7 +624,7 @@ const DashboardPage = () => {
                         loading={loading}
                     />
                 ) : (
-                    <RateLockTable
+                    <DataTable
                         tableId="dashboard_compare"
                         columns={compareColumns}
                         dataSource={compareDataSource}

@@ -47,7 +47,7 @@ const UserSettingsModal = ({ open, initialTab = "profile", onClose }) => {
                 Account & Appearance Settings
               </div>
               <div className="text-[11px] font-normal text-[var(--ld-gray-muted)]">
-                Profile preferences and Ratelock theme mode
+                Profile preferences and theme mode
               </div>
             </div>
           </div>
