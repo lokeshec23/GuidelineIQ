@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Alert,
   Button,
   Drawer,
   Empty,
@@ -52,7 +53,8 @@ export default function GuidelineRegistryDetailPage() {
     location.state?.registryDetail || null
   );
   const [loading, setLoading] = useState(!location.state?.registryDetail);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const [actionError, setActionError] = useState(null);
 
   const [activeView, setActiveView] = useState("rules"); // "rules" | "docs" | "elements" | "rejected"
   const [ruleSearch, setRuleSearch] = useState("");
@@ -70,8 +72,10 @@ export default function GuidelineRegistryDetailPage() {
   const [editingRule, setEditingRule] = useState(null);
   const [editForm] = Form.useForm();
   const [savingRule, setSavingRule] = useState(false);
+  const [editError, setEditError] = useState(null);
   const [showAdvancedDsl, setShowAdvancedDsl] = useState(false);
   const [advancingRuleId, setAdvancingRuleId] = useState(null);
+  const [downloadingRepo, setDownloadingRepo] = useState(false);
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deletingRegistry, setDeletingRegistry] = useState(false);
@@ -79,13 +83,14 @@ export default function GuidelineRegistryDetailPage() {
   const loadRegistryDetail = useCallback(async () => {
     if (!registryId) return;
     setLoading(true);
-    setLoadError(false);
+    setLoadError(null);
     try {
       const res = await rulesAPI.getRegistry(registryId);
       setRegistryDetail(res.data);
     } catch (err) {
-      setLoadError(true);
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setLoadError(msg);
+      showToast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -117,6 +122,7 @@ export default function GuidelineRegistryDetailPage() {
   const handleAdvanceRule = async (ruleId) => {
     if (!registryId) return;
     setAdvancingRuleId(ruleId);
+    setActionError(null);
     try {
       const res = await rulesAPI.advanceRule(registryId, ruleId);
       const nextStatusLabel =
@@ -124,7 +130,9 @@ export default function GuidelineRegistryDetailPage() {
       showToast.success(`Rule ${ruleId} moved to ${nextStatusLabel}`);
       await loadRegistryDetail();
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setActionError(msg);
+      showToast.error(msg);
     } finally {
       setAdvancingRuleId(null);
     }
@@ -132,6 +140,7 @@ export default function GuidelineRegistryDetailPage() {
 
   const openEditModal = (rule) => {
     setEditingRule(rule);
+    setEditError(null);
     setShowAdvancedDsl(false);
     editForm.setFieldsValue({
       title: rule.title || "",
@@ -148,6 +157,7 @@ export default function GuidelineRegistryDetailPage() {
   const handleSaveRuleEdit = async () => {
     if (!editingRule || !registryId) return;
     setSavingRule(true);
+    setEditError(null);
     try {
       const values = await editForm.validateFields();
       const { machine_json, ...rest } = values;
@@ -156,13 +166,17 @@ export default function GuidelineRegistryDetailPage() {
         try {
           const parsed = JSON.parse(machine_json);
           if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-            showToast.error("Machine Rule JSON must be a JSON object.");
+            const msg = "Machine Rule JSON must be a JSON object.";
+            setEditError(msg);
+            showToast.error(msg);
             setSavingRule(false);
             return;
           }
           payload.machine = parsed;
         } catch (jsonErr) {
-          showToast.error(`Invalid Machine Rule JSON: ${jsonErr.message}`);
+          const msg = `Invalid Machine Rule JSON: ${jsonErr.message}`;
+          setEditError(msg);
+          showToast.error(msg);
           setSavingRule(false);
           return;
         }
@@ -170,9 +184,12 @@ export default function GuidelineRegistryDetailPage() {
       await rulesAPI.editRule(registryId, editingRule.id, payload);
       showToast.success(`Rule ${editingRule.id} updated (reset to Draft).`);
       setEditingRule(null);
+      setEditError(null);
       await loadRegistryDetail();
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setEditError(msg);
+      showToast.error(msg);
     } finally {
       setSavingRule(false);
     }
@@ -180,35 +197,47 @@ export default function GuidelineRegistryDetailPage() {
 
   const handleDeleteRule = async (ruleId) => {
     if (!registryId) return;
+    setActionError(null);
     try {
       await rulesAPI.deleteRule(registryId, ruleId);
       showToast.success(`Rule ${ruleId} deleted.`);
       await loadRegistryDetail();
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setActionError(msg);
+      showToast.error(msg);
     }
   };
 
   const handleDeleteRegistry = async () => {
     if (!registryId) return;
     setDeletingRegistry(true);
+    setActionError(null);
     try {
       await rulesAPI.deleteRegistry(registryId);
       showToast.success("Guideline rule registry deleted.");
       navigate("/rules", { state: { activeTab: "rules" } });
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setActionError(msg);
+      showToast.error(msg);
       setDeletingRegistry(false);
     }
   };
 
   const handleDownloadRepository = useCallback(async () => {
     if (!registryId) return;
+    setDownloadingRepo(true);
+    setActionError(null);
     try {
       const res = await rulesAPI.downloadRepositoryXlsx(registryId);
       triggerBlobDownload(res.data, `${registryId}_Rule_Repository.xlsx`);
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setActionError(msg);
+      showToast.error(msg);
+    } finally {
+      setDownloadingRepo(false);
     }
   }, [registryId]);
 
@@ -412,6 +441,7 @@ export default function GuidelineRegistryDetailPage() {
           <Button
             icon={<Download size={14} />}
             onClick={handleDownloadRepository}
+            loading={downloadingRepo}
             disabled={!reg}
           >
             Download Rule_Repository.xlsx
@@ -434,15 +464,29 @@ export default function GuidelineRegistryDetailPage() {
         <Result
           status="error"
           title="Unable to Load Rule Registry"
-          subTitle="The registry may have been deleted or is temporarily unavailable."
-          extra={
-            <Button type="primary" onClick={handleBack}>
+          subTitle={loadError}
+          extra={[
+            <Button key="retry" onClick={loadRegistryDetail}>
+              Retry
+            </Button>,
+            <Button key="back" type="primary" onClick={handleBack}>
               Back to Guidelines &amp; Rules
-            </Button>
-          }
+            </Button>,
+          ]}
         />
       ) : (
         <div className="glr-rules-shell">
+          {actionError && (
+            <Alert
+              type="error"
+              showIcon
+              closable
+              onClose={() => setActionError(null)}
+              style={{ marginBottom: 14 }}
+              message="Action Failed"
+              description={actionError}
+            />
+          )}
           {/* Readiness & Interactive Status Filter Strip */}
           <section className="glr-readiness-bar" aria-label="Review readiness and status filters">
             <div className="glr-readiness-top">
@@ -937,11 +981,22 @@ export default function GuidelineRegistryDetailPage() {
       <Drawer
         title={`Edit Rule ${editingRule?.id || ""}`}
         open={!!editingRule}
-        onClose={() => !savingRule && setEditingRule(null)}
+        onClose={() => {
+          if (!savingRule) {
+            setEditError(null);
+            setEditingRule(null);
+          }
+        }}
         width={560}
         footer={
           <div className="glr-drawer-footer">
-            <Button onClick={() => setEditingRule(null)} disabled={savingRule}>
+            <Button
+              onClick={() => {
+                setEditError(null);
+                setEditingRule(null);
+              }}
+              disabled={savingRule}
+            >
               Cancel
             </Button>
             <Button type="primary" loading={savingRule} onClick={handleSaveRuleEdit}>
@@ -950,7 +1005,23 @@ export default function GuidelineRegistryDetailPage() {
           </div>
         }
       >
-        <Form form={editForm} layout="vertical" className="glr-edit-form">
+        {editError && (
+          <Alert
+            type="error"
+            showIcon
+            closable
+            onClose={() => setEditError(null)}
+            style={{ marginBottom: 14 }}
+            message="Could Not Save Rule"
+            description={editError}
+          />
+        )}
+        <Form
+          form={editForm}
+          layout="vertical"
+          className="glr-edit-form"
+          onValuesChange={() => editError && setEditError(null)}
+        >
           <div className="glr-form-section">
             <div className="glr-form-section-title">Plain-Language Rule</div>
             <Form.Item name="title" label="Title" rules={[{ required: true }]}>

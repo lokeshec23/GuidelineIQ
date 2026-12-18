@@ -146,10 +146,14 @@ def evaluate(rule, loan):
             return "NOT_APPLICABLE", list(loan.used), ""
     except Missing as e:
         return "DATA_MISSING", list(loan.used), "applicability unknown, missing: " + str(e)
+    except (TypeError, ValueError, AttributeError, KeyError) as e:
+        return "REVIEW", list(loan.used), f"Could not evaluate applicability automatically ({e})"
     try:
         ok = _pred(m["test"], loan)
     except Missing as e:
         return "DATA_MISSING", list(loan.used), "missing: " + str(e)
+    except (TypeError, ValueError, AttributeError, KeyError) as e:
+        return "REVIEW", list(loan.used), f"Could not evaluate test automatically ({e})"
     if ok:
         return "PASS", list(loan.used), ""
     return m.get("fail_status", "FAIL"), list(loan.used), ""

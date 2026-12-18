@@ -5,17 +5,20 @@ import json
 import os
 import shutil
 import tempfile
-from typing import Dict, List, Optional
+import time
+import uuid
+from typing import AsyncGenerator, Dict, List, Optional
 
 import pdfplumber
-from fastapi import APIRouter, Depends, File as FastAPIFile, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, BackgroundTasks, Depends, File as FastAPIFile, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from auth.dependencies import get_current_user
 from glrules.api import service as glr_service
+from glrules.extraction.llm import LLMError
 from glrules.registry_io import diff_registries
 from glrules.tape.loader import TapeFormatError, UnmaskedFileError
 from models.sql_models import File as DBFile, IngestHistory, User, UserSettings
@@ -32,8 +35,9 @@ from rules.store_adapter import (
     sync_registry_to_filestore,
     sync_run_to_filestore,
 )
-from sql_database import get_db
+from sql_database import AsyncSessionLocal, get_db
 from utils.logger import setup_logger
+from utils.progress import progress_lock, progress_store
 
 logger = setup_logger(__name__)
 
@@ -72,18 +76,44 @@ def _display_username(identity: Optional[str], email_map: Dict[str, str]) -> Opt
     return identity
 
 
+def _safe_json_loads(raw: Optional[str], default=None, label: str = "data"):
+    if not raw:
+        return {} if default is None else default
+    try:
+        return json.loads(raw)
+    except (json.JSONDecodeError, TypeError) as exc:
+        logger.error(f"[GLRules] Corrupted JSON in stored {label}: {exc}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Stored {label} is corrupted and cannot be read.",
+        )
+
+
 def _extract_pdf_pages_from_bytes(pdf_bytes: bytes) -> List[str]:
+    if not pdf_bytes:
+        raise ValueError("The uploaded PDF file is empty.")
     pages: List[str] = []
-    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-        for page in pdf.pages:
-            pages.append(page.extract_text() or "")
+    try:
+        with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+            for page in pdf.pages:
+                pages.append(page.extract_text() or "")
+    except Exception as exc:
+        msg = str(exc).lower()
+        name = type(exc).__name__.lower()
+        if "password" in name or "password" in msg or "encrypted" in msg:
+            raise ValueError(
+                "The PDF file is password-protected or encrypted and cannot be read."
+            ) from exc
+        raise ValueError(
+            "Unable to read the PDF file. Please ensure it is a valid, uncorrupted PDF."
+        ) from exc
     return pages
 
 
 def _registry_summary(
     db_reg: GLRRegistry, email_map: Optional[Dict[str, str]] = None
 ) -> RegistrySummary:
-    reg = json.loads(db_reg.registry_json)
+    reg = _safe_json_loads(db_reg.registry_json, default={}, label="registry")
     rules = reg.get("rules", [])
     executable = sum(1 for r in rules if r.get("machine") is not None)
     signed_off = sum(1 for r in rules if r.get("review_status") == "signed_off")
@@ -125,9 +155,9 @@ async def get_registry_detail(
         raise HTTPException(status_code=404, detail="Registry not found")
     return {
         "registry_id": db_reg.id,
-        "registry": json.loads(db_reg.registry_json),
-        "rejected": json.loads(db_reg.rejected_json) if db_reg.rejected_json else [],
-        "log": json.loads(db_reg.log_json) if db_reg.log_json else [],
+        "registry": _safe_json_loads(db_reg.registry_json, default={}, label="registry"),
+        "rejected": _safe_json_loads(db_reg.rejected_json, default=[], label="rejected candidates"),
+        "log": _safe_json_loads(db_reg.log_json, default=[], label="extraction log"),
     }
 
 
@@ -149,8 +179,8 @@ async def diff_two_registries(
     if not target_reg:
         raise HTTPException(status_code=404, detail=f"Target registry {other_rid} not found")
 
-    old_obj = json.loads(base_reg.registry_json)
-    new_obj = json.loads(target_reg.registry_json)
+    old_obj = _safe_json_loads(base_reg.registry_json, default={}, label="base registry")
+    new_obj = _safe_json_loads(target_reg.registry_json, default={}, label="target registry")
     raw_diff = diff_registries(old_obj, new_obj)
 
     return {
@@ -187,11 +217,18 @@ async def delete_all_registries(
     run_ids = (await db.execute(select(GLRRun.id))).scalars().all()
 
     if reg_ids or run_ids:
-        await db.execute(sa_delete(GLRRunLoan))
-        await db.execute(sa_delete(GLRRun))
-        await db.execute(sa_delete(GLRRuleReview))
-        await db.execute(sa_delete(GLRRegistry))
-        await db.commit()
+        try:
+            await db.execute(sa_delete(GLRRunLoan))
+            await db.execute(sa_delete(GLRRun))
+            await db.execute(sa_delete(GLRRuleReview))
+            await db.execute(sa_delete(GLRRegistry))
+            await db.commit()
+        except Exception as exc:
+            await db.rollback()
+            logger.exception(f"[GLRules] Failed to delete all registries: {exc}")
+            raise HTTPException(
+                status_code=500, detail=f"Failed to delete rule registries: {exc}"
+            )
 
         for rid in reg_ids:
             reg_dir = os.path.join(GLRULES_STORAGE_ROOT, "registry", rid)
@@ -220,8 +257,15 @@ async def delete_registry(
     if not db_reg:
         raise HTTPException(status_code=404, detail="Registry not found")
 
-    await db.delete(db_reg)
-    await db.commit()
+    try:
+        await db.delete(db_reg)
+        await db.commit()
+    except Exception as exc:
+        await db.rollback()
+        logger.exception(f"[GLRules] Failed to delete registry {rid}: {exc}")
+        raise HTTPException(
+            status_code=500, detail=f"Failed to delete rule registry: {exc}"
+        )
 
     reg_dir = os.path.join(GLRULES_STORAGE_ROOT, "registry", rid)
     if os.path.isdir(reg_dir):
@@ -231,30 +275,122 @@ async def delete_registry(
     return {"status": "deleted", "registry_id": rid}
 
 
-@router.post("/extract")
-async def extract_rules(
-    ingest_id: Optional[str] = Form(None),
-    guideline_id: Optional[str] = Form(None),
-    guideline_name: Optional[str] = Form(None),
-    version_label: str = Form("v1.0"),
-    lender: str = Form(""),
-    file: Optional[UploadFile] = FastAPIFile(None),
-    current_user=Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Extract documents, data elements, and human+machine rules from an ingested or uploaded PDF."""
+def _set_extract_progress(
+    session_id: str,
+    progress: int,
+    message: str,
+    *,
+    status: str = "processing",
+    **extra,
+) -> None:
+    """Update rule extraction progress in the shared progress store."""
+    clamped = max(0, min(100, int(progress)))
+    with progress_lock:
+        current = dict(progress_store.get(session_id, {}))
+        current.update(
+            {
+                "kind": "rules_extract",
+                "status": status,
+                "progress": clamped,
+                "message": message,
+                "updated_at": time.time(),
+                **extra,
+            }
+        )
+        progress_store[session_id] = current
+
+
+def _prune_stale_extract_progress(ttl_seconds: float = 600.0) -> None:
+    """Remove completed/failed extraction progress entries older than ttl_seconds."""
+    cutoff = time.time() - ttl_seconds
+    with progress_lock:
+        stale = [
+            sid
+            for sid, data in progress_store.items()
+            if data.get("kind") == "rules_extract"
+            and data.get("status") in ("completed", "failed", "cancelled")
+            and data.get("updated_at", 0) < cutoff
+        ]
+        for sid in stale:
+            del progress_store[sid]
+
+
+def _parse_pages_from_sources(
+    pdf_bytes_list: List[bytes], preview_fallback: List[str]
+) -> List[str]:
+    """Extract text pages from raw PDF byte payloads or fall back to ingested snippets."""
     pages: List[str] = []
+    for pdf_bytes in pdf_bytes_list:
+        pages.extend(_extract_pdf_pages_from_bytes(pdf_bytes))
+    if not pages and preview_fallback:
+        pages.extend(preview_fallback)
+    return pages
+
+
+async def _load_effective_llm_settings(db: AsyncSession, current_user) -> dict:
+    us_res = await db.execute(
+        select(UserSettings).where(UserSettings.user_id == str(current_user.id))
+    )
+    us = us_res.scalar_one_or_none()
+    user_settings = (us.settings_json or {}) if us else {}
+    has_creds = all(
+        user_settings.get(k)
+        for k in ("openai_api_key", "openai_endpoint", "openai_deployment")
+    )
+    if has_creds:
+        return user_settings
+
+    # Fall back to admin settings when current user has not configured provider keys
+    admin_res = await db.execute(select(User).where(User.role == "admin").limit(1))
+    admin_user = admin_res.scalar_one_or_none()
+    if not admin_user:
+        admin_res = await db.execute(select(User).where(User.is_admin == True).limit(1))
+        admin_user = admin_res.scalar_one_or_none()
+    if admin_user and str(admin_user.id) != str(current_user.id):
+        admin_us_res = await db.execute(
+            select(UserSettings).where(UserSettings.user_id == str(admin_user.id))
+        )
+        admin_us = admin_us_res.scalar_one_or_none()
+        if admin_us and admin_us.settings_json:
+            merged = dict(admin_us.settings_json)
+            merged.update({k: v for k, v in user_settings.items() if v is not None})
+            return merged
+    return user_settings
+
+
+async def _prepare_extraction_inputs(
+    db: AsyncSession,
+    current_user,
+    ingest_id: Optional[str],
+    guideline_id: Optional[str],
+    guideline_name: Optional[str],
+    version_label: str,
+    lender: str,
+    file: Optional[UploadFile],
+):
+    """Validate upload or ingest source, load bytes/fallback text, and build LLM client."""
+    pdf_bytes_list: List[bytes] = []
+    preview_fallback: List[str] = []
     meta_id = guideline_id
     meta_name = guideline_name
     meta_version = version_label
     meta_lender = lender
 
     if file is not None:
-        if not file.filename.lower().endswith(".pdf"):
-            raise HTTPException(status_code=400, detail="Only PDF guideline files are supported for rule extraction.")
+        filename = file.filename or ""
+        if not filename.lower().endswith(".pdf"):
+            raise HTTPException(
+                status_code=400,
+                detail="Only PDF guideline files are supported for rule extraction.",
+            )
         pdf_bytes = await file.read()
-        pages = _extract_pdf_pages_from_bytes(pdf_bytes)
-        base_name = os.path.splitext(file.filename)[0]
+        if not pdf_bytes:
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded PDF file is empty.",
+            )
+        pdf_bytes_list.append(pdf_bytes)
+        base_name = os.path.splitext(filename)[0]
         meta_id = meta_id or base_name.upper().replace(" ", "_")[:24]
         meta_name = meta_name or base_name
     elif ingest_id:
@@ -274,45 +410,343 @@ async def extract_rules(
                 if fid:
                     f_res = await db.execute(select(DBFile).where(DBFile.id == fid))
                     db_file = f_res.scalar_one_or_none()
-                    if db_file:
-                        pages.extend(_extract_pdf_pages_from_bytes(db_file.content))
+                    if db_file and db_file.content:
+                        pdf_bytes_list.append(db_file.content)
         elif ing.gridfs_file_id:
             f_res = await db.execute(select(DBFile).where(DBFile.id == ing.gridfs_file_id))
             db_file = f_res.scalar_one_or_none()
-            if db_file:
-                pages.extend(_extract_pdf_pages_from_bytes(db_file.content))
+            if db_file and db_file.content:
+                pdf_bytes_list.append(db_file.content)
 
-        if not pages and ing.preview_data:
-            # Fallback to ingested text snippets if raw PDF bytes are not stored
+        if not pdf_bytes_list and ing.preview_data:
             for item in ing.preview_data:
                 if isinstance(item, dict):
                     txt = " | ".join(f"{k}: {v}" for k, v in item.items() if v)
                     if txt:
-                        pages.append(txt)
+                        preview_fallback.append(txt)
+
+        if not pdf_bytes_list and not preview_fallback:
+            raise HTTPException(
+                status_code=400,
+                detail="No PDF file or extracted text was found for the selected ingest record.",
+            )
     else:
-        raise HTTPException(status_code=400, detail="Provide either a PDF file upload or an ingest_id.")
+        raise HTTPException(
+            status_code=400,
+            detail="Provide either a PDF file upload or an ingest_id.",
+        )
 
-    if not any(p.strip() for p in pages):
-        raise HTTPException(status_code=400, detail="No readable text pages were found in the guideline.")
-
-    # Load user LLM settings if present
-    us_res = await db.execute(select(UserSettings).where(UserSettings.user_id == str(current_user.id)))
-    us = us_res.scalar_one_or_none()
-    user_settings = (us.settings_json or {}) if us else {}
+    user_settings = await _load_effective_llm_settings(db, current_user)
 
     try:
         llm = GuidelineIQLLMClient(user_settings=user_settings)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
-    store = get_file_store()
-    user_id = _user_identity(current_user)
     guideline_meta = {
         "id": meta_id or "GL",
         "name": meta_name or "Guideline",
         "version_label": meta_version,
         "lender": meta_lender,
     }
+    return pdf_bytes_list, preview_fallback, guideline_meta, llm, _user_identity(current_user)
+
+
+async def _run_extract_rules_background(
+    session_id: str,
+    pdf_bytes_list: List[bytes],
+    preview_fallback: List[str],
+    guideline_meta: Dict[str, str],
+    llm: GuidelineIQLLMClient,
+    user_id: str,
+) -> None:
+    """Background worker for rule extraction that streams granular progress updates."""
+    try:
+        _set_extract_progress(
+            session_id,
+            8,
+            "Parsing guideline pages...",
+            phase="preparing",
+        )
+        pages = await asyncio.to_thread(
+            _parse_pages_from_sources, pdf_bytes_list, preview_fallback
+        )
+        if not any(p.strip() for p in pages):
+            _set_extract_progress(
+                session_id,
+                0,
+                "No readable text pages were found in the guideline.",
+                status="failed",
+                phase="failed",
+                error="No readable text pages were found in the guideline.",
+            )
+            return
+
+        _set_extract_progress(
+            session_id,
+            12,
+            f"Parsed {len(pages)} page(s). Preparing extraction windows...",
+            phase="preparing",
+            total_pages=len(pages),
+        )
+
+        store = get_file_store()
+
+        def on_progress(pct: int, msg: str, **meta) -> None:
+            _set_extract_progress(session_id, pct, msg, status="processing", **meta)
+
+        rid = await asyncio.to_thread(
+            glr_service.extract_for_guideline_version,
+            store,
+            llm,
+            guideline_meta,
+            pages,
+            user_id,
+            on_progress,
+        )
+
+        store_obj = store.get_json("registry", rid)
+        rule_count = len(store_obj.get("registry", {}).get("rules", []))
+        rejected_count = len(store_obj.get("rejected", []))
+        _set_extract_progress(
+            session_id,
+            97,
+            f"Saving rule registry ({rule_count} rules)...",
+            phase="saving",
+            rules_kept=rule_count,
+            rules_rejected=rejected_count,
+        )
+
+        if AsyncSessionLocal is None:
+            raise RuntimeError("Database session factory is not initialized")
+
+        async with AsyncSessionLocal() as bg_db:
+            await save_registry_to_db(bg_db, rid, store_obj, user_id)
+
+        result_payload = {
+            "registry_id": rid,
+            "registry": store_obj["registry"],
+            "rejected": store_obj.get("rejected", []),
+            "log": store_obj.get("log", []),
+        }
+        _set_extract_progress(
+            session_id,
+            100,
+            f"Extracted {rule_count} rules ({rejected_count} rejected).",
+            status="completed",
+            phase="completed",
+            rules_kept=rule_count,
+            rules_rejected=rejected_count,
+            result=result_payload,
+        )
+    except (ValueError, LLMError) as exc:
+        logger.error(f"[GLRules] Background extraction failed ({session_id[:8]}): {exc}")
+        _set_extract_progress(
+            session_id,
+            0,
+            str(exc),
+            status="failed",
+            phase="failed",
+            error=str(exc),
+        )
+    except Exception as exc:
+        logger.exception(f"[GLRules] Background extraction failed ({session_id[:8]}): {exc}")
+        _set_extract_progress(
+            session_id,
+            0,
+            f"Rule extraction failed: {exc}",
+            status="failed",
+            phase="failed",
+            error=f"Rule extraction failed: {exc}",
+        )
+
+
+@router.post("/extract/start")
+async def start_extract_rules(
+    background_tasks: BackgroundTasks,
+    ingest_id: Optional[str] = Form(None),
+    guideline_id: Optional[str] = Form(None),
+    guideline_name: Optional[str] = Form(None),
+    version_label: str = Form("v1.0"),
+    lender: str = Form(""),
+    file: Optional[UploadFile] = FastAPIFile(None),
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Start rule extraction asynchronously and return a session_id for progress streaming."""
+    _prune_stale_extract_progress()
+    pdf_bytes_list, preview_fallback, guideline_meta, llm, user_id = (
+        await _prepare_extraction_inputs(
+            db,
+            current_user,
+            ingest_id,
+            guideline_id,
+            guideline_name,
+            version_label,
+            lender,
+            file,
+        )
+    )
+
+    session_id = str(uuid.uuid4())
+    _set_extract_progress(
+        session_id,
+        4,
+        "Queued rule extraction...",
+        status="processing",
+        phase="preparing",
+        completed_chunks=0,
+        total_chunks=0,
+        total_pages=0,
+        candidates_found=0,
+    )
+
+    background_tasks.add_task(
+        _run_extract_rules_background,
+        session_id=session_id,
+        pdf_bytes_list=pdf_bytes_list,
+        preview_fallback=preview_fallback,
+        guideline_meta=guideline_meta,
+        llm=llm,
+        user_id=user_id,
+    )
+
+    return {
+        "status": "processing",
+        "message": "Rule extraction started",
+        "session_id": session_id,
+    }
+
+
+@router.get("/extract/progress/{session_id}")
+async def extract_rules_progress_stream(session_id: str):
+    """Stream rule extraction progress updates via Server-Sent Events."""
+    async def event_generator() -> AsyncGenerator[str, None]:
+        last_snapshot = None
+        last_heartbeat = time.time()
+        retry_count = 0
+        max_retries = 3600
+
+        missing_retries = 0
+        max_missing_retries = 25
+
+        try:
+            while retry_count < max_retries:
+                with progress_lock:
+                    raw = progress_store.get(session_id)
+                    progress_data = dict(raw) if raw else None
+
+                if not progress_data:
+                    missing_retries += 1
+                    if missing_retries >= max_missing_retries:
+                        not_found_payload = {
+                            "kind": "rules_extract",
+                            "status": "failed",
+                            "progress": 0,
+                            "phase": "failed",
+                            "message": "Extraction session not found or expired.",
+                            "error": "Extraction session not found or expired.",
+                        }
+                        yield f"data: {json.dumps(not_found_payload)}\n\n"
+                        break
+                    await asyncio.sleep(0.4)
+                    retry_count += 1
+                    continue
+
+                missing_retries = 0
+                snapshot = (
+                    progress_data.get("progress"),
+                    progress_data.get("status"),
+                    progress_data.get("message"),
+                    progress_data.get("completed_chunks"),
+                    progress_data.get("error"),
+                )
+                if snapshot != last_snapshot:
+                    last_snapshot = snapshot
+                    yield f"data: {json.dumps(progress_data, default=str)}\n\n"
+                    retry_count = 0
+                    last_heartbeat = time.time()
+                elif time.time() - last_heartbeat > 15:
+                    yield ": ping\n\n"
+                    last_heartbeat = time.time()
+
+                if progress_data.get("status") in ("completed", "failed", "cancelled"):
+                    await asyncio.sleep(0.5)
+                    break
+
+                await asyncio.sleep(0.35)
+                retry_count += 1
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.exception(f"[GLRules] SSE stream error ({session_id[:8]}): {exc}")
+            err_payload = {
+                "kind": "rules_extract",
+                "status": "failed",
+                "progress": 0,
+                "phase": "failed",
+                "message": f"Extraction stream failed: {exc}",
+                "error": f"Extraction stream failed: {exc}",
+            }
+            yield f"data: {json.dumps(err_payload, default=str)}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@router.get("/extract/status/{session_id}")
+async def get_extract_rules_status(session_id: str):
+    """Poll current rule extraction progress and result (fallback when SSE is unavailable)."""
+    with progress_lock:
+        raw = progress_store.get(session_id)
+        data = dict(raw) if raw else None
+    if not data:
+        raise HTTPException(status_code=404, detail="Extraction session not found")
+    return data
+
+
+@router.post("/extract")
+async def extract_rules(
+    ingest_id: Optional[str] = Form(None),
+    guideline_id: Optional[str] = Form(None),
+    guideline_name: Optional[str] = Form(None),
+    version_label: str = Form("v1.0"),
+    lender: str = Form(""),
+    file: Optional[UploadFile] = FastAPIFile(None),
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Extract documents, data elements, and human+machine rules from an ingested or uploaded PDF."""
+    pdf_bytes_list, preview_fallback, guideline_meta, llm, user_id = (
+        await _prepare_extraction_inputs(
+            db,
+            current_user,
+            ingest_id,
+            guideline_id,
+            guideline_name,
+            version_label,
+            lender,
+            file,
+        )
+    )
+    try:
+        pages = await asyncio.to_thread(
+            _parse_pages_from_sources, pdf_bytes_list, preview_fallback
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    if not any(p.strip() for p in pages):
+        raise HTTPException(status_code=400, detail="No readable text pages were found in the guideline.")
+
+    store = get_file_store()
 
     try:
         rid = await asyncio.to_thread(
@@ -323,12 +757,22 @@ async def extract_rules(
             pages,
             user_id,
         )
+    except LLMError as exc:
+        logger.error(f"[GLRules] Extraction LLM failed: {exc}")
+        raise HTTPException(status_code=getattr(exc, "status_code", 502), detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:
-        logger.error(f"[GLRules] Extraction failed: {exc}")
+        logger.exception(f"[GLRules] Extraction failed: {exc}")
         raise HTTPException(status_code=500, detail=f"Rule extraction failed: {exc}")
 
     store_obj = store.get_json("registry", rid)
-    await save_registry_to_db(db, rid, store_obj, user_id)
+    try:
+        await save_registry_to_db(db, rid, store_obj, user_id)
+    except Exception as exc:
+        await db.rollback()
+        logger.exception(f"[GLRules] Failed saving registry {rid} to DB: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to save extracted rule registry: {exc}")
 
     return {
         "registry_id": rid,
@@ -358,7 +802,7 @@ async def edit_rule(
     store = sync_registry_to_filestore(db_reg)
     user_id = _user_identity(current_user)
 
-    old_reg = json.loads(db_reg.registry_json)
+    old_reg = _safe_json_loads(db_reg.registry_json, default={}, label="registry")
     old_rule = next((r for r in old_reg.get("rules", []) if r["id"] == rule_id), None)
     if not old_rule:
         raise HTTPException(status_code=404, detail="Rule not found")
@@ -368,13 +812,18 @@ async def edit_rule(
         updated_rule = glr_service.edit_rule(store, rid, rule_id, changes, user_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    except StopIteration:
+    except (StopIteration, FileNotFoundError):
         raise HTTPException(status_code=404, detail="Rule not found")
 
     updated_obj = store.get_json("registry", rid)
     db_reg.registry_json = json.dumps(updated_obj["registry"])
-    await db.commit()
-    await record_rule_review(db, rid, rule_id, old_status, "draft", user_id, comment=f"Edited: {', '.join(sorted(changes))}")
+    try:
+        await db.commit()
+        await record_rule_review(db, rid, rule_id, old_status, "draft", user_id, comment=f"Edited: {', '.join(sorted(changes))}")
+    except Exception as exc:
+        await db.rollback()
+        logger.exception(f"[GLRules] Failed saving rule edit {rid}/{rule_id}: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to save rule update: {exc}")
     return updated_rule
 
 
@@ -393,7 +842,7 @@ async def advance_rule(
     store = sync_registry_to_filestore(db_reg)
     user_id = _user_identity(current_user)
 
-    old_reg = json.loads(db_reg.registry_json)
+    old_reg = _safe_json_loads(db_reg.registry_json, default={}, label="registry")
     old_rule = next((r for r in old_reg.get("rules", []) if r["id"] == rule_id), None)
     if not old_rule:
         raise HTTPException(status_code=404, detail="Rule not found")
@@ -405,13 +854,18 @@ async def advance_rule(
         raise HTTPException(status_code=403, detail=str(exc))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    except StopIteration:
+    except (StopIteration, FileNotFoundError):
         raise HTTPException(status_code=404, detail="Rule not found")
 
     updated_obj = store.get_json("registry", rid)
     db_reg.registry_json = json.dumps(updated_obj["registry"])
-    await db.commit()
-    await record_rule_review(db, rid, rule_id, old_status, updated_rule["review_status"], user_id)
+    try:
+        await db.commit()
+        await record_rule_review(db, rid, rule_id, old_status, updated_rule["review_status"], user_id)
+    except Exception as exc:
+        await db.rollback()
+        logger.exception(f"[GLRules] Failed saving rule advance {rid}/{rule_id}: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to save rule status change: {exc}")
     return updated_rule
 
 
@@ -432,22 +886,27 @@ async def delete_rule(
 
     try:
         deleted_rule = glr_service.delete_rule(store, rid, rule_id, user_id)
-    except StopIteration:
+    except (StopIteration, FileNotFoundError):
         raise HTTPException(status_code=404, detail="Rule not found")
 
     updated_obj = store.get_json("registry", rid)
     db_reg.registry_json = json.dumps(updated_obj["registry"])
     db_reg.log_json = json.dumps(updated_obj.get("log", []))
-    await db.commit()
-    await record_rule_review(
-        db,
-        rid,
-        rule_id,
-        deleted_rule.get("review_status"),
-        "deleted",
-        user_id,
-        comment="Deleted rule",
-    )
+    try:
+        await db.commit()
+        await record_rule_review(
+            db,
+            rid,
+            rule_id,
+            deleted_rule.get("review_status"),
+            "deleted",
+            user_id,
+            comment="Deleted rule",
+        )
+    except Exception as exc:
+        await db.rollback()
+        logger.exception(f"[GLRules] Failed deleting rule {rid}/{rule_id}: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to delete rule: {exc}")
     return {"status": "deleted", "registry_id": rid, "rule_id": rule_id}
 
 
@@ -463,7 +922,11 @@ async def download_repository_xlsx(
         raise HTTPException(status_code=404, detail="Registry not found")
 
     store = sync_registry_to_filestore(db_reg)
-    out_path = glr_service.registry_workbook(store, [rid], out_name=f"{db_reg.guideline_id}_Rule_Repository.xlsx")
+    try:
+        out_path = glr_service.registry_workbook(store, [rid], out_name=f"{db_reg.guideline_id}_Rule_Repository.xlsx")
+    except Exception as exc:
+        logger.exception(f"[GLRules] Failed generating repository workbook for {rid}: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to export Rule_Repository.xlsx: {exc}")
     return FileResponse(
         path=out_path,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -477,6 +940,11 @@ async def _execute_tape_run(db: AsyncSession, db_reg: GLRRegistry, tape_path: st
         run_id = glr_service.run_on_tape(store, db_reg.id, tape_path, user_id)
     except (UnmaskedFileError, TapeFormatError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except Exception as exc:
+        logger.exception(f"[GLRules] Unexpected error running tape {tape_filename}: {exc}")
+        raise HTTPException(status_code=500, detail=f"Loan tape evaluation failed: {exc}")
 
     run_meta = store.get_json("run", run_id)
     loans = glr_service.loan_list(store, run_id)
@@ -484,7 +952,7 @@ async def _execute_tape_run(db: AsyncSession, db_reg: GLRRegistry, tape_path: st
         summary = json.load(f)
     xlsx_path = run_meta["files"].get("loan_list_xlsx")
 
-    reg_rules = json.loads(db_reg.registry_json).get("rules", [])
+    reg_rules = _safe_json_loads(db_reg.registry_json, default={}, label="registry").get("rules", [])
     non_signed_off = sum(1 for r in reg_rules if r.get("review_status") != "signed_off")
     summary["review_gate"] = {
         "total_rules": len(reg_rules),
@@ -492,7 +960,12 @@ async def _execute_tape_run(db: AsyncSession, db_reg: GLRRegistry, tape_path: st
         "all_signed_off": non_signed_off == 0,
     }
 
-    await save_run_to_db(db, run_id, db_reg.id, tape_filename, user_id, summary, loans, xlsx_path)
+    try:
+        await save_run_to_db(db, run_id, db_reg.id, tape_filename, user_id, summary, loans, xlsx_path)
+    except Exception as exc:
+        await db.rollback()
+        logger.exception(f"[GLRules] Failed saving run {run_id} to DB: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to save loan tape evaluation run: {exc}")
     return {
         "run_id": run_id,
         "registry_id": db_reg.id,
@@ -514,16 +987,21 @@ async def upload_and_run_tape(
     if not db_reg:
         raise HTTPException(status_code=404, detail="Registry not found")
 
-    if not file.filename.lower().endswith(".xlsx"):
+    filename = file.filename or ""
+    if not filename.lower().endswith(".xlsx"):
         raise HTTPException(status_code=400, detail="Loan tape must be an .xlsx file.")
+
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Uploaded loan tape file is empty.")
 
     tmp_dir = tempfile.mkdtemp(prefix="glr_tape_")
     try:
         # Preserve exact filename so loader's _MASKED check runs on the uploaded filename
-        safe_name = os.path.basename(file.filename)
+        safe_name = os.path.basename(filename)
         tmp_path = os.path.join(tmp_dir, safe_name)
         with open(tmp_path, "wb") as f:
-            f.write(await file.read())
+            f.write(content)
         return await _execute_tape_run(db, db_reg, tmp_path, safe_name, _user_identity(current_user))
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -565,7 +1043,7 @@ async def list_runs(
             started_by=_display_username(r.started_by, email_map),
             started_at=r.started_at.isoformat() if r.started_at else None,
             status=r.status,
-            summary=json.loads(r.summary_json),
+            summary=_safe_json_loads(r.summary_json, default={}, label="run summary"),
         )
         for r in rows
     ]
@@ -585,8 +1063,8 @@ async def get_run_loan_list(
         "run_id": db_run.id,
         "registry_id": db_run.registry_id,
         "tape_filename": db_run.tape_filename,
-        "summary": json.loads(db_run.summary_json),
-        "loans": json.loads(db_run.loan_list_json),
+        "summary": _safe_json_loads(db_run.summary_json, default={}, label="run summary"),
+        "loans": _safe_json_loads(db_run.loan_list_json, default=[], label="loan list"),
     }
 
 
@@ -597,9 +1075,16 @@ async def delete_all_runs(
 ):
     run_ids = (await db.execute(select(GLRRun.id))).scalars().all()
     if run_ids:
-        await db.execute(sa_delete(GLRRunLoan))
-        await db.execute(sa_delete(GLRRun))
-        await db.commit()
+        try:
+            await db.execute(sa_delete(GLRRunLoan))
+            await db.execute(sa_delete(GLRRun))
+            await db.commit()
+        except Exception as exc:
+            await db.rollback()
+            logger.exception(f"[GLRules] Failed to delete all runs: {exc}")
+            raise HTTPException(
+                status_code=500, detail=f"Failed to delete evaluation runs: {exc}"
+            )
         for run_id in run_ids:
             run_dir = os.path.join(GLRULES_STORAGE_ROOT, "run", run_id)
             if os.path.isdir(run_dir):
@@ -621,8 +1106,15 @@ async def delete_run(
     if not db_run:
         raise HTTPException(status_code=404, detail="Run not found")
 
-    await db.delete(db_run)
-    await db.commit()
+    try:
+        await db.delete(db_run)
+        await db.commit()
+    except Exception as exc:
+        await db.rollback()
+        logger.exception(f"[GLRules] Failed to delete run {run_id}: {exc}")
+        raise HTTPException(
+            status_code=500, detail=f"Failed to delete evaluation run: {exc}"
+        )
 
     run_dir = os.path.join(GLRULES_STORAGE_ROOT, "run", run_id)
     if os.path.isdir(run_dir):
@@ -671,8 +1163,13 @@ async def download_loan_report_pdf(
     store = sync_run_to_filestore(db_run, db_reg)
     try:
         pdf_path = glr_service.loan_report_pdf(store, run_id, ref)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except SystemExit as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:
-        raise HTTPException(status_code=404, detail=f"Could not generate PDF for {ref}: {exc}")
+        logger.exception(f"[GLRules] Failed generating PDF for {run_id}/{ref}: {exc}")
+        raise HTTPException(status_code=500, detail=f"Could not generate PDF for {ref}: {exc}")
 
     return FileResponse(
         path=pdf_path,

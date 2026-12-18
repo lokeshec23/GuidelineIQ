@@ -3,7 +3,15 @@
 import random
 import time
 from typing import List, Optional
-from openai import AzureOpenAI
+from openai import (
+    APIConnectionError,
+    APITimeoutError,
+    AuthenticationError,
+    AzureOpenAI,
+    BadRequestError,
+    NotFoundError,
+    PermissionDeniedError,
+)
 from config import get_model_config
 from utils.logger import setup_logger
 
@@ -79,9 +87,15 @@ class LLMProvider:
                     stop=self.stop_sequences or None,
                 )
 
-                content = response.choices[0].message.content
+                content = response.choices[0].message.content if response.choices else None
+                if content is None:
+                    raise ValueError("Model returned an empty response.")
                 logger.info(f"[OpenAI] Response OK ({len(content)} chars)")
                 return content
+
+            except (AuthenticationError, PermissionDeniedError, NotFoundError, BadRequestError) as e:
+                logger.error(f"[OpenAI] Non-retryable error: {e}")
+                raise
 
             except Exception as e:
                 logger.warning(f"[OpenAI] Attempt {attempt} failed: {e}")
@@ -91,7 +105,7 @@ class LLMProvider:
                     continue
 
                 # Fallback to gpt-4o if not already using it
-                if "gpt-4o" not in self.deployment:
+                if "gpt-4o" not in self.deployment and not isinstance(e, (APIConnectionError, APITimeoutError)):
                     try:
                         fallback_deployment = "gpt-4o"
                         logger.warning(f"[OpenAI] Switching to fallback model: {fallback_deployment}")
@@ -103,10 +117,12 @@ class LLMProvider:
                                 {"role": "user", "content": user_content},
                             ],
                         )
-                        content = response.choices[0].message.content
+                        content = response.choices[0].message.content if response.choices else None
+                        if content is None:
+                            raise ValueError("Fallback model returned an empty response.")
                         logger.info(f"[OpenAI] Fallback OK ({len(content)} chars)")
                         return content
                     except Exception as e2:
                         logger.error(f"[OpenAI] Fallback failed: {e2}")
 
-                raise Exception(f"Azure OpenAI failed after retries: {e}")
+                raise Exception(f"Azure OpenAI failed after retries: {e}") from e

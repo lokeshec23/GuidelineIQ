@@ -78,13 +78,32 @@ api.interceptors.response.use(
       }
     }
 
+    // Decode JSON/text error payloads when responseType === "blob"
+    if (error?.response?.data instanceof Blob) {
+      try {
+        const text = await error.response.data.text();
+        if (text) {
+          try {
+            error.response.data = JSON.parse(text);
+          } catch {
+            if (!text.trim().startsWith("<")) {
+              error.response.data = { detail: text.trim() };
+            }
+          }
+        }
+      } catch {
+        // Keep original Blob if reading fails
+      }
+    }
+
     // Show error toast for all errors except:
     // - 401 (handled above for token refresh)
     // - Auth endpoints (login/register - handled in AuthContext)
+    // - Requests that explicitly handle error presentation themselves
     const isAuthEndpoint = originalRequest?.url?.includes('/auth/login') ||
       originalRequest?.url?.includes('/auth/register');
 
-    if (error.response?.status !== 401 && !isAuthEndpoint) {
+    if (error.response?.status !== 401 && !isAuthEndpoint && !originalRequest?.suppressErrorToast) {
       const errorMessage = getErrorMessage(error);
       showToast.error(errorMessage);
     }
@@ -288,6 +307,14 @@ export const rulesAPI = {
     api.post("/rules/extract", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     }),
+  startExtractRules: (formData) =>
+    api.post("/rules/extract/start", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+  getExtractStatus: (sessionId) =>
+    api.get(`/rules/extract/status/${sessionId}`, { suppressErrorToast: true }),
+  createExtractProgressStream: (sessionId) =>
+    new EventSource(`${API_BASE_URL}/rules/extract/progress/${sessionId}`),
   editRule: (rid, ruleId, changes) =>
     api.patch(`/rules/registries/${rid}/rules/${ruleId}`, changes),
   deleteRule: (rid, ruleId) =>

@@ -224,24 +224,78 @@ export const showToast = {
  * Helper to extract error message from various error formats
  */
 export const getErrorMessage = (error) => {
+    if (!error) return 'An unexpected error occurred';
     if (typeof error === 'string') return error;
 
-    if (error?.response?.data?.detail) {
-        // FastAPI error format
-        if (typeof error.response.data.detail === 'string') {
-            return error.response.data.detail;
+    // Ant Design Form validateFields() rejection: { errorFields: [{ name, errors }] }
+    if (Array.isArray(error?.errorFields) && error.errorFields.length > 0) {
+        const msgs = error.errorFields
+            .flatMap((f) => (Array.isArray(f?.errors) ? f.errors : []))
+            .filter(Boolean);
+        if (msgs.length > 0) {
+            return msgs.join(' ');
         }
-        if (Array.isArray(error.response.data.detail)) {
-            return error.response.data.detail.map(e => {
+        return 'Please check the highlighted form fields.';
+    }
+
+    const data = error?.response?.data;
+    if (typeof data === 'string' && data.trim()) {
+        try {
+            const parsed = JSON.parse(data);
+            if (typeof parsed?.detail === 'string') return parsed.detail;
+            if (typeof parsed?.message === 'string') return parsed.message;
+        } catch {
+            if (!data.trim().startsWith('<')) {
+                return data.trim();
+            }
+        }
+    }
+
+    if (data?.detail) {
+        // FastAPI error format
+        if (typeof data.detail === 'string') {
+            return data.detail;
+        }
+        if (Array.isArray(data.detail)) {
+            return data.detail.map(e => {
                 const field = e.loc && e.loc.length > 0 ? e.loc[e.loc.length - 1] : 'Unknown field';
                 return `${field}: ${e.msg}`;
             }).join(', ');
         }
+        if (typeof data.detail === 'object') {
+            return data.detail.message || data.detail.error || JSON.stringify(data.detail);
+        }
     }
 
-    if (error?.response?.data?.message) {
-        return error.response.data.message;
+    if (typeof data?.message === 'string' && data.message.trim()) {
+        return data.message;
     }
+
+    if (typeof data?.error === 'string' && data.error.trim()) {
+        return data.error;
+    }
+
+    // Network / timeout errors
+    if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') {
+        return 'Request timed out. Please try again.';
+    }
+    if (!error?.response && (error?.message === 'Network Error' || error?.code === 'ERR_NETWORK')) {
+        return 'Unable to connect to the server. Please check your connection and try again.';
+    }
+
+    // Status code fallback when server returned no JSON body
+    const status = error?.response?.status;
+    if (status === 400) return 'Invalid request. Please check your input and try again.';
+    if (status === 401) return 'Authentication required. Please log in again.';
+    if (status === 403) return 'You do not have permission to perform this action.';
+    if (status === 404) return 'The requested resource was not found.';
+    if (status === 413) return 'The uploaded file is too large.';
+    if (status === 422) return 'Validation failed. Please check your input.';
+    if (status === 429) return 'Too many requests. Please wait a moment and try again.';
+    if (status === 502 || status === 503 || status === 504) {
+        return 'Server is temporarily unavailable. Please try again.';
+    }
+    if (status >= 500) return 'A server error occurred. Please try again.';
 
     if (error?.message) {
         return error.message;

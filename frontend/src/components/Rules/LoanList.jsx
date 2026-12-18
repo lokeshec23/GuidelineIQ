@@ -39,9 +39,10 @@ function Facts({ L }) {
 
 function Detail({ L, reportHref, onDownloadPdf }) {
   const [showAll, setShowAll] = useState(false);
+  const rules = Array.isArray(L.rules) ? L.rules : [];
   const quiet = (r) => r.f === "PASS" || r.f === "NOT_APPLICABLE";
-  const hidden = L.rules.filter(quiet).length;
-  const rows = L.rules.filter((r) => showAll || !quiet(r));
+  const hidden = rules.filter(quiet).length;
+  const rows = rules.filter((r) => showAll || !quiet(r));
   return (
     <tr className="gl-drill" id={"d-" + L.ref}>
       <td colSpan={15}>
@@ -91,24 +92,25 @@ function Segmented({ label, value, options, onChange }) {
   );
 }
 
-export default function LoanList({ loans, reportHref, onDownloadPdf, groupLabels = {} }) {
+export default function LoanList({ loans = [], reportHref, onDownloadPdf, groupLabels = {} }) {
+  const safeLoans = useMemo(() => (Array.isArray(loans) ? loans : []), [loans]);
   const [group, setGroup] = useState("");
   const [outcome, setOutcome] = useState("");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState({});
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
-  const groups = useMemo(() => [...new Set(loans.map((l) => l.group))].sort(), [loans]);
+  const groups = useMemo(() => [...new Set(safeLoans.map((l) => l.group).filter(Boolean))].sort(), [safeLoans]);
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return loans.filter((L) => {
+    return safeLoans.filter((L) => {
       if (group && L.group !== group) return false;
       if (outcome === "CHG") { if (L.outcome === L.outcome_i) return false; }
       else if (outcome && L.outcome !== outcome) return false;
       if (!needle) return true;
-      return [L.ref, L.state, L.guide, L.product, L.ptype, L.qm].concat(L.fails, L.reviews).join(" ").toLowerCase().includes(needle);
+      return [L.ref, L.state, L.guide, L.product, L.ptype, L.qm].concat(L.fails || [], L.reviews || []).join(" ").toLowerCase().includes(needle);
     });
-  }, [loans, group, outcome, q]);
+  }, [safeLoans, group, outcome, q]);
   const totalPages = Math.max(1, Math.ceil(shown.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const paged = useMemo(() => {
@@ -125,7 +127,7 @@ export default function LoanList({ loans, reportHref, onDownloadPdf, groupLabels
         <Segmented label="Outcome" value={outcome} onChange={(v) => { setOutcome(v); setPage(1); }}
           options={[["", "All"], ["FAIL", "FAIL"], ["REVIEW", "REVIEW"], ["CLEAN", "CLEAN"], ["CHG", "Changed by review"]]} />
         <input type="search" aria-label="Search loans" placeholder="Search ref, state, rule id, guideline set" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-        <span className="gl-count">{shown.length} of {loans.length} loans {"\u00b7"} '?' marks a review rule</span>
+        <span className="gl-count">{shown.length} of {safeLoans.length} loans {"\u00b7"} '?' marks a review rule</span>
       </div>
       <div className="gl-tablewrap">
         <table className="gl-lt">
@@ -137,13 +139,14 @@ export default function LoanList({ loans, reportHref, onDownloadPdf, groupLabels
             {shown.length === 0 && <tr><td colSpan={15}>No loans match these filters.</td></tr>}
             {paged.map((L) => {
               const isOpen = !!open[L.ref];
+              const counts = L.n || {};
               const failed = (L.fails || []).concat((L.reviews || []).map((x) => x + "?")).join(", ");
               return (
                 <React.Fragment key={L.ref}>
                   <tr className="gl-lrow" aria-expanded={isOpen} onClick={() => toggle(L.ref)}>
                     <td className="gl-ref"><button type="button" aria-expanded={isOpen} aria-controls={"d-" + L.ref}>{L.ref}</button></td>
                     <td>{L.group}</td><td><StatusPill status={L.outcome} /></td><td><StatusPill status={L.outcome_i} /></td>
-                    <td className="gl-num">{L.n.FAIL}</td><td className="gl-num">{L.n.REVIEW}</td><td className="gl-num">{L.n.DATA_MISSING}</td>
+                    <td className="gl-num">{counts.FAIL ?? 0}</td><td className="gl-num">{counts.REVIEW ?? 0}</td><td className="gl-num">{counts.DATA_MISSING ?? 0}</td>
                     <td className="gl-rl">{failed}</td><td>{fmt(L.state)}</td><td>{fmt(L.lien)}</td><td>{fmt(L.product)}</td>
                     <td className="gl-num">{fmt(L.fico)}</td><td className="gl-num">{fmt(L.hcltv, "%")}</td><td className="gl-num">{fmt(L.dti, "%")}</td>
                     <td className="gl-num">{money(L.amount)}</td>

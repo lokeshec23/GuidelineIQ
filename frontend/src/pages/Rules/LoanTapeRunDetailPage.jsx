@@ -25,20 +25,23 @@ export default function LoanTapeRunDetailPage() {
 
   const [runData, setRunData] = useState(location.state?.run || null);
   const [loading, setLoading] = useState(!location.state?.run);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const [downloadingXlsx, setDownloadingXlsx] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deletingRun, setDeletingRun] = useState(false);
 
   const loadRunDetail = useCallback(async () => {
     if (!runId) return;
     setLoading(true);
-    setLoadError(false);
+    setLoadError(null);
     try {
       const res = await rulesAPI.getRunLoanList(runId);
       setRunData(res.data);
     } catch (err) {
-      setLoadError(true);
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setLoadError(msg);
+      showToast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -54,33 +57,45 @@ export default function LoanTapeRunDetailPage() {
 
   const handleDownloadLoanListXlsx = async () => {
     if (!runId) return;
+    setDownloadingXlsx(true);
+    setActionError(null);
     try {
       const res = await rulesAPI.downloadLoanListXlsx(runId);
       triggerBlobDownload(res.data, `Loan_List_${runId}.xlsx`);
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setActionError(msg);
+      showToast.error(msg);
+    } finally {
+      setDownloadingXlsx(false);
     }
   };
 
   const handleDownloadLoanPdf = async (loanRef) => {
     if (!runId) return;
+    setActionError(null);
     try {
       const res = await rulesAPI.downloadLoanPdf(runId, loanRef);
       triggerBlobDownload(res.data, `${loanRef}_rule_trace.pdf`);
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setActionError(msg);
+      showToast.error(msg);
     }
   };
 
   const handleDeleteRun = async () => {
     if (!runId) return;
     setDeletingRun(true);
+    setActionError(null);
     try {
       await rulesAPI.deleteRun(runId);
       showToast.success("Loan tape evaluation run deleted.");
       navigate("/rules", { state: { activeTab: "tape" } });
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setActionError(msg);
+      showToast.error(msg);
       setDeletingRun(false);
     }
   };
@@ -129,6 +144,7 @@ export default function LoanTapeRunDetailPage() {
             type="primary"
             icon={<Download size={14} />}
             onClick={handleDownloadLoanListXlsx}
+            loading={downloadingXlsx}
             disabled={!runData}
           >
             Download Loan_List.xlsx
@@ -151,15 +167,29 @@ export default function LoanTapeRunDetailPage() {
         <Result
           status="error"
           title="Unable to Load Evaluation Run"
-          subTitle="The evaluation run may have been deleted or is temporarily unavailable."
-          extra={
-            <Button type="primary" onClick={handleBack}>
+          subTitle={loadError}
+          extra={[
+            <Button key="retry" onClick={loadRunDetail}>
+              Retry
+            </Button>,
+            <Button key="back" type="primary" onClick={handleBack}>
               Back to Loan Tape Evaluation
-            </Button>
-          }
+            </Button>,
+          ]}
         />
       ) : (
         <>
+          {actionError && (
+            <Alert
+              type="error"
+              showIcon
+              closable
+              onClose={() => setActionError(null)}
+              style={{ marginBottom: 14 }}
+              message="Action Failed"
+              description={actionError}
+            />
+          )}
           {summary.review_gate && !summary.review_gate.all_signed_off && (
             <Alert
               type="warning"

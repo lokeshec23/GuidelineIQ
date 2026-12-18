@@ -42,10 +42,15 @@ class FileStore:
         return d
 
     def put_json(self, kind, id_, obj):
-        json.dump(obj, open(os.path.join(self._dir(kind, id_), "object.json"), "w"), indent=1, default=str)
+        with open(os.path.join(self._dir(kind, id_), "object.json"), "w", encoding="utf-8") as fh:
+            json.dump(obj, fh, indent=1, default=str)
 
     def get_json(self, kind, id_):
-        return json.load(open(os.path.join(self._dir(kind, id_), "object.json")))
+        path = os.path.join(self._dir(kind, id_), "object.json")
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"{kind} '{id_}' not found")
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
 
     def path_for(self, kind, id_, name):
         return os.path.join(self._dir(kind, id_), name)
@@ -59,9 +64,9 @@ def _now():
 
 
 # ------------------------------------------------------------------ 1. guideline -> registry
-def extract_for_guideline_version(store, llm, guideline_meta, pages, user):
+def extract_for_guideline_version(store, llm, guideline_meta, pages, user, progress_cb=None):
     """Runs the extraction. Stores the draft registry and the rejected candidates. Returns the registry id."""
-    res = extract_registry(guideline_meta, pages, llm)
+    res = extract_registry(guideline_meta, pages, llm, progress_cb=progress_cb)
     rid = store.new_id()
     for r in res.registry["rules"]:
         r["history"] = [dict(at=_now(), by=user, event="extracted", status="draft")]
@@ -149,7 +154,9 @@ def run_on_tape(store, rid, tape_path, user, adapter=ADAPTER, grouping=poc_group
 
 
 def loan_list(store, run_id):
-    return json.load(open(store.get_json("run", run_id)["files"]["loan_list_json"]))
+    path = store.get_json("run", run_id)["files"]["loan_list_json"]
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def loan_report_pdf(store, run_id, ref):

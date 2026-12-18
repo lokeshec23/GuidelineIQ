@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Alert, Button, Drawer, Input, Select, Tag, Tooltip, Upload } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
+  Check,
   CheckCircle2,
   Eye,
   FileSearch,
@@ -29,8 +30,10 @@ export default function GuidelineRulesPage() {
   // Registries & Runs state
   const [registries, setRegistries] = useState([]);
   const [loadingRegistries, setLoadingRegistries] = useState(false);
+  const [registriesError, setRegistriesError] = useState(null);
   const [runsList, setRunsList] = useState([]);
   const [loadingRuns, setLoadingRuns] = useState(false);
+  const [runsError, setRunsError] = useState(null);
 
   // Search state per tab
   const [registrySearch, setRegistrySearch] = useState("");
@@ -39,6 +42,7 @@ export default function GuidelineRulesPage() {
   // Extraction drawer & form
   const [extractDrawerOpen, setExtractDrawerOpen] = useState(false);
   const [ingestList, setIngestList] = useState([]);
+  const [ingestLoadError, setIngestLoadError] = useState(null);
   const [extractMode, setExtractMode] = useState("pdf"); // "pdf" | "ingest"
   const [selectedIngestId, setSelectedIngestId] = useState(null);
   const [pdfFile, setPdfFile] = useState(null);
@@ -46,6 +50,20 @@ export default function GuidelineRulesPage() {
   const [versionLabel, setVersionLabel] = useState("v1.0");
   const [lender, setLender] = useState("");
   const [extracting, setExtracting] = useState(false);
+  const [extractError, setExtractError] = useState(null);
+  const [extractProgress, setExtractProgress] = useState(0);
+  const [extractMessage, setExtractMessage] = useState("");
+  const [extractMeta, setExtractMeta] = useState({
+    phase: "preparing",
+    completed_chunks: 0,
+    total_chunks: 0,
+    total_pages: 0,
+    candidates_found: 0,
+  });
+  const extractEsRef = useRef(null);
+  const extractPollRef = useRef(null);
+  const extractTimeoutRef = useRef(null);
+  const extractFinishedRef = useRef(false);
 
   // New loan tape run state
   const [runTargetRid, setRunTargetRid] = useState(null);
@@ -66,6 +84,7 @@ export default function GuidelineRulesPage() {
 
   const loadRegistries = useCallback(async () => {
     setLoadingRegistries(true);
+    setRegistriesError(null);
     try {
       const res = await rulesAPI.listRegistries();
       const items = res.data || [];
@@ -75,7 +94,9 @@ export default function GuidelineRulesPage() {
         return items[0]?.id || null;
       });
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setRegistriesError(msg);
+      showToast.error(msg);
     } finally {
       setLoadingRegistries(false);
     }
@@ -83,22 +104,26 @@ export default function GuidelineRulesPage() {
 
   const loadRuns = useCallback(async () => {
     setLoadingRuns(true);
+    setRunsError(null);
     try {
       const res = await rulesAPI.listRuns();
       setRunsList(res.data || []);
     } catch (err) {
-      showToast.error(getErrorMessage(err));
+      const msg = getErrorMessage(err);
+      setRunsError(msg);
+      showToast.error(msg);
     } finally {
       setLoadingRuns(false);
     }
   }, []);
 
   const loadIngestHistory = useCallback(async () => {
+    setIngestLoadError(null);
     try {
       const res = await historyAPI.getIngestHistory({ page: 1, page_size: 50 });
       setIngestList(res.data?.items || []);
-    } catch {
-      // Non-critical
+    } catch (err) {
+      setIngestLoadError(getErrorMessage(err));
     }
   }, []);
 
@@ -226,11 +251,63 @@ export default function GuidelineRulesPage() {
     }
   };
 
+  const cleanupExtractListeners = useCallback(() => {
+    if (extractEsRef.current) {
+      extractEsRef.current.close();
+      extractEsRef.current = null;
+    }
+    if (extractPollRef.current) {
+      clearInterval(extractPollRef.current);
+      extractPollRef.current = null;
+    }
+    if (extractTimeoutRef.current) {
+      clearTimeout(extractTimeoutRef.current);
+      extractTimeoutRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => cleanupExtractListeners();
+  }, [cleanupExtractListeners]);
+
+  const applyExtractProgressPayload = useCallback((data) => {
+    if (!data || typeof data !== "object") return;
+    if (typeof data.progress === "number") {
+      const clamped = Math.max(0, Math.min(100, Math.round(data.progress)));
+      setExtractProgress((prev) => Math.max(prev, clamped));
+    }
+    if (data.message) {
+      setExtractMessage(data.message);
+    }
+    setExtractMeta((prev) => ({
+      phase: data.phase || prev.phase,
+      completed_chunks: data.completed_chunks ?? prev.completed_chunks,
+      total_chunks: data.total_chunks ?? prev.total_chunks,
+      total_pages: data.total_pages ?? prev.total_pages,
+      candidates_found: data.candidates_found ?? prev.candidates_found,
+    }));
+  }, []);
+
   const handleExtractRules = async () => {
+    setExtractError(null);
     const formData = new FormData();
     if (extractMode === "pdf") {
       if (!pdfFile) {
-        showToast.error("Please select a guideline PDF file.");
+        const msg = "Please select a guideline PDF file.";
+        setExtractError(msg);
+        showToast.error(msg);
+        return;
+      }
+      if (!String(pdfFile.name || "").toLowerCase().endsWith(".pdf")) {
+        const msg = "Only PDF guideline files are supported for rule extraction.";
+        setExtractError(msg);
+        showToast.error(msg);
+        return;
+      }
+      if (typeof pdfFile.size === "number" && pdfFile.size === 0) {
+        const msg = "The selected PDF file is empty.";
+        setExtractError(msg);
+        showToast.error(msg);
         return;
       }
       formData.append("file", pdfFile);
@@ -239,45 +316,172 @@ export default function GuidelineRulesPage() {
       if (lender.trim()) formData.append("lender", lender.trim());
     } else {
       if (!selectedIngestId) {
-        showToast.error("Please select an ingested guideline.");
+        const msg = "Please select an ingested guideline.";
+        setExtractError(msg);
+        showToast.error(msg);
         return;
       }
       formData.append("ingest_id", selectedIngestId);
     }
 
+    cleanupExtractListeners();
+    extractFinishedRef.current = false;
     setExtracting(true);
-    try {
-      const res = await rulesAPI.extractRules(formData);
-      const data = res.data;
-      showToast.success(
-        `Extracted ${data.registry?.rules?.length || 0} rules (${data.rejected?.length || 0} rejected).`
-      );
-      setPdfFile(null);
-      setExtractDrawerOpen(false);
-      await loadRegistries();
-      if (data.registry_id) {
-        navigate(`/rules/registry/${encodeRecordId(data.registry_id)}`, {
-          state: { registryDetail: data },
-        });
-      }
-    } catch (err) {
-      showToast.error(getErrorMessage(err));
-    } finally {
+    setExtractProgress(2);
+    setExtractMessage("Uploading guideline and starting extraction...");
+    setExtractMeta({
+      phase: "preparing",
+      completed_chunks: 0,
+      total_chunks: 0,
+      total_pages: 0,
+      candidates_found: 0,
+    });
+
+    const finalizeSuccess = (payload, summaryMessage) => {
+      if (extractFinishedRef.current) return;
+      extractFinishedRef.current = true;
+      cleanupExtractListeners();
+      setExtractProgress(100);
+      setExtractMessage(summaryMessage || "Extraction complete.");
+      setExtractMeta((prev) => ({ ...prev, phase: "completed" }));
+
+      extractTimeoutRef.current = setTimeout(async () => {
+        const resultData = payload || {};
+        showToast.success(
+          `Extracted ${resultData.registry?.rules?.length || 0} rules (${
+            resultData.rejected?.length || 0
+          } rejected).`
+        );
+        setPdfFile(null);
+        setExtractError(null);
+        setExtractDrawerOpen(false);
+        setExtracting(false);
+        try {
+          await loadRegistries();
+        } catch {
+          // loadRegistries sets its own error state
+        }
+        if (resultData.registry_id) {
+          navigate(`/rules/registry/${encodeRecordId(resultData.registry_id)}`, {
+            state: { registryDetail: resultData },
+          });
+        }
+      }, 350);
+    };
+
+    const finalizeFailure = (errorMessage) => {
+      if (extractFinishedRef.current) return;
+      extractFinishedRef.current = true;
+      cleanupExtractListeners();
+      const msg = errorMessage || "Rule extraction failed.";
       setExtracting(false);
+      setExtractError(msg);
+      showToast.error(msg);
+    };
+
+    const handleProgressUpdate = (data) => {
+      if (!data || extractFinishedRef.current) return;
+      applyExtractProgressPayload(data);
+      if (data.status === "completed") {
+        finalizeSuccess(data.result, data.message);
+      } else if (data.status === "failed" || data.status === "cancelled") {
+        finalizeFailure(data.error || data.message || "Rule extraction failed.");
+      }
+    };
+
+    const startPollingFallback = (sessionId) => {
+      if (extractPollRef.current || extractFinishedRef.current) return;
+      let consecutiveErrors = 0;
+      extractPollRef.current = setInterval(async () => {
+        if (extractFinishedRef.current) {
+          cleanupExtractListeners();
+          return;
+        }
+        try {
+          const statusRes = await rulesAPI.getExtractStatus(sessionId);
+          consecutiveErrors = 0;
+          handleProgressUpdate(statusRes.data);
+        } catch (pollErr) {
+          consecutiveErrors += 1;
+          const isNotFound = pollErr?.response?.status === 404;
+          if ((isNotFound && consecutiveErrors >= 2) || consecutiveErrors >= 3) {
+            finalizeFailure(
+              isNotFound
+                ? "Extraction session not found or expired."
+                : getErrorMessage(pollErr)
+            );
+          }
+        }
+      }, 1000);
+    };
+
+    try {
+      const startRes = await rulesAPI.startExtractRules(formData);
+      const sessionId = startRes.data?.session_id;
+      if (!sessionId) {
+        throw new Error("Missing extraction session ID from server.");
+      }
+
+      setExtractProgress((prev) => Math.max(prev, 4));
+      setExtractMessage(startRes.data?.message || "Queued rule extraction...");
+
+      const es = rulesAPI.createExtractProgressStream(sessionId);
+      extractEsRef.current = es;
+
+      es.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          handleProgressUpdate(data);
+        } catch (parseErr) {
+          console.error("Failed to parse rule extraction progress:", parseErr);
+        }
+      };
+
+      es.onerror = () => {
+        if (extractEsRef.current) {
+          extractEsRef.current.close();
+          extractEsRef.current = null;
+        }
+        if (!extractFinishedRef.current) {
+          startPollingFallback(sessionId);
+        }
+      };
+    } catch (err) {
+      cleanupExtractListeners();
+      setExtracting(false);
+      const msg = getErrorMessage(err);
+      setExtractError(msg);
+      showToast.error(msg);
     }
   };
 
   const handleRunTape = async () => {
+    setTapeError(null);
     if (!runTargetRid) {
-      showToast.error("Please select a rule registry first.");
+      const msg = "Please select a rule registry first.";
+      setTapeError(msg);
+      showToast.error(msg);
       return;
     }
     if (!tapeFile) {
-      showToast.error("Please select a _MASKED.xlsx loan tape file.");
+      const msg = "Please select a _MASKED.xlsx loan tape file.";
+      setTapeError(msg);
+      showToast.error(msg);
+      return;
+    }
+    if (!String(tapeFile.name || "").toLowerCase().endsWith(".xlsx")) {
+      const msg = "Loan tape must be an .xlsx file.";
+      setTapeError(msg);
+      showToast.error(msg);
+      return;
+    }
+    if (typeof tapeFile.size === "number" && tapeFile.size === 0) {
+      const msg = "The selected loan tape file is empty.";
+      setTapeError(msg);
+      showToast.error(msg);
       return;
     }
     setRunningTape(true);
-    setTapeError(null);
     try {
       const formData = new FormData();
       formData.append("file", tapeFile);
@@ -292,7 +496,7 @@ export default function GuidelineRulesPage() {
         });
       }
     } catch (err) {
-      const msg = err?.response?.data?.detail || getErrorMessage(err);
+      const msg = getErrorMessage(err);
       setTapeError(msg);
       showToast.error(msg);
     } finally {
@@ -558,6 +762,62 @@ export default function GuidelineRulesPage() {
   const setActiveSearchValue = activeTab === "rules" ? setRegistrySearch : setRunSearch;
   const activeCount = activeTab === "rules" ? registries.length : runsList.length;
 
+  const extractSourceLabel = useMemo(() => {
+    if (extractMode === "pdf") {
+      return guidelineName.trim() || pdfFile?.name || "Guideline PDF";
+    }
+    const found = ingestList.find((item) => item.id === selectedIngestId);
+    if (!found) return "Ingested Guideline";
+    return `${found.investor || "Guideline"} ${found.version || ""} — ${
+      found.uploadedFile || found.id
+    }`.trim();
+  }, [extractMode, guidelineName, pdfFile, ingestList, selectedIngestId]);
+
+  const extractStages = useMemo(() => {
+    const phaseOrder = ["preparing", "extracting", "validating", "saving", "completed"];
+    const currentIdx = Math.max(0, phaseOrder.indexOf(extractMeta.phase || "preparing"));
+    const defs = [
+      {
+        key: "preparing",
+        label: "Parse guideline pages",
+        detail:
+          extractMeta.total_pages > 0
+            ? `${extractMeta.total_pages} pages ready`
+            : "Extracting readable guideline text",
+      },
+      {
+        key: "extracting",
+        label: "Analyze page windows",
+        detail:
+          extractMeta.total_chunks > 0
+            ? `${extractMeta.completed_chunks} of ${extractMeta.total_chunks} windows`
+            : "Identifying documents, elements & rules",
+      },
+      {
+        key: "validating",
+        label: "Verify quotes & DSL",
+        detail:
+          extractMeta.candidates_found > 0
+            ? `${extractMeta.candidates_found} candidate rules checked`
+            : "Checking exact quotes & machine logic",
+      },
+      {
+        key: "saving",
+        label: "Save rule registry",
+        detail: "Storing draft rules and audit trail",
+      },
+    ];
+    return defs.map((stage, idx) => {
+      let state = "pending";
+      if (extractProgress >= 100 || currentIdx > idx) {
+        state = "done";
+      } else if (currentIdx === idx) {
+        state = "active";
+      }
+      return { ...stage, state };
+    });
+  }, [extractMeta, extractProgress]);
+
   return (
     <div className="glr-dashboard-container">
       {/* 1. Page Header Row (matches DashboardPage) */}
@@ -575,7 +835,10 @@ export default function GuidelineRulesPage() {
           <Button
             type="primary"
             icon={<Plus size={14} />}
-            onClick={() => setExtractDrawerOpen(true)}
+            onClick={() => {
+              setExtractError(null);
+              setExtractDrawerOpen(true);
+            }}
           >
             Extract Rules
           </Button>
@@ -661,6 +924,20 @@ export default function GuidelineRulesPage() {
       {/* 3. Tab Body: Dashboard-style Data Tables */}
       {activeTab === "rules" ? (
         <div className="flex-1 overflow-hidden">
+          {registriesError && (
+            <Alert
+              type="error"
+              showIcon
+              style={{ marginBottom: 12 }}
+              message="Failed to Load Rule Registries"
+              description={registriesError}
+              action={
+                <Button size="small" onClick={loadRegistries}>
+                  Retry
+                </Button>
+              }
+            />
+          )}
           <DataTable
             tableId="rules_registries"
             columns={registryColumns}
@@ -691,7 +968,10 @@ export default function GuidelineRulesPage() {
                 className="glr-run-registry-select"
                 placeholder="Select rule registry to apply"
                 value={runTargetRid}
-                onChange={setRunTargetRid}
+                onChange={(val) => {
+                  setRunTargetRid(val);
+                  setTapeError(null);
+                }}
                 options={registries.map((r) => ({
                   value: r.id,
                   label: `${r.guideline_name} (${r.version_label || r.guideline_id}) — ${r.rule_count} rules`,
@@ -705,7 +985,10 @@ export default function GuidelineRulesPage() {
                   setTapeError(null);
                   return false;
                 }}
-                onRemove={() => setTapeFile(null)}
+                onRemove={() => {
+                  setTapeFile(null);
+                  setTapeError(null);
+                }}
                 fileList={tapeFile ? [tapeFile] : []}
               >
                 <Button icon={<FileText size={14} />}>Select _MASKED.xlsx Tape</Button>
@@ -724,6 +1007,8 @@ export default function GuidelineRulesPage() {
               <Alert
                 type="error"
                 showIcon
+                closable
+                onClose={() => setTapeError(null)}
                 style={{ marginTop: 12 }}
                 message="Tape Rejected"
                 description={tapeError}
@@ -732,6 +1017,20 @@ export default function GuidelineRulesPage() {
           </div>
 
           <div className="flex-1 overflow-hidden">
+            {runsError && (
+              <Alert
+                type="error"
+                showIcon
+                style={{ marginBottom: 12 }}
+                message="Failed to Load Evaluation Runs"
+                description={runsError}
+                action={
+                  <Button size="small" onClick={loadRuns}>
+                    Retry
+                  </Button>
+                }
+              />
+            )}
             <DataTable
               tableId="rules_runs"
               columns={runColumns}
@@ -750,12 +1049,26 @@ export default function GuidelineRulesPage() {
       <Drawer
         title="Extract Rules from Guideline"
         open={extractDrawerOpen}
-        onClose={() => !extracting && setExtractDrawerOpen(false)}
+        onClose={() => {
+          if (!extracting) {
+            setExtractError(null);
+            setExtractDrawerOpen(false);
+          }
+        }}
+        closable={!extracting}
+        maskClosable={!extracting}
+        keyboard={!extracting}
         width={480}
         destroyOnClose={false}
         footer={
           <div className="glr-drawer-footer">
-            <Button onClick={() => setExtractDrawerOpen(false)} disabled={extracting}>
+            <Button
+              onClick={() => {
+                setExtractError(null);
+                setExtractDrawerOpen(false);
+              }}
+              disabled={extracting}
+            >
               Cancel
             </Button>
             <Button
@@ -764,104 +1077,228 @@ export default function GuidelineRulesPage() {
               loading={extracting}
               onClick={handleExtractRules}
             >
-              {extracting ? "Extracting..." : "Extract Rules"}
+              {extracting ? `Extracting (${extractProgress}%)` : "Extract Rules"}
             </Button>
           </div>
         }
       >
-        <p className="glr-drawer-intro">
-          Only guideline text is analyzed to build structured rules. Loan tape data stays inside
-          your environment.
-        </p>
-
-        <div className="glr-mode-switch" role="group" aria-label="Extraction source">
-          <button
-            type="button"
-            aria-pressed={extractMode === "pdf"}
-            className={extractMode === "pdf" ? "is-active" : ""}
-            onClick={() => setExtractMode("pdf")}
-          >
-            Upload Guideline PDF
-          </button>
-          <button
-            type="button"
-            aria-pressed={extractMode === "ingest"}
-            className={extractMode === "ingest" ? "is-active" : ""}
-            onClick={() => setExtractMode("ingest")}
-          >
-            From Ingest History
-          </button>
-        </div>
-
-        {extractMode === "pdf" ? (
-          <div className="glr-drawer-fields">
-            <div className="glr-field-group">
-              <label className="glr-field-label">Guideline PDF</label>
-              <Upload
-                accept=".pdf"
-                maxCount={1}
-                beforeUpload={(f) => {
-                  setPdfFile(f);
-                  return false;
-                }}
-                onRemove={() => setPdfFile(null)}
-                fileList={pdfFile ? [pdfFile] : []}
-              >
-                <Button icon={<FileText size={14} />}>Select PDF File</Button>
-              </Upload>
+        {extracting ? (
+          <div className="glr-extract-progress-card" role="status" aria-live="polite">
+            <div className="glr-extract-progress-head">
+              <div className="glr-extract-source-meta">
+                <span className="glr-extract-source-tag">
+                  {extractMode === "pdf" ? "PDF Upload" : "Ingest History"}
+                </span>
+                <div className="glr-extract-source-name" title={extractSourceLabel}>
+                  {extractSourceLabel}
+                </div>
+              </div>
+              <div className="glr-extract-percent ld-font-jura" aria-hidden="true">
+                {extractProgress}
+                <span className="glr-extract-percent-unit">%</span>
+              </div>
             </div>
-            <div className="glr-field-group">
-              <label className="glr-field-label" htmlFor="glr-guideline-name">
-                Guideline Name (optional)
-              </label>
-              <Input
-                id="glr-guideline-name"
-                placeholder="e.g. FNMA Selling Guide"
-                value={guidelineName}
-                onChange={(e) => setGuidelineName(e.target.value)}
+
+            <div
+              className="glr-extract-track"
+              role="progressbar"
+              aria-label="Rule extraction progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={extractProgress}
+            >
+              <div
+                className={`glr-extract-fill ${
+                  extractProgress >= 100 ? "is-complete" : "is-active"
+                }`}
+                style={{ width: `${extractProgress}%` }}
               />
             </div>
-            <div className="glr-field-row">
-              <div className="glr-field-group">
-                <label className="glr-field-label" htmlFor="glr-version-label">
-                  Version
-                </label>
-                <Input
-                  id="glr-version-label"
-                  placeholder="e.g. v2.8"
-                  value={versionLabel}
-                  onChange={(e) => setVersionLabel(e.target.value)}
-                />
+
+            <p className="glr-extract-status-text">{extractMessage}</p>
+
+            <div className="glr-extract-telemetry">
+              <div className="glr-extract-stat">
+                <span className="glr-extract-stat-label">Pages</span>
+                <span className="glr-extract-stat-value">
+                  {extractMeta.total_pages > 0 ? extractMeta.total_pages : "—"}
+                </span>
               </div>
-              <div className="glr-field-group">
-                <label className="glr-field-label" htmlFor="glr-lender">
-                  Lender (optional)
-                </label>
-                <Input
-                  id="glr-lender"
-                  placeholder="e.g. Investor A"
-                  value={lender}
-                  onChange={(e) => setLender(e.target.value)}
-                />
+              <div className="glr-extract-stat">
+                <span className="glr-extract-stat-label">Windows</span>
+                <span className="glr-extract-stat-value">
+                  {extractMeta.total_chunks > 0
+                    ? `${extractMeta.completed_chunks}/${extractMeta.total_chunks}`
+                    : "—"}
+                </span>
+              </div>
+              <div className="glr-extract-stat">
+                <span className="glr-extract-stat-label">Candidates</span>
+                <span className="glr-extract-stat-value">
+                  {extractMeta.total_chunks > 0 || extractMeta.candidates_found > 0
+                    ? extractMeta.candidates_found
+                    : "—"}
+                </span>
               </div>
             </div>
+
+            <ol className="glr-extract-steps" aria-label="Extraction stages">
+              {extractStages.map((stage) => (
+                <li
+                  key={stage.key}
+                  className={`glr-extract-step glr-extract-step--${stage.state}`}
+                >
+                  <span className="glr-extract-step-icon" aria-hidden="true">
+                    {stage.state === "done" ? (
+                      <Check size={12} />
+                    ) : (
+                      <span className="glr-extract-step-dot" />
+                    )}
+                  </span>
+                  <div className="glr-extract-step-copy">
+                    <div className="glr-extract-step-label">{stage.label}</div>
+                    <div className="glr-extract-step-detail">{stage.detail}</div>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         ) : (
-          <div className="glr-field-group">
-            <label className="glr-field-label">Ingested Guideline Record</label>
-            <Select
-              style={{ width: "100%" }}
-              placeholder="Select an ingested guideline record"
-              value={selectedIngestId}
-              onChange={setSelectedIngestId}
-              options={ingestList.map((item) => ({
-                value: item.id,
-                label: `${item.investor || "Guideline"} ${item.version || ""} — ${
-                  item.uploadedFile || item.id
-                }`,
-              }))}
-            />
-          </div>
+          <>
+            <p className="glr-drawer-intro">
+              Only guideline text is analyzed to build structured rules. Loan tape data stays inside
+              your environment.
+            </p>
+
+            <div className="glr-mode-switch" role="group" aria-label="Extraction source">
+              <button
+                type="button"
+                aria-pressed={extractMode === "pdf"}
+                className={extractMode === "pdf" ? "is-active" : ""}
+                onClick={() => {
+                  setExtractMode("pdf");
+                  setExtractError(null);
+                }}
+              >
+                Upload Guideline PDF
+              </button>
+              <button
+                type="button"
+                aria-pressed={extractMode === "ingest"}
+                className={extractMode === "ingest" ? "is-active" : ""}
+                onClick={() => {
+                  setExtractMode("ingest");
+                  setExtractError(null);
+                }}
+              >
+                From Ingest History
+              </button>
+            </div>
+
+            {extractError && (
+              <Alert
+                type="error"
+                showIcon
+                closable
+                onClose={() => setExtractError(null)}
+                style={{ marginBottom: 14 }}
+                message="Rule Extraction Failed"
+                description={extractError}
+              />
+            )}
+
+            {extractMode === "pdf" ? (
+              <div className="glr-drawer-fields">
+                <div className="glr-field-group">
+                  <label className="glr-field-label">Guideline PDF</label>
+                  <Upload
+                    accept=".pdf"
+                    maxCount={1}
+                    beforeUpload={(f) => {
+                      setPdfFile(f);
+                      setExtractError(null);
+                      return false;
+                    }}
+                    onRemove={() => {
+                      setPdfFile(null);
+                      setExtractError(null);
+                    }}
+                    fileList={pdfFile ? [pdfFile] : []}
+                  >
+                    <Button icon={<FileText size={14} />}>Select PDF File</Button>
+                  </Upload>
+                </div>
+                <div className="glr-field-group">
+                  <label className="glr-field-label" htmlFor="glr-guideline-name">
+                    Guideline Name (optional)
+                  </label>
+                  <Input
+                    id="glr-guideline-name"
+                    placeholder="e.g. FNMA Selling Guide"
+                    value={guidelineName}
+                    onChange={(e) => setGuidelineName(e.target.value)}
+                  />
+                </div>
+                <div className="glr-field-row">
+                  <div className="glr-field-group">
+                    <label className="glr-field-label" htmlFor="glr-version-label">
+                      Version
+                    </label>
+                    <Input
+                      id="glr-version-label"
+                      placeholder="e.g. v2.8"
+                      value={versionLabel}
+                      onChange={(e) => setVersionLabel(e.target.value)}
+                    />
+                  </div>
+                  <div className="glr-field-group">
+                    <label className="glr-field-label" htmlFor="glr-lender">
+                      Lender (optional)
+                    </label>
+                    <Input
+                      id="glr-lender"
+                      placeholder="e.g. Investor A"
+                      value={lender}
+                      onChange={(e) => setLender(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="glr-field-group">
+                {ingestLoadError && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    style={{ marginBottom: 12 }}
+                    message="Could Not Load Ingest History"
+                    description={ingestLoadError}
+                    action={
+                      <Button size="small" onClick={loadIngestHistory}>
+                        Retry
+                      </Button>
+                    }
+                  />
+                )}
+                <label className="glr-field-label">Ingested Guideline Record</label>
+                <Select
+                  style={{ width: "100%" }}
+                  placeholder="Select an ingested guideline record"
+                  value={selectedIngestId}
+                  onChange={(val) => {
+                    setSelectedIngestId(val);
+                    setExtractError(null);
+                  }}
+                  options={ingestList.map((item) => ({
+                    value: item.id,
+                    label: `${item.investor || "Guideline"} ${item.version || ""} — ${
+                      item.uploadedFile || item.id
+                    }`,
+                  }))}
+                />
+              </div>
+            )}
+          </>
         )}
       </Drawer>
 

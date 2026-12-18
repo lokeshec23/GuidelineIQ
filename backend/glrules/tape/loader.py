@@ -9,8 +9,10 @@ SSN-shaped or e-mail-shaped values. These checks do not replace the PII mask too
 """
 import os
 import re
+import zipfile
 
 import openpyxl
+from openpyxl.utils.exceptions import InvalidFileException
 
 PII_HEADERS = re.compile(r"(?i)\b(ssn|social security|first name|last name|middle name|borrower name|full name|co-?borrower name|"
                          r"date of birth|dob|birth ?date|street|address line|home address|e-?mail|phone|telephone|mobile)\b")
@@ -38,11 +40,21 @@ def assert_masked(path, wb):
 def load_tape(path, adapter, sheet="Tape", key_columns=("Loan Number", "JPM Loan ID"), scan_rows=500):
     """Returns (loans, info). loans = list of dicts {key, row, initial, conf, final} in file order.
     Raises UnmaskedFileError or TapeFormatError with a message a person can act on."""
-    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
-    assert_masked(path, wb)
-    if sheet not in wb.sheetnames:
-        raise TapeFormatError("Sheet %r not found. Sheets in the file: %s" % (sheet, wb.sheetnames))
-    rows = list(wb[sheet].iter_rows(values_only=True))
+    try:
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    except (InvalidFileException, zipfile.BadZipFile, EOFError, KeyError, OSError, ValueError) as exc:
+        raise TapeFormatError(
+            "Could not open the Excel workbook. Please upload a valid, unencrypted .xlsx file."
+        ) from exc
+
+    try:
+        assert_masked(path, wb)
+        if sheet not in wb.sheetnames:
+            raise TapeFormatError("Sheet %r not found. Sheets in the file: %s" % (sheet, wb.sheetnames))
+        rows = list(wb[sheet].iter_rows(values_only=True))
+    finally:
+        wb.close()
+
     if not rows:
         raise TapeFormatError("The Tape sheet is empty")
     H = list(rows[0])
@@ -58,21 +70,30 @@ def load_tape(path, adapter, sheet="Tape", key_columns=("Loan Number", "JPM Loan
         raise TapeFormatError("The Tape sheet is missing required column(s): %s" % missing)
     vt = H.index("Value Type")
     kidx = [H.index(k) for k in key_columns]
+
+    def _cell(r, idx):
+        return r[idx] if idx < len(r) else None
+
     def rowdict(r):
-        return {h: r[i] for i, h in enumerate(H) if h}
+        return {h: _cell(r, i) for i, h in enumerate(H) if h}
+
     L, issues = {}, []
     for n, r in enumerate(rows[1:], start=2):
-        if all(v in (None, "") for v in r):
+        if not r or all(v in (None, "") for v in r):
             continue
-        kind = VALUE_TYPES.get(r[vt])
+        vt_val = _cell(r, vt)
+        kind = VALUE_TYPES.get(vt_val)
         if kind is None:
-            issues.append("row %d: unknown Value Type %r (expected one of %s)" % (n, r[vt], list(VALUE_TYPES)))
+            issues.append("row %d: unknown Value Type %r (expected one of %s)" % (n, vt_val, list(VALUE_TYPES)))
             continue
-        key = tuple(r[i] for i in kidx)
+        key = tuple(_cell(r, i) for i in kidx)
         d = L.setdefault(key, {})
         d[kind] = rowdict(r)
         if kind == "final":
             d["row"] = n
+    if not L:
+        hint = f" ({issues[0]})" if issues else ""
+        raise TapeFormatError(f"No valid loan rows found in the Tape sheet{hint}.")
     incomplete = [k for k, v in L.items() if not {"initial", "conf", "final"} <= set(v)]
     if incomplete:
         raise TapeFormatError("%d loan(s) do not have all three rows (Initial Value, Confidence Score, Final Value). First: row-group key #%d" %
