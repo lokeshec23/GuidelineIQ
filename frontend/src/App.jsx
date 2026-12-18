@@ -198,7 +198,9 @@ function AppContent() {
                 headerSortHoverBg: "#164664",
                 fixedHeaderSortActiveBg: "#174b6b",
                 borderColor: "#233042",
-                rowHoverBg: "rgba(36, 161, 221, 0.11)",
+                rowHoverBg: "#132635",
+                rowSelectedBg: "#152b3b",
+                rowSelectedHoverBg: "#183347",
                 colorBgContainer: "#111720",
               }
             : {

@@ -100,7 +100,9 @@
   --ld-table-header-hover: #174b6b;
   --ld-table-header-color: #f8fafc;
   --ld-table-row-even: #131a24;
-  --ld-table-row-hover: rgba(36, 161, 221, 0.11);
+  --ld-table-row-hover: #132635;
+  --ld-table-row-selected: #152b3b;
+  --ld-table-row-selected-hover: #183347;
   --ld-scroll-bg: #2c3a4e;
   --ld-scroll-thumb-bg: #475a73;
   --ld-header-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 16px rgba(0, 0, 0, 0.45);
@@ -858,13 +860,35 @@ code {
   background-color: var(--ld-table-row-even);
 }
 
-[data-theme="dark"] .ant-table-tbody > tr:hover > td {
+[data-theme="dark"] .ant-table-tbody > tr:hover > td,
+[data-theme="dark"] .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left,
+[data-theme="dark"] .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right,
+[data-theme="dark"] .ant-table-tbody > tr > td.ant-table-cell-row-hover {
   background-color: var(--ld-table-row-hover) !important;
+}
+
+[data-theme="dark"] .ant-table-tbody > tr.ant-table-row-selected > td,
+[data-theme="dark"] .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix-left,
+[data-theme="dark"] .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix-right {
+  background-color: var(--ld-table-row-selected) !important;
+}
+
+[data-theme="dark"] .ant-table-tbody > tr.ant-table-row-selected:hover > td,
+[data-theme="dark"] .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix-left,
+[data-theme="dark"] .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix-right,
+[data-theme="dark"] .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-row-hover {
+  background-color: var(--ld-table-row-selected-hover) !important;
 }
 
 [data-theme="dark"] .ant-table-cell-fix-left,
 [data-theme="dark"] .ant-table-cell-fix-right {
   background-color: var(--ld-surface);
+  z-index: 2;
+}
+
+[data-theme="dark"] .ant-table-thead > tr > th.ant-table-cell-fix-left,
+[data-theme="dark"] .ant-table-thead > tr > th.ant-table-cell-fix-right {
+  z-index: 3;
 }
 
 [data-theme="dark"] .ant-table-tbody > tr:nth-child(even) > td.ant-table-cell-fix-left,

@@ -92,7 +92,8 @@
 /* Hover Highlight */
 .antd-excel-preview-table .ant-table-tbody > tr:hover > td,
 .antd-excel-preview-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left,
-.antd-excel-preview-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right {
+.antd-excel-preview-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right,
+.antd-excel-preview-table .ant-table-tbody > tr > td.ant-table-cell-row-hover {
   background-color: var(--ld-table-row-hover) !important;
 }
 

@@ -50,6 +50,12 @@
   display: none !important;
 }
 
+.rl-table-shell .ant-table-thead > tr > th.ant-table-cell-fix-left,
+.rl-table-shell .ant-table-thead > tr > th.ant-table-cell-fix-right {
+  position: sticky !important;
+  z-index: 3;
+}
+
 .rl-header-cell-inner {
   display: flex;
   align-items: center;
@@ -164,8 +170,16 @@
   background-color: var(--ld-table-row-even);
 }
 
-.rl-table-shell .ant-table-tbody > tr:hover > td {
+.rl-table-shell .ant-table-tbody > tr:hover > td,
+.rl-table-shell .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left,
+.rl-table-shell .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right,
+.rl-table-shell .ant-table-tbody > tr > td.ant-table-cell-row-hover {
   background-color: var(--ld-table-row-hover) !important;
+}
+
+.rl-table-shell .ant-table-tbody > tr > td.ant-table-cell-fix-left,
+.rl-table-shell .ant-table-tbody > tr > td.ant-table-cell-fix-right {
+  z-index: 2;
 }
 
 /* Pinned column shadow dividers */
