@@ -14,7 +14,6 @@ logger = setup_logger(__name__)
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GLRULES_STORAGE_ROOT = os.path.join(BACKEND_DIR, "results", "glrules")
 GLRULES_SAMPLES_DIR = os.path.join(BACKEND_DIR, "glrules_samples")
-GLRULES_SEED_DIR = os.path.join(BACKEND_DIR, "glrules_seed")
 
 
 def get_file_store() -> FileStore:

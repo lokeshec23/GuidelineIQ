@@ -13,6 +13,6 @@ if __name__ == "__main__":
         "main:app",
         host="0.0.0.0",
         port=BACKEND_PORT,
-        workers=8,
+        workers=1,
         timeout_keep_alive=200,
     )

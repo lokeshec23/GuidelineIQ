@@ -284,7 +284,6 @@ export const rulesAPI = {
     api.get(`/rules/registries/${baseRid}/diff/${targetRid}`),
   deleteRegistry: (rid) => api.delete(`/rules/registries/${rid}`),
   deleteAllRegistries: () => api.delete("/rules/registries"),
-  seedRules: () => api.post("/rules/seed"),
   extractRules: (formData) =>
     api.post("/rules/extract", formData, {
       headers: { "Content-Type": "multipart/form-data" },
@@ -304,6 +303,8 @@ export const rulesAPI = {
   runSampleTape: (rid) => api.post(`/rules/registries/${rid}/runs/sample`),
   listRuns: () => api.get("/rules/runs"),
   getRunLoanList: (runId) => api.get(`/rules/runs/${runId}/loan-list`),
+  deleteRun: (runId) => api.delete(`/rules/runs/${runId}`),
+  deleteAllRuns: () => api.delete("/rules/runs"),
   downloadLoanListXlsx: (runId) =>
     api.get(`/rules/runs/${runId}/loan-list.xlsx`, { responseType: "blob" }),
   downloadLoanPdf: (runId, loanRef) =>

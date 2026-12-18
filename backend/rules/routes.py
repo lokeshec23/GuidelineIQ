@@ -3,10 +3,9 @@ import asyncio
 import io
 import json
 import os
-import re
 import shutil
 import tempfile
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 import pdfplumber
 from fastapi import APIRouter, Depends, File as FastAPIFile, Form, HTTPException, UploadFile
@@ -19,13 +18,12 @@ from auth.dependencies import get_current_user
 from glrules.api import service as glr_service
 from glrules.registry_io import diff_registries
 from glrules.tape.loader import TapeFormatError, UnmaskedFileError
-from models.sql_models import File as DBFile, IngestHistory, UserSettings
+from models.sql_models import File as DBFile, IngestHistory, User, UserSettings
 from rules.llm_adapter import GuidelineIQLLMClient
 from rules.models import GLRRegistry, GLRRuleReview, GLRRun, GLRRunLoan
 from rules.schemas import EditRuleRequest, RegistrySummary, RunSummaryItem
 from rules.store_adapter import (
     GLRULES_SAMPLES_DIR,
-    GLRULES_SEED_DIR,
     GLRULES_STORAGE_ROOT,
     get_file_store,
     record_rule_review,
@@ -43,7 +41,35 @@ router = APIRouter(prefix="/rules", tags=["Guideline Rules"])
 
 
 def _user_identity(user) -> str:
-    return getattr(user, "email", None) or getattr(user, "username", None) or str(user.id)
+    return getattr(user, "username", None) or getattr(user, "email", None) or str(user.id)
+
+
+async def _resolve_usernames(db: AsyncSession, identities: List[Optional[str]]) -> Dict[str, str]:
+    """Map stored user emails to their User.username (falling back to email local-part)."""
+    emails = {
+        val.strip().lower()
+        for val in identities
+        if isinstance(val, str) and "@" in val
+    }
+    if not emails:
+        return {}
+    res = await db.execute(
+        select(User.email, User.username).where(User.email.in_(list(emails)))
+    )
+    mapping: Dict[str, str] = {}
+    for email, username in res.all():
+        if email:
+            mapping[email.lower()] = username or email.split("@")[0]
+    return mapping
+
+
+def _display_username(identity: Optional[str], email_map: Dict[str, str]) -> Optional[str]:
+    if not identity:
+        return identity
+    if "@" in identity:
+        key = identity.strip().lower()
+        return email_map.get(key) or identity.split("@")[0]
+    return identity
 
 
 def _extract_pdf_pages_from_bytes(pdf_bytes: bytes) -> List[str]:
@@ -54,7 +80,9 @@ def _extract_pdf_pages_from_bytes(pdf_bytes: bytes) -> List[str]:
     return pages
 
 
-def _registry_summary(db_reg: GLRRegistry) -> RegistrySummary:
+def _registry_summary(
+    db_reg: GLRRegistry, email_map: Optional[Dict[str, str]] = None
+) -> RegistrySummary:
     reg = json.loads(db_reg.registry_json)
     rules = reg.get("rules", [])
     executable = sum(1 for r in rules if r.get("machine") is not None)
@@ -69,7 +97,7 @@ def _registry_summary(db_reg: GLRRegistry) -> RegistrySummary:
         rule_count=len(rules),
         executable_count=executable,
         signed_off_count=signed_off,
-        created_by=db_reg.created_by,
+        created_by=_display_username(db_reg.created_by, email_map or {}),
         created_at=db_reg.created_at.isoformat() if db_reg.created_at else None,
     )
 
@@ -81,7 +109,8 @@ async def list_registries(
 ):
     result = await db.execute(select(GLRRegistry).order_by(GLRRegistry.created_at.desc()))
     rows = result.scalars().all()
-    return [_registry_summary(r) for r in rows]
+    email_map = await _resolve_usernames(db, [r.created_by for r in rows])
+    return [_registry_summary(r, email_map) for r in rows]
 
 
 @router.get("/registries/{rid}")
@@ -146,77 +175,6 @@ async def diff_two_registries(
                 for item in raw_diff["changed"]
             ],
         },
-    }
-
-
-@router.post("/seed")
-async def seed_rules(
-    current_user=Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Seed guideline rule registries from backend/glrules_seed/*_registry.json."""
-    if not os.path.isdir(GLRULES_SEED_DIR):
-        raise HTTPException(status_code=404, detail="Seed directory (glrules_seed) not found")
-
-    seed_files = sorted(
-        f for f in os.listdir(GLRULES_SEED_DIR)
-        if f.endswith("_registry.json") and os.path.isfile(os.path.join(GLRULES_SEED_DIR, f))
-    )
-    if not seed_files:
-        raise HTTPException(status_code=404, detail="No *_registry.json seed files found in glrules_seed")
-
-    store = get_file_store()
-    user_id = _user_identity(current_user)
-    seeded = []
-    skipped = []
-
-    for filename in seed_files:
-        file_path = os.path.join(GLRULES_SEED_DIR, filename)
-        try:
-            with open(file_path, "r", encoding="utf-8") as fh:
-                reg = json.load(fh)
-        except Exception as exc:
-            logger.error(f"[GLRules] Failed to read seed file {filename}: {exc}")
-            raise HTTPException(status_code=500, detail=f"Failed to read seed file {filename}: {exc}")
-
-        if not isinstance(reg, dict) or "guideline" not in reg or "rules" not in reg:
-            continue
-
-        guideline = reg.get("guideline") or {}
-        guideline_id = guideline.get("id") or os.path.splitext(filename)[0]
-        slug = re.sub(r"[^a-z0-9_]+", "_", guideline_id.lower()).strip("_") or "registry"
-        rid = f"seed_{slug}"[:64]
-
-        existing_res = await db.execute(select(GLRRegistry).where(GLRRegistry.id == rid))
-        if existing_res.scalar_one_or_none() is not None:
-            skipped.append(rid)
-            continue
-
-        store_obj = {
-            "registry": reg,
-            "rejected": [],
-            "log": [f"Seeded from {filename}"],
-            "created": glr_service._now(),
-            "created_by": user_id,
-        }
-        store.put_json("registry", rid, store_obj)
-        await save_registry_to_db(db, rid, store_obj, user_id)
-        seeded.append({
-            "id": rid,
-            "guideline_id": guideline_id,
-            "guideline_name": guideline.get("name", rid),
-            "rule_count": len(reg.get("rules", [])),
-        })
-
-    logger.info(
-        f"[GLRules] Seed rules executed by {user_id}: seeded={len(seeded)}, skipped={len(skipped)}"
-    )
-    return {
-        "status": "ok",
-        "seeded_count": len(seeded),
-        "skipped_count": len(skipped),
-        "seeded": seeded,
-        "skipped": skipped,
     }
 
 
@@ -598,12 +556,13 @@ async def list_runs(
 ):
     res = await db.execute(select(GLRRun).order_by(GLRRun.started_at.desc()))
     rows = res.scalars().all()
+    email_map = await _resolve_usernames(db, [r.started_by for r in rows])
     return [
         RunSummaryItem(
             id=r.id,
             registry_id=r.registry_id,
             tape_filename=r.tape_filename,
-            started_by=r.started_by,
+            started_by=_display_username(r.started_by, email_map),
             started_at=r.started_at.isoformat() if r.started_at else None,
             status=r.status,
             summary=json.loads(r.summary_json),
@@ -629,6 +588,48 @@ async def get_run_loan_list(
         "summary": json.loads(db_run.summary_json),
         "loans": json.loads(db_run.loan_list_json),
     }
+
+
+@router.delete("/runs")
+async def delete_all_runs(
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    run_ids = (await db.execute(select(GLRRun.id))).scalars().all()
+    if run_ids:
+        await db.execute(sa_delete(GLRRunLoan))
+        await db.execute(sa_delete(GLRRun))
+        await db.commit()
+        for run_id in run_ids:
+            run_dir = os.path.join(GLRULES_STORAGE_ROOT, "run", run_id)
+            if os.path.isdir(run_dir):
+                shutil.rmtree(run_dir, ignore_errors=True)
+    logger.info(
+        f"[GLRules] All runs ({len(run_ids)}) deleted by {_user_identity(current_user)}"
+    )
+    return {"status": "deleted", "deleted_count": len(run_ids)}
+
+
+@router.delete("/runs/{run_id}")
+async def delete_run(
+    run_id: str,
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    res = await db.execute(select(GLRRun).where(GLRRun.id == run_id))
+    db_run = res.scalar_one_or_none()
+    if not db_run:
+        raise HTTPException(status_code=404, detail="Run not found")
+
+    await db.delete(db_run)
+    await db.commit()
+
+    run_dir = os.path.join(GLRULES_STORAGE_ROOT, "run", run_id)
+    if os.path.isdir(run_dir):
+        shutil.rmtree(run_dir, ignore_errors=True)
+
+    logger.info(f"[GLRules] Run {run_id} deleted by {_user_identity(current_user)}")
+    return {"status": "deleted", "run_id": run_id}
 
 
 @router.get("/runs/{run_id}/loan-list.xlsx")
