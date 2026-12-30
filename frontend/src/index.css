@@ -400,22 +400,45 @@ code {
 
 /*  Auth page background */
 .auth-background {
-  min-height: 100vh;
-  width: 100%;
-  position: relative;
-  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
   /* Gradient background */
   background: linear-gradient(135deg, #1f6f8b, #2ea3d6);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
+  padding: 1.5rem 1rem;
+  font-family: "Creato Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  --auth-surface: #ffffff;
+  --auth-elevated: #f9fafb;
+  --auth-muted: #f8fafc;
+  --auth-border: #e0e0e0;
+  --auth-border-strong: #bbbbbb;
+  --auth-text: #303030;
+  --auth-text-secondary: #6b7280;
+  --auth-placeholder: #bfbfbf;
+  --auth-primary: #24a1dd;
+  --auth-primary-hover: #1d71ab;
+  --auth-focus-ring: #1e9bd8;
+  --auth-error: #e53935;
 }
 
 [data-theme="dark"] .auth-background {
-  background: radial-gradient(circle at 18% 20%, rgba(36, 161, 221, 0.16), transparent 46%),
-    radial-gradient(circle at 82% 18%, rgba(26, 114, 157, 0.18), transparent 42%),
-    linear-gradient(145deg, #090d12 0%, #0d1520 55%, #111c2a 100%);
+  background: linear-gradient(135deg, #0b2a3a, #124e6e);
+  --auth-surface: #111827;
+  --auth-elevated: #1e293b;
+  --auth-muted: #111827;
+  --auth-border: #2d3748;
+  --auth-border-strong: #334155;
+  --auth-text: #f8fafc;
+  --auth-text-secondary: #94a3b8;
+  --auth-placeholder: #64748b;
+  --auth-primary: #38bdf8;
+  --auth-primary-hover: #7dd3fc;
+  --auth-focus-ring: #38bdf8;
+  --auth-error: #f87171;
 }
 
 /* Common circle style */
@@ -427,8 +450,7 @@ code {
 }
 
 [data-theme="dark"] .circle {
-  background: rgba(36, 161, 221, 0.06);
-  border: 1px solid rgba(56, 182, 242, 0.08);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 /* Left big circle */
@@ -461,8 +483,7 @@ code {
 }
 
 [data-theme="dark"] .bottom-curve {
-  background: #0f1621;
-  border-top: 1px solid rgba(35, 48, 66, 0.8);
+  background: #091c26;
 }
 
 /* Compact Auth Form */

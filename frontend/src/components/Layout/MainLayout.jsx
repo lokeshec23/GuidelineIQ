@@ -28,7 +28,8 @@ const ROUTE_PRELOADERS = {
   "/ingest": () => import("../../pages/Ingest/IngestPage"),
   "/compare": () => import("../../pages/Compare/ComparePage"),
   "/rules": () => import("../../pages/Rules/GuidelineRulesPage"),
-  "/config-parameters": () => import("../../pages/Settings/ConfigParametersPage"),
+  "/config-parameters": () =>
+    import("../../pages/Settings/ConfigParametersPage"),
   "/management": () => import("../../pages/Management/ManagementPage"),
 };
 
@@ -49,7 +50,7 @@ const ROUTE_ORDER = {
 const getRouteOrder = (pathname) => {
   if (pathname in ROUTE_ORDER) return ROUTE_ORDER[pathname];
   const matched = Object.keys(ROUTE_ORDER).find((key) =>
-    pathname.startsWith(`${key}/`)
+    pathname.startsWith(`${key}/`),
   );
   return matched ? ROUTE_ORDER[matched] : -1;
 };
@@ -97,18 +98,18 @@ const MainLayout = ({ children }) => {
         navigate(targetPath);
       });
     },
-    [location.pathname, navigate]
+    [location.pathname, navigate],
   );
 
   const handlePrefetchRoute = React.useCallback(
     (routeKey) => {
       const preload = ROUTE_PRELOADERS[routeKey];
       if (preload) {
-        preload().catch(() => { });
+        preload().catch(() => {});
       }
       prefetchTabData(routeKey, user);
     },
-    [user]
+    [user],
   );
 
   React.useEffect(() => {
@@ -143,7 +144,10 @@ const MainLayout = ({ children }) => {
     "/account-settings": { title: "", subtitle: "" },
   };
 
-  const currentPage = pageTitles[location.pathname] || { title: "", subtitle: "" };
+  const currentPage = pageTitles[location.pathname] || {
+    title: "",
+    subtitle: "",
+  };
 
   React.useEffect(() => {
     const checkMobile = () => {
@@ -258,14 +262,7 @@ const MainLayout = ({ children }) => {
         </div>
       </div>
     ),
-    [
-      user,
-      displayName,
-      userInitial,
-      isAdmin,
-      openSettingsModal,
-      handleLogout,
-    ]
+    [user, displayName, userInitial, isAdmin, openSettingsModal, handleLogout],
   );
 
   const navItems = React.useMemo(() => {
@@ -335,18 +332,22 @@ const MainLayout = ({ children }) => {
             />
             <span className="hidden sm:inline-block h-5 w-[1px] bg-[var(--ld-gray-border)]" />
             <span className="hidden sm:inline-flex items-center gap-1.5 ld-font-jura text-[15px] sm:text-[16px] font-semibold tracking-wide text-[var(--ld-primary)]">
-              Guideline IQ
+              Guidelines IQ
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Tooltip title={isDark ? "Switch to Light mode" : "Switch to Dark mode"}>
+          <Tooltip
+            title={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
+          >
             <button
               type="button"
               onClick={toggleTheme}
               className="ld-theme-toggle-btn"
-              aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
+              aria-label={
+                isDark ? "Switch to Light mode" : "Switch to Dark mode"
+              }
             >
               {isDark ? <Sun size={16} /> : <Moon size={16} />}
             </button>
@@ -380,8 +381,9 @@ const MainLayout = ({ children }) => {
       >
         {/* Collapse Toggle Row */}
         <div
-          className={`flex items-center h-10 px-3 mt-1 ${collapsed && !isMobile ? "justify-center" : "justify-between"
-            }`}
+          className={`flex items-center h-10 px-3 mt-1 ${
+            collapsed && !isMobile ? "justify-center" : "justify-between"
+          }`}
         >
           {(!collapsed || isMobile) && (
             <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--ld-gray-muted)]">
@@ -420,8 +422,9 @@ const MainLayout = ({ children }) => {
                   navigateSmoothly(item.key);
                   if (isMobile) setMobileDrawerOpen(false);
                 }}
-                className={`ld-side-menu-btn ${collapsed && !isMobile ? "ld-side-menu-btn--collapsed" : ""
-                  } ${isActive ? "ld-side-menu-btn--selected" : ""}`}
+                className={`ld-side-menu-btn ${
+                  collapsed && !isMobile ? "ld-side-menu-btn--collapsed" : ""
+                } ${isActive ? "ld-side-menu-btn--selected" : ""}`}
               >
                 <span className="ld-side-menu-icon">{item.icon}</span>
                 {(!collapsed || isMobile) && (
@@ -461,14 +464,15 @@ const MainLayout = ({ children }) => {
       >
         <div
           key={routeTransition.transitionKey}
-          className={`ld-page-transition ${routeTransition.animating && routeTransition.direction !== "none"
-            ? `ld-page-transition--${routeTransition.direction}`
-            : ""
-            }`}
+          className={`ld-page-transition ${
+            routeTransition.animating && routeTransition.direction !== "none"
+              ? `ld-page-transition--${routeTransition.direction}`
+              : ""
+          }`}
           onAnimationEnd={(e) => {
             if (e.target === e.currentTarget) {
               setRouteTransition((prev) =>
-                prev.animating ? { ...prev, animating: false } : prev
+                prev.animating ? { ...prev, animating: false } : prev,
               );
             }
           }}

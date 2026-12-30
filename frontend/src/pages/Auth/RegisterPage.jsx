@@ -1,202 +1,185 @@
 // src/pages/Auth/RegisterPage.jsx
 
 import React, { useState } from "react";
-import { Form, Input, Button, Card, Typography } from "antd";
-import { showToast } from "../../utils/toast";
-import {
-  UserOutlined,
-  LockOutlined,
-  MailOutlined,
-  UserAddOutlined,
-} from "@ant-design/icons";
 import { useAuth } from "../../context/AuthContext";
-import { useTheme } from "../../context/ThemeContext";
 import { useNavigate, Link } from "react-router-dom";
-import { Sun, Moon } from "../../components/common/LucideIcons";
-
-const { Title, Text } = Typography;
-
-// Reusable Logo component
-const Logo = () => (
-  <div className="text-center mb-6">
-    <img src="/gc_logo.svg" alt="GuidelineIQ Logo" className="ld-brand-logo h-10 mx-auto" />
-  </div>
-);
+import { User, Mail, Lock, Eye, EyeOff, X } from "../../components/common/LucideIcons";
+import { AuthShell, AuthField, AuthPrimaryButton } from "./AuthShell";
 
 const RegisterPage = () => {
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const [form] = Form.useForm();
   const { register } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  const onFinish = async (values) => {
+  const validate = () => {
+    const nextErrors = {};
+    if (!username.trim()) {
+      nextErrors.username = "Please choose a username!";
+    }
+    if (!email.trim()) {
+      nextErrors.email = "Please enter your email address!";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErrors.email = "Please enter a valid email address!";
+    }
+    if (!password) {
+      nextErrors.password = "Please create a password!";
+    } else if (password.length < 6 || password.length > 16) {
+      nextErrors.password = "Password must be between 6 and 16 characters.";
+    }
+    if (!confirmPassword) {
+      nextErrors.confirmPassword = "Please confirm your password!";
+    } else if (confirmPassword !== password) {
+      nextErrors.confirmPassword = "The two passwords do not match!";
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
     setLoading(true);
-    const success = await register(
-      values.username,
-      values.email,
-      values.password
-    );
+    const success = await register(username.trim(), email.trim(), password);
     setLoading(false);
 
     if (success) {
-      // Delay navigation to allow user to see success message
       setTimeout(() => {
         navigate("/login");
       }, 1500);
     }
   };
 
-  const handleFormError = (errorInfo) => {
-    // Show toast for first validation error
-    if (errorInfo.errorFields && errorInfo.errorFields.length > 0) {
-      const firstError = errorInfo.errorFields[0];
-      if (firstError.errors && firstError.errors.length > 0) {
-        // Don't show toast for validation errors - Ant Design shows them inline
-        // This is just for tracking if needed
-      }
-    }
-  };
-
   return (
-    <div className="auth-background">
-      <button
-        type="button"
-        onClick={toggleTheme}
-        className="ld-theme-toggle-btn fixed top-5 right-5 z-20"
-        title={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
-        aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
-      >
-        {isDark ? <Sun size={16} /> : <Moon size={16} />}
-      </button>
-      <div className="circle circle-left"></div>
-      <div className="circle circle-right"></div>
-      <div className="bottom-curve"></div>
-      <Card className="w-full max-w-sm shadow-2xl rounded-xl login-card border-[var(--ld-gray-border)] bg-[var(--ld-surface)]">
-        <Logo />
-        <div className="text-center mb-4">
-          <Title level={3} className="!font-poppins !text-[var(--ld-gray-dark)]">
-            Create an Account
-          </Title>
-        </div>
+    <AuthShell
+      title="Create Account"
+      subtitle="Register to start managing credentials"
+    >
+      <form onSubmit={handleSubmit} noValidate>
+        <AuthField
+          id="register-username"
+          label="Username"
+          error={errors.username}
+          leftIcon={<User size={16} />}
+          inputProps={{
+            type: "text",
+            value: username,
+            onChange: (e) => {
+              setUsername(e.target.value);
+              if (errors.username) setErrors((prev) => ({ ...prev, username: "" }));
+            },
+            placeholder: "johndoe",
+            autoComplete: "username",
+          }}
+        />
 
-        <Form
-          form={form}
-          name="register"
-          layout="vertical"
-          onFinish={onFinish}
-          onFinishFailed={handleFormError}
-          autoComplete="off"
-        >
-          <Form.Item
-            label="Username"
-            name="username"
-            rules={[{ required: true, message: "Please choose a username!" }]}
-          >
-            <Input
-              prefix={
-                <UserOutlined className="site-form-item-icon text-gray-400" />
-              }
-              placeholder="Choose a username"
-              size="large"
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Email Address"
-            name="email"
-            rules={[
-              { required: true, message: "Please enter your email address!" },
-              { type: "email", message: "Please enter a valid email address!" },
-            ]}
-          >
-            <Input
-              prefix={
-                <MailOutlined className="site-form-item-icon text-gray-400" />
-              }
-              placeholder="Enter your email"
-              size="large"
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Password"
-            name="password"
-            rules={[
-              { required: true, message: "Please create a password!" },
-              {
-                min: 6,
-                max: 16,
-                message: "Password must be between 6 and 16 characters.",
-              },
-            ]}
-            hasFeedback
-          >
-            <Input.Password
-              prefix={
-                <LockOutlined className="site-form-item-icon text-gray-400" />
-              }
-              placeholder="Create a password"
-              size="large"
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Confirm Password"
-            name="confirm"
-            dependencies={["password"]}
-            hasFeedback
-            rules={[
-              { required: true, message: "Please confirm your password!" },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  if (!value || getFieldValue("password") === value) {
-                    return Promise.resolve();
-                  }
-                  return Promise.reject(
-                    new Error("The two passwords do not match!")
-                  );
-                },
-              }),
-            ]}
-          >
-            <Input.Password
-              prefix={
-                <LockOutlined className="site-form-item-icon text-gray-400" />
-              }
-              placeholder="Confirm your password"
-              size="large"
-            />
-          </Form.Item>
-
-          <Form.Item className="mt-6">
-            <Button
-              type="primary"
-              htmlType="submit"
-              icon={<UserAddOutlined />}
-              loading={loading}
-              size="large"
-              block
-              className="font-semibold"
-            >
-              Register
-            </Button>
-          </Form.Item>
-
-          <div className="text-center mt-4">
-            <Text type="secondary">
-              Already have an account?{" "}
-              <Link
-                to="/login"
-                className="font-semibold text-[var(--ld-primary)] hover:text-[var(--ld-primary-hover)] hover:underline"
+        <AuthField
+          id="register-email"
+          label="Email Address"
+          error={errors.email}
+          leftIcon={<Mail size={16} />}
+          rightAdornment={
+            email ? (
+              <button
+                type="button"
+                onClick={() => setEmail("")}
+                aria-label="Clear email"
+                className="p-0.5 rounded-full text-[var(--auth-text-secondary)] hover:bg-[var(--auth-muted)] transition-colors cursor-pointer"
               >
-                Log in here
-              </Link>
-            </Text>
-          </div>
-        </Form>
-      </Card>
-    </div>
+                <X size={14} />
+              </button>
+            ) : null
+          }
+          inputProps={{
+            type: "email",
+            value: email,
+            onChange: (e) => {
+              setEmail(e.target.value);
+              if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+            },
+            placeholder: "you@domain.com",
+            autoComplete: "email",
+          }}
+        />
+
+        <AuthField
+          id="register-password"
+          label="Password"
+          error={errors.password}
+          leftIcon={<Lock size={16} />}
+          rightAdornment={
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="p-0.5 text-[var(--auth-text-secondary)] hover:text-[var(--auth-text)] transition-colors cursor-pointer"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          }
+          inputProps={{
+            type: showPassword ? "text" : "password",
+            value: password,
+            onChange: (e) => {
+              setPassword(e.target.value);
+              if (errors.password) setErrors((prev) => ({ ...prev, password: "" }));
+            },
+            placeholder: "Enter password (min 6 characters)",
+            autoComplete: "new-password",
+          }}
+        />
+
+        <AuthField
+          id="register-confirm-password"
+          label="Confirm Password"
+          error={errors.confirmPassword}
+          leftIcon={<Lock size={16} />}
+          rightAdornment={
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+              aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+              className="p-0.5 text-[var(--auth-text-secondary)] hover:text-[var(--auth-text)] transition-colors cursor-pointer"
+            >
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          }
+          inputProps={{
+            type: showConfirmPassword ? "text" : "password",
+            value: confirmPassword,
+            onChange: (e) => {
+              setConfirmPassword(e.target.value);
+              if (errors.confirmPassword) {
+                setErrors((prev) => ({ ...prev, confirmPassword: "" }));
+              }
+            },
+            placeholder: "Re-enter password",
+            autoComplete: "new-password",
+          }}
+        />
+
+        <AuthPrimaryButton loading={loading} className="mt-6">
+          Register
+        </AuthPrimaryButton>
+
+        <div className="mt-6 text-center text-sm text-[var(--auth-text-secondary)] font-normal">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="font-medium text-[var(--auth-primary)] hover:text-[var(--auth-primary-hover)] hover:underline"
+          >
+            Log In
+          </Link>
+        </div>
+      </form>
+    </AuthShell>
   );
 };
 
